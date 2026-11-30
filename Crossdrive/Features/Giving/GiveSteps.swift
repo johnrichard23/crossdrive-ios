@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: - Amount
 
-/// Monthly or yearly (or one time), a few amounts to tap, Change for another,
+/// One time, monthly or yearly, a few amounts to tap, Change for another,
 /// and for the school fund how far the gift goes.
 struct GiveAmountStep: View {
     @Bindable var viewModel: GiveViewModel
@@ -20,7 +20,7 @@ struct GiveAmountStep: View {
                 .textRole(.title1, emphasized: true)
                 .accessibilityAddTraits(.isHeader)
             Picker("How often", selection: frequency) {
-                ForEach(viewModel.frequencies, id: \.self) { Text(title(of: $0)).tag($0) }
+                ForEach(Gift.Frequency.allCases, id: \.self) { Text(title(of: $0)).tag($0) }
             }
             .pickerStyle(.segmented)
             amountRow

@@ -2,10 +2,11 @@ import Foundation
 
 /// What someone pledges to give to a ministry, in whole pesos.
 struct Gift: Hashable, Sendable {
+    /// In the order the giving sheet shows them.
     enum Frequency: String, CaseIterable, Sendable {
+        case once
         case monthly
         case yearly
-        case once
     }
 
     var frequency: Frequency

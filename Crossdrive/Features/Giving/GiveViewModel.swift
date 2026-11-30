@@ -81,10 +81,6 @@ final class GiveViewModel: Identifiable {
 
     // MARK: - Amount
 
-    var frequencies: [Gift.Frequency] {
-        ministry.kind == .school ? [.monthly, .yearly] : Gift.Frequency.allCases
-    }
-
     /// Ten school months for the school fund, twelve for anything else.
     private var monthsPerYear: Int {
         ministry.kind == .school ? Self.schoolMonths : Self.yearMonths
@@ -340,6 +336,13 @@ final class GiveViewModel: Identifiable {
         let gift = savedLabel
         if ministry.kind == .school {
             let place = ministry.place.map { String(localized: " in \($0)") } ?? ""
+            // One gift pays part of a year, so it isn't promised a whole kid.
+            if savedGift.frequency == .once {
+                return String(localized: """
+                Your \(gift) goes to school fees, fares and notebooks for the kids\(place). \
+                We'll send you how the kids are doing after each quarter.
+                """)
+            }
             return String(localized: """
             Your \(gift) helps one more kid\(place) stay in school this year. \
             We'll send you how the kids are doing after each quarter.
