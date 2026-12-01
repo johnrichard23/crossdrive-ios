@@ -49,12 +49,34 @@ final class GiveViewModelTests: XCTestCase, GiveTestRig {
         XCTAssertEqual(viewModel.giftFraction, 0.005, accuracy: 0.0001)
     }
 
-    func testFrequencies_ShouldShowOneTimeFirst() {
-        // Arrange, Act
-        let order = Gift.Frequency.allCases
+    func testFrequencies_ForTheSchoolFund_ShouldOfferOneTimeFirst() {
+        // Arrange
+        let viewModel = makeViewModel()
+
+        // Act
+        let options = viewModel.frequencies
 
         // Assert
-        XCTAssertEqual(order, [.once, .monthly, .yearly])
+        XCTAssertEqual(options, [.once, .monthly, .yearly])
+    }
+
+    func testSchoolCardTitle_ForEachGift_ShouldPromiseAWholeKidOnlyForAWholeYear() {
+        // Arrange: one kid's school year is ₱8,000.
+        let cases: [(frequency: Gift.Frequency, expected: String)] = [
+            (.monthly, "Your gift keeps one kid in school"),
+            (.once, "Your gift helps keep a kid in school"),
+        ]
+
+        for item in cases {
+            let viewModel = makeViewModel()
+            viewModel.setFrequency(item.frequency)
+
+            // Act
+            let title = viewModel.schoolCardTitle
+
+            // Assert
+            XCTAssertEqual(title, item.expected, "\(item.frequency)")
+        }
     }
 
     func testThanksMessage_ForAOneTimeSchoolGift_ShouldNotPromiseAWholeKid() async {

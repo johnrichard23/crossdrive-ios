@@ -20,7 +20,7 @@ struct GiveAmountStep: View {
                 .textRole(.title1, emphasized: true)
                 .accessibilityAddTraits(.isHeader)
             Picker("How often", selection: frequency) {
-                ForEach(Gift.Frequency.allCases, id: \.self) { Text(title(of: $0)).tag($0) }
+                ForEach(viewModel.frequencies, id: \.self) { Text(title(of: $0)).tag($0) }
             }
             .pickerStyle(.segmented)
             amountRow
@@ -121,7 +121,7 @@ struct GiveAmountStep: View {
 
     private func schoolCard(_ fund: Ministry.Fund) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your gift keeps one kid in school")
+            Text(viewModel.schoolCardTitle)
                 .textRole(.subheadline, emphasized: true)
             MinistryGoalBar(raised: fund.fraction, gift: viewModel.giftFraction)
             if let raised = fund.raised, let goal = fund.goal {

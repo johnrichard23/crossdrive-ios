@@ -133,6 +133,20 @@ final class GiveViewModel: Identifiable {
         return true
     }
 
+    /// The options the giving sheet offers, in order: one time first.
+    var frequencies: [Gift.Frequency] {
+        Gift.Frequency.allCases
+    }
+
+    /// The school card's heading: a whole kid only when the gift covers a
+    /// kid's school year, else part of one.
+    var schoolCardTitle: String {
+        guard let kidMonth = ministry.fund?.kidMonthMinor,
+              yearMinor >= kidMonth * Self.schoolMonths
+        else { return String(localized: "Your gift helps keep a kid in school") }
+        return String(localized: "Your gift keeps one kid in school")
+    }
+
     /// What the gift comes to over a school year.
     private var yearMinor: Int {
         gift.amount.amountMinor * (frequency == .monthly ? Self.schoolMonths : 1)
