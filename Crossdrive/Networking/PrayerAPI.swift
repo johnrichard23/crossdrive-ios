@@ -26,6 +26,15 @@ struct PrayerAPI: Sendable {
         )
     }
 
+    /// Only Joshua Project's own HTTPS links: the feed must not be able to make
+    /// the phone fetch from, or open, any other host.
+    private static func joshuaProject(_ url: URL) -> URL? {
+        guard url.scheme == "https", let host = url.host()?.lowercased(),
+              host == "joshuaproject.net" || host.hasSuffix(".joshuaproject.net")
+        else { return nil }
+        return url
+    }
+
     /// Empty text reads as missing.
     private static func text(_ value: String?) -> String? {
         guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty
@@ -47,17 +56,18 @@ struct PrayerAPI: Sendable {
         guard let id = dto.id, !id.isEmpty, let name = dto.name, !name.isEmpty,
               let country = dto.country, !country.isEmpty
         else { return nil }
-        let photo = dto.photoLicensed == true ? dto.photoURL.flatMap(URL.init(string:)) : nil
+        let photo = dto.photoLicensed == true
+            ? dto.photoURL.flatMap(URL.init(string:)).flatMap(joshuaProject)
+            : nil
         return NationToPray(
             prayer: HomePrayer(id: id, body: name, prayedCount: max(dto.prayedCount ?? 0, 0)),
             name: name,
             country: country,
             population: max(dto.population ?? 0, 0),
             percentEvangelical: min(max(dto.percentEvangelical ?? 0, 0), 100),
-            photoURL: photo?.scheme == "https" ? photo : nil,
+            photoURL: photo,
             photoCredit: photo == nil ? nil : dto.photoCredit,
-            readMoreURL: dto.readMoreURL.flatMap(URL.init(string:))
-                .flatMap { $0.scheme == "https" ? $0 : nil },
+            readMoreURL: dto.readMoreURL.flatMap(URL.init(string:)).flatMap(joshuaProject),
             summary: text(dto.summary),
             religion: text(dto.religion),
             language: text(dto.language),
@@ -67,11 +77,36 @@ struct PrayerAPI: Sendable {
     }
 }
 
+/// Each part is read on its own, so one malformed part (or one bad request)
+/// is left out instead of failing the whole tab.
 private struct PrayFeedDTO: Decodable {
     var today: ItemDTO?
     var nation: NationDTO?
     var requests: [ItemDTO]?
     var prayedToday: [String]?
+
+    private enum CodingKeys: String, CodingKey {
+        case today, nation, requests, prayedToday
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        today = (try? container.decodeIfPresent(ItemDTO.self, forKey: .today)) ?? nil
+        nation = (try? container.decodeIfPresent(NationDTO.self, forKey: .nation)) ?? nil
+        requests = (try? container.decodeIfPresent([Lossy<ItemDTO>].self, forKey: .requests))?
+            .flatMap { $0.compactMap(\.value) }
+        prayedToday = (try? container.decodeIfPresent([Lossy<String>].self, forKey: .prayedToday))?
+            .flatMap { $0.compactMap(\.value) }
+    }
+
+    /// One element of a list, `nil` when it can't be read.
+    private struct Lossy<Value: Decodable>: Decodable {
+        let value: Value?
+
+        init(from decoder: any Decoder) throws {
+            value = try? Value(from: decoder)
+        }
+    }
 
     struct ItemDTO: Decodable {
         var id: String?

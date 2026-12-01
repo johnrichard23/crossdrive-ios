@@ -178,6 +178,147 @@ final class PrayViewModelTests: XCTestCase {
         XCTAssertEqual(line, "Philippines")
     }
 
+    // MARK: - Refresh and retries
+
+    func testLoad_WhenARefreshLandsWhilePraying_ShouldKeepTheNewCount() async {
+        // Arrange: the server's feed doesn't have this prayer yet.
+        let release = Gate()
+        let viewModel = makeViewModel { endpoint in
+            if endpoint.method == .post {
+                await release.wait()
+                return .json("{}")
+            }
+            return .json(feedJSON)
+        }
+        await viewModel.load()
+        let praying = Task { await viewModel.pray("r2") }
+        await Task.yield()
+
+        // Act
+        await viewModel.load(forceReload: true)
+        await release.open()
+        await praying.value
+
+        // Assert
+        XCTAssertTrue(viewModel.hasPrayed("r2"))
+        XCTAssertEqual(viewModel.state.value?.requests.first?.prayer.prayedCount, 32)
+    }
+
+    func testPray_WhenItFailsAfterARefresh_ShouldGoBackToTheServerCount() async {
+        // Arrange
+        let release = Gate()
+        let viewModel = makeViewModel { endpoint in
+            if endpoint.method == .post {
+                await release.wait()
+                return .json("{}", status: 500)
+            }
+            return .json(feedJSON)
+        }
+        await viewModel.load()
+        let praying = Task { await viewModel.pray("r2") }
+        await Task.yield()
+
+        // Act
+        await viewModel.load(forceReload: true)
+        await release.open()
+        await praying.value
+
+        // Assert
+        XCTAssertFalse(viewModel.hasPrayed("r2"))
+        XCTAssertEqual(viewModel.state.value?.requests.first?.prayer.prayedCount, 31)
+    }
+
+    func testLoad_WhenTheServerNoLongerListsAPrayer_ShouldClearIt() async {
+        // Arrange: yesterday's feed said r2; today's doesn't.
+        let calls = Counter()
+        let yesterday = feedJSON.replacingOccurrences(
+            of: #""requests": ["#,
+            with: #""prayedToday": ["r2"], "requests": ["#
+        )
+        let viewModel = makeViewModel { _ in
+            .json(calls.next() == 1 ? yesterday : feedJSON)
+        }
+        await viewModel.load()
+
+        // Act
+        await viewModel.load(forceReload: true)
+
+        // Assert
+        XCTAssertFalse(viewModel.hasPrayed("r2"))
+    }
+
+    func testPray_WhenTheReplyTimesOut_ShouldTrustTheServerAfterReloading() async {
+        // Arrange: the prayer was saved, but its reply was lost.
+        let saved = feedJSON
+            .replacingOccurrences(
+                of: #""requests": ["#,
+                with: #""prayedToday": ["r2"], "requests": ["#
+            )
+            .replacingOccurrences(of: #""prayedCount": 31"#, with: #""prayedCount": 32"#)
+        let posted = Counter()
+        let viewModel = makeViewModel { endpoint in
+            if endpoint.method == .post {
+                _ = posted.next()
+                throw NetworkError.timeout
+            }
+            return .json(posted.next() > 1 ? saved : feedJSON)
+        }
+        await viewModel.load()
+
+        // Act
+        await viewModel.pray("r2")
+
+        // Assert
+        XCTAssertTrue(viewModel.hasPrayed("r2"))
+        XCTAssertEqual(viewModel.state.value?.requests.first?.prayer.prayedCount, 32)
+        XCTAssertNil(viewModel.toast)
+    }
+
+    // MARK: - What the feed lets through
+
+    func testLoad_ForEachPhotoHost_ShouldShowOnlyJoshuaProjectPhotos() async {
+        // Arrange
+        let cases: [(url: String, kept: Bool)] = [
+            ("https://joshuaproject.net/assets/p1.jpg", true),
+            ("https://media.joshuaproject.net/p1.jpg", true),
+            ("https://tracker.example.com/p1.jpg", false),
+            ("https://joshuaproject.net.example.com/p1.jpg", false),
+        ]
+
+        for item in cases {
+            let json = feedJSON
+                .replacingOccurrences(of: "https://example.com/tausug.jpg", with: item.url)
+                .replacingOccurrences(
+                    of: #""photoLicensed": false"#,
+                    with: #""photoLicensed": true"#
+                )
+            let viewModel = makeViewModel { _ in .json(json) }
+
+            // Act
+            await viewModel.load()
+
+            // Assert
+            XCTAssertEqual(viewModel.state.value?.nation?.photoURL != nil, item.kept, item.url)
+        }
+    }
+
+    func testLoad_WhenOnePartIsMalformed_ShouldKeepTheRest() async {
+        // Arrange: today's count is text and one request's count is too.
+        let broken = feedJSON
+            .replacingOccurrences(of: #""prayedCount": 48"#, with: #""prayedCount": "many""#)
+            .replacingOccurrences(of: #""prayedCount": 3,"#, with: #""prayedCount": "few","#)
+        let viewModel = makeViewModel { _ in .json(broken) }
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        let feed = viewModel.state.value
+        XCTAssertNil(feed?.today)
+        XCTAssertEqual(feed?.requests.map(\.id), ["r2"])
+        XCTAssertEqual(feed?.nation?.name, "Tausug")
+    }
+
     // MARK: - Nation details
 
     func testLoad_WhenTheNationHasDetails_ShouldKeepTheReadableOnes() async {

@@ -15,9 +15,12 @@ final class PrayViewModel {
     private let api: PrayerAPI
     private let reporter: any CrashReporter
     private var loadToken = 0
-    /// Items this person prayed for on this visit, and ones still sending.
+    /// Items this person prayed for today (as the server last said) and ones
+    /// still sending.
     private var prayed: Set<HomePrayer.ID> = []
     private var sending: Set<HomePrayer.ID> = []
+    /// Items whose +1 shows on screen but isn't in the server's count yet.
+    private var pendingBump: Set<HomePrayer.ID> = []
 
     init(api: PrayerAPI, reporter: any CrashReporter = NoCrashReporter()) {
         self.api = api
@@ -39,11 +42,10 @@ final class PrayViewModel {
         do {
             let feed = try await api.feed()
             guard token == loadToken else { return }
-            prayed.formUnion(feed.prayedToday)
-            state = .loaded(feed)
+            apply(feed)
         } catch {
             guard token == loadToken, !Self.isCancellation(error) else { return }
-            report(error)
+            report(error, context: "Loading prayer")
             if hadContent {
                 toast = .error(error.userMessage)
             } else {
@@ -71,7 +73,8 @@ final class PrayViewModel {
     }
 
     /// "I prayed": counts one more at once and tells the server. A second tap
-    /// does nothing; if the server says no, the count goes back with a toast.
+    /// does nothing. If the server says no, the count goes back with a toast;
+    /// if the reply was lost, the feed is reloaded and the server decides.
     func pray(_ id: HomePrayer.ID) async {
         guard !prayed.contains(id), !sending.contains(id), state.value != nil else { return }
         guard isOnline else {
@@ -79,20 +82,49 @@ final class PrayViewModel {
             return
         }
         sending.insert(id)
-        defer { sending.remove(id) }
         prayed.insert(id)
+        pendingBump.insert(id)
         changeCount(of: id, by: 1)
         do {
             try await api.markPrayed(id)
+            sending.remove(id)
+            pendingBump.remove(id)
         } catch {
+            sending.remove(id)
             prayed.remove(id)
-            changeCount(of: id, by: -1)
-            report(error)
-            toast = .error(String(localized: "Couldn't save. Try again."))
+            if pendingBump.remove(id) != nil {
+                changeCount(of: id, by: -1)
+            }
+            report(error, context: "Saying someone prayed")
+            if Self.mayHaveReachedServer(error) {
+                await load(forceReload: true)
+            }
+            if !prayed.contains(id) {
+                toast = .error(String(localized: "Couldn't save. Try again."))
+            }
         }
     }
 
     // MARK: - Private
+
+    /// Takes a fresh feed: today's prayers are the server's, plus any still
+    /// sending, whose +1 the server's count doesn't have yet.
+    private func apply(_ feed: PrayFeed) {
+        prayed = feed.prayedToday.union(sending)
+        pendingBump = sending.subtracting(feed.prayedToday)
+        state = .loaded(feed)
+        for id in pendingBump {
+            changeCount(of: id, by: 1)
+        }
+    }
+
+    /// A lost reply or a timeout: the server may have saved it.
+    private static func mayHaveReachedServer(_ error: any Error) -> Bool {
+        switch error as? NetworkError {
+        case .timeout, .unknown, .invalidResponse: true
+        default: false
+        }
+    }
 
     private func changeCount(of id: HomePrayer.ID, by change: Int) {
         guard var feed = state.value else { return }
@@ -115,9 +147,15 @@ final class PrayViewModel {
         state = .loaded(feed)
     }
 
-    private func report(_ error: any Error) {
+    /// Logs every failure but going offline, and reports a reply the app
+    /// can't read: that's a bug, not the person's problem.
+    private func report(_ error: any Error, context: String) {
+        guard !error.isOffline, !Self.isCancellation(error) else { return }
+        AppLog.network.error(
+            "\(context, privacy: .public) failed: \(AppLog.summary(error), privacy: .public)"
+        )
         if let error = error as? NetworkError, case .decoding = error {
-            reporter.record(error, context: "Loading prayer")
+            reporter.record(error, context: context)
         }
     }
 
