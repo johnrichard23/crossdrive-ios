@@ -48,6 +48,7 @@ final class AppCoordinator {
     var homePath: [EventsRoute] = []
     var eventsPath: [EventsRoute] = []
     var ministriesPath: [MinistriesRoute] = []
+    var prayPath: [PrayRoute] = []
 
     let container: DependencyContainer
 
@@ -278,6 +279,7 @@ final class AppCoordinator {
             homePath = []
             eventsPath = []
             ministriesPath = []
+            prayPath = []
             route()
             mainResetToken = UUID()
         }

@@ -26,8 +26,10 @@ struct MinistriesAPI: Sendable {
         return detail
     }
 
-    /// `POST /ministries/{id}/prayers/{prayerID}/prayed` (public): counts one
-    /// more person who prayed for this prayer point.
+    /// `POST /ministries/{id}/prayers/{prayerID}/prayed` (signed in): counts one
+    /// more person who prayed for this prayer point, once a day each. The
+    /// server must reject a request without a session; the app's sign-in
+    /// prompt alone doesn't stop guests.
     func markPrayed(_ prayer: HomePrayer.ID, ministry: Ministry.ID) async throws {
         let path = "ministries/\(Self.pathSegment(ministry))/prayers/\(Self.pathSegment(prayer))/prayed"
         _ = try await client.send(.post(path, body: [String: String]()))

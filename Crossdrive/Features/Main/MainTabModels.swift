@@ -28,6 +28,11 @@ final class MainTabModels {
         reporter: container.services.crashReporter
     )
 
+    private(set) lazy var pray = PrayViewModel(
+        api: container.prayerAPI,
+        reporter: container.services.crashReporter
+    )
+
     /// Shared by Events › My events and Profile, so both show the same trips.
     private(set) lazy var myTrips = MyTripsViewModel(
         repository: container.myTrips,

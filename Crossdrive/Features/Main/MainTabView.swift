@@ -52,11 +52,9 @@ struct MainTabView: View {
             .tabItem { Label(MainTab.ministries.title, image: MainTab.ministries.iconName) }
             .tag(MainTab.ministries)
 
-            emptyTab(
-                .pray,
-                message: "Prayer points will show here.",
-                systemImage: "heart"
-            )
+            PrayView(viewModel: models.pray, path: $coordinator.prayPath)
+                .tabItem { Label(MainTab.pray.title, image: MainTab.pray.iconName) }
+                .tag(MainTab.pray)
 
             NavigationStack {
                 ProfileView(
@@ -104,16 +102,6 @@ struct MainTabView: View {
         )
     }
 
-    /// A tab that has no feature yet: its name and one calm sentence.
-    private func emptyTab(_ tab: MainTab, message: String, systemImage: String) -> some View {
-        NavigationStack {
-            DSStateView("Nothing here yet", message: message, systemImage: systemImage)
-                .navigationTitle(tab.title)
-        }
-        .tabItem { Label(tab.title, image: tab.iconName) }
-        .tag(tab)
-    }
-
     private var tabSelection: Binding<MainTab> {
         Binding(
             get: { coordinator.selectedTab },
@@ -123,7 +111,8 @@ struct MainTabView: View {
                     case .home: coordinator.homePath.removeAll()
                     case .events: coordinator.eventsPath.removeAll()
                     case .ministries: coordinator.ministriesPath.removeAll()
-                    case .pray, .profile: break
+                    case .pray: coordinator.prayPath.removeAll()
+                    case .profile: break
                     }
                 }
                 coordinator.selectedTab = newValue
