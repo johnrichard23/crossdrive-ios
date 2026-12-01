@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: - Amount
 
-/// Monthly or yearly (or one time), a few amounts to tap, Change for another,
+/// One time, monthly or yearly, a few amounts to tap, Change for another,
 /// and for the school fund how far the gift goes.
 struct GiveAmountStep: View {
     @Bindable var viewModel: GiveViewModel
@@ -121,7 +121,7 @@ struct GiveAmountStep: View {
 
     private func schoolCard(_ fund: Ministry.Fund) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your gift keeps one kid in school")
+            Text(viewModel.schoolCardTitle)
                 .textRole(.subheadline, emphasized: true)
             MinistryGoalBar(raised: fund.fraction, gift: viewModel.giftFraction)
             if let raised = fund.raised, let goal = fund.goal {

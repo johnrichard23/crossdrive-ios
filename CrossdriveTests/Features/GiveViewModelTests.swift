@@ -36,18 +36,63 @@ final class GiveViewModelTests: XCTestCase, GiveTestRig {
         XCTAssertNil(line)
     }
 
-    func testFrequencies_ForEachKind_ShouldOfferOneTimeOnlyOutsideTheSchoolFund() {
+    func testYearLine_ForAOneTimeSchoolGift_ShouldSayHowMuchOfAKidsYearItPays() {
         // Arrange
-        let school = makeViewModel()
-        let bibleStudy = makeViewModel(ministry: ministry(kind: .bibleStudy))
+        let viewModel = makeViewModel()
 
         // Act
-        let schoolOptions = school.frequencies
-        let bibleStudyOptions = bibleStudy.frequencies
+        viewModel.setFrequency(.once)
 
         // Assert
-        XCTAssertEqual(schoolOptions, [.monthly, .yearly])
-        XCTAssertEqual(bibleStudyOptions, [.monthly, .yearly, .once])
+        XCTAssertEqual(viewModel.gift, Gift(frequency: .once, pesos: 800))
+        XCTAssertEqual(viewModel.yearLine, "₱800 is part of one kid's school year.")
+        XCTAssertEqual(viewModel.giftFraction, 0.005, accuracy: 0.0001)
+    }
+
+    func testFrequencies_ForTheSchoolFund_ShouldOfferOneTimeFirst() {
+        // Arrange
+        let viewModel = makeViewModel()
+
+        // Act
+        let options = viewModel.frequencies
+
+        // Assert
+        XCTAssertEqual(options, [.once, .monthly, .yearly])
+    }
+
+    func testSchoolCardTitle_ForEachGift_ShouldPromiseAWholeKidOnlyForAWholeYear() {
+        // Arrange: one kid's school year is ₱8,000.
+        let cases: [(frequency: Gift.Frequency, expected: String)] = [
+            (.monthly, "Your gift keeps one kid in school"),
+            (.once, "Your gift helps keep a kid in school"),
+        ]
+
+        for item in cases {
+            let viewModel = makeViewModel()
+            viewModel.setFrequency(item.frequency)
+
+            // Act
+            let title = viewModel.schoolCardTitle
+
+            // Assert
+            XCTAssertEqual(title, item.expected, "\(item.frequency)")
+        }
+    }
+
+    func testThanksMessage_ForAOneTimeSchoolGift_ShouldNotPromiseAWholeKid() async {
+        // Arrange
+        let viewModel = makeViewModel()
+        viewModel.setFrequency(.once)
+        viewModel.choose(300)
+
+        // Act
+        await viewModel.continueTapped()
+
+        // Assert
+        XCTAssertEqual(viewModel.thanksMessage, """
+        Your ₱300 goes to school fees, fares and notebooks for the kids in Gatbo and Bacon. \
+        We'll send you how the kids are doing after each quarter.
+        """)
     }
 
     func testSetFrequency_WhenSwitchedToYearlyAndBack_ShouldScaleTheAmount() {

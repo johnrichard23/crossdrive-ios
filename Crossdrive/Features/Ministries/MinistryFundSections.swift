@@ -109,7 +109,7 @@ struct MinistryGiveBar: View {
             if ministry.kind == .school {
                 Button("Give to the school fund", action: action)
                     .buttonStyle(.ds(.primary))
-                Text("Monthly or yearly, from \(minimum)")
+                Text("One time, monthly or yearly, from \(minimum)")
                     .textRole(.footnote)
                     .foregroundStyle(theme.labelSecondary)
             } else {
