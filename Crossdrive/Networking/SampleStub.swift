@@ -261,6 +261,8 @@ enum SampleStub {
             ministryDetailReply(id: String(endpoint.path.dropFirst("ministries/".count)))
         case (.get, "ministries"):
             .json(ministriesJSON)
+        case (.get, "prayer"):
+            .json(prayerFeedJSON)
         case (.get, "events"):
             .json(eventsJSON)
         case (.get, "me/trips"):

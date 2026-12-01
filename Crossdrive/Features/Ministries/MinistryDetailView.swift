@@ -18,6 +18,8 @@ struct MinistryDetailView: View {
     @Environment(\.isOnline) private var isOnline
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.displayScale) private var displayScale
+    /// A guest who taps "I prayed" is asked to sign in first.
+    @Environment(\.accountGate) private var accountGate
 
     private static let heroHeight: CGFloat = 260
 
@@ -260,7 +262,7 @@ struct MinistryDetailView: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: 0)
             }
-            Button { Task { await viewModel.pray() } } label: {
+            Button { accountGate { Task { await viewModel.pray() } } } label: {
                 Text(viewModel.hasPrayed ? "You prayed" : "I prayed")
                     .textRole(.subheadline, emphasized: true)
                     .foregroundStyle(theme.labelPrimary)

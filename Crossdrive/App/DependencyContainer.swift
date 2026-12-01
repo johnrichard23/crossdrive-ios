@@ -17,6 +17,7 @@ final class DependencyContainer: Sendable {
     let homeAPI: HomeAPI
     let eventsAPI: EventsAPI
     let ministriesAPI: MinistriesAPI
+    let prayerAPI: PrayerAPI
     let accountAPI: AccountAPI
     let myTripsAPI: MyTripsAPI
     /// The joined trips saved on the phone, so they open at the pier.
@@ -59,6 +60,7 @@ final class DependencyContainer: Sendable {
         homeAPI = HomeAPI(client: client)
         eventsAPI = EventsAPI(client: client)
         ministriesAPI = MinistriesAPI(client: client)
+        prayerAPI = PrayerAPI(client: client)
         accountAPI = AccountAPI(client: client)
         myTripsAPI = MyTripsAPI(client: client)
         self.myTripsStore = myTripsStore

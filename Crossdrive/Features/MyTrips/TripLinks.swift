@@ -1,9 +1,12 @@
 import Foundation
 
-/// Links that leave the app from a trip: Apple Maps and the dialler.
+/// Links that leave the app: Apple Maps, the dialler, Messenger and
+/// Joshua Project.
 enum TripLinks {
     /// CrossDrive's Facebook page on Messenger.
     static let messenger = URL(string: "https://m.me/61555548324105")
+    /// Joshua Project, credited wherever its people group data shows.
+    static let joshuaProject = URL(string: "https://joshuaproject.net")
 
     /// Apple Maps over HTTPS; no location permission is needed to open it.
     static func maps(latitude: Double?, longitude: Double?, name: String) -> URL? {
