@@ -10,6 +10,11 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var splashDrawn = false
+
+    private var showsSplash: Bool {
+        SplashView.isShowing(drawn: splashDrawn, flow: coordinator.flow)
+    }
 
     var body: some View {
         // A VStack, not a top safe-area inset: tab screens with their own
@@ -19,6 +24,16 @@ struct RootView: View {
             flowContent
         }
         .background(theme.background)
+        .accessibilityHidden(showsSplash)
+        // Over everything, so the first screen builds and loads underneath it.
+        .overlay {
+            ZStack {
+                if showsSplash {
+                    SplashView { splashDrawn = true }.transition(.opacity)
+                }
+            }
+            .animation(DesignSystem.Motion.exit, value: showsSplash)
+        }
         .animation(DesignSystem.Motion.enter, value: coordinator.flow)
         // The banner pushes the screen down: movement, so none under Reduce Motion.
         .animation(reduceMotion ? nil : DesignSystem.Motion.enter, value: coordinator.isOnline)
@@ -27,10 +42,15 @@ struct RootView: View {
         })
         .environment(\.isOnline, coordinator.isOnline)
         .environment(\.featureFlags, coordinator.container.services.flags)
-        .sheet(item: $coordinator.loginGate, onDismiss: coordinator.loginGateDidDismiss) { gate in
+        // A link opened at a cold start (and the sign-in it may need) waits
+        // for the splash to leave.
+        .sheet(
+            item: showsSplash ? .constant(nil) : $coordinator.loginGate,
+            onDismiss: coordinator.loginGateDidDismiss
+        ) { gate in
             EntryView(viewModel: gate.viewModel) { coordinator.loginGate = nil }
         }
-        .sheet(item: $coordinator.presentedLink) { presented in
+        .sheet(item: showsSplash ? .constant(nil) : $coordinator.presentedLink) { presented in
             switch presented.link {
             case let .item(id): ItemSheetView(itemID: id, container: coordinator.container)
             case let .trip(id): MyTripSheet(tripID: id, container: coordinator.container)
@@ -51,7 +71,7 @@ private extension RootView {
         ZStack {
             switch coordinator.flow {
             case .launching:
-                SplashView().transition(.opacity)
+                Color.clear
             case .onboarding:
                 OnboardingFlowView(
                     viewModel: OnboardingViewModel(

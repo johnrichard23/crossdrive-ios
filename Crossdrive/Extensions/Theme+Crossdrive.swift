@@ -1,4 +1,5 @@
 import DesignSystem
+import SwiftUI
 
 /// The CrossDrive Missions theme, from the CrossDrive design system
 /// (`CrossdriveDesign.md`, tokens Day = light, Night = dark).
@@ -62,6 +63,9 @@ enum CDColor {
     static let chipFill = DesignSystem.color(light: 0xDFE1F0, dark: 0x2B2F44)
     /// `brandSoft` while pressed.
     static let brandSoftPressed = DesignSystem.color(light: 0xDFD2F6, dark: 0x362D52)
+    /// The splash ground, read from the asset the launch screen also uses, so
+    /// the hand-off from launch screen to splash has no seam in either mode.
+    static let launchPine = Color("LaunchPine")
     /// The Pine panel (verse and prayer cards) and the colours used on it.
     static let pineGround = DesignSystem.color(light: 0x151E1D, dark: 0x0E1514)
     static let onPine = DesignSystem.color(light: 0xEEF2F1, dark: 0xEEF2F1)
