@@ -33,6 +33,11 @@
 	<array>
 		<string>fbapi</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchPine</string>
+	</dict>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Outfit-SemiBold.ttf</string>
