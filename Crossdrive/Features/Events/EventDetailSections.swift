@@ -4,22 +4,19 @@ import SwiftUI
 // Each section of the trip detail is its own small view that takes only the
 // data it shows, so a change to one part does not redraw the others.
 
-/// A section title with the lanes mark above it.
+/// A section title, then its content. Plain on purpose: this is the longest
+/// page in the app, and nothing should pull the eye off the words.
 struct EventSection<Content: View>: View {
     let title: LocalizedStringKey
     /// Space between the items inside the section.
     var spacing: CGFloat = 12
     @ViewBuilder var content: Content
 
-    @Environment(\.theme) private var theme
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CDLanes(color: theme.accent)
             Text(title)
                 .textRole(.title3, emphasized: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 10)
             VStack(alignment: .leading, spacing: spacing) {
                 content
             }
