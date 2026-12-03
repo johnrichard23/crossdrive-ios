@@ -13,7 +13,13 @@ final class SplashLogoTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(strokes(of: view).count, 8)
-        XCTAssertTrue(strokes(of: view).allSatisfy { $0.animation(forKey: "draw") != nil })
+        // Each stroke grows from nothing to the whole line.
+        let draws = strokes(of: view)
+            .compactMap { $0.animation(forKey: "draw") as? CABasicAnimation }
+        XCTAssertEqual(draws.count, 8)
+        XCTAssertTrue(draws.allSatisfy { $0.keyPath == "strokeEnd" })
+        XCTAssertTrue(draws.allSatisfy { $0.fromValue as? NSNumber == 0 })
+        XCTAssertTrue(draws.allSatisfy { $0.toValue as? NSNumber == 1 })
     }
 
     func testLayout_WhenReduceMotion_ShouldShowTheMarkWithoutDrawing() {

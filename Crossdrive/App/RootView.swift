@@ -11,6 +11,7 @@ struct RootView: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var splashDrawn = false
+    @State private var splashGone = false
 
     private var showsSplash: Bool {
         SplashView.isShowing(drawn: splashDrawn, flow: coordinator.flow)
@@ -29,7 +30,10 @@ struct RootView: View {
         .overlay {
             ZStack {
                 if showsSplash {
-                    SplashView { splashDrawn = true }.transition(.opacity)
+                    SplashView { splashDrawn = true }
+                        .transition(.opacity)
+                        // Runs once the fade-out has finished.
+                        .onDisappear { splashGone = true }
                 }
             }
             .animation(DesignSystem.Motion.exit, value: showsSplash)
@@ -43,14 +47,14 @@ struct RootView: View {
         .environment(\.isOnline, coordinator.isOnline)
         .environment(\.featureFlags, coordinator.container.services.flags)
         // A link opened at a cold start (and the sign-in it may need) waits
-        // for the splash to leave.
+        // for the splash to finish leaving.
         .sheet(
-            item: showsSplash ? .constant(nil) : $coordinator.loginGate,
+            item: splashGone ? $coordinator.loginGate : .constant(nil),
             onDismiss: coordinator.loginGateDidDismiss
         ) { gate in
             EntryView(viewModel: gate.viewModel) { coordinator.loginGate = nil }
         }
-        .sheet(item: showsSplash ? .constant(nil) : $coordinator.presentedLink) { presented in
+        .sheet(item: splashGone ? $coordinator.presentedLink : .constant(nil)) { presented in
             switch presented.link {
             case let .item(id): ItemSheetView(itemID: id, container: coordinator.container)
             case let .trip(id): MyTripSheet(tripID: id, container: coordinator.container)
