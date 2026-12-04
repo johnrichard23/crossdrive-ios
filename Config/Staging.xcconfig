@@ -7,3 +7,6 @@ APP_DISPLAY_NAME = Crossdrive Staging
 BUNDLE_ID_SUFFIX = .staging
 API_BASE_URL = https:/$()/api.staging.example.com
 DEEP_LINK_SCHEME = crossdrive-staging
+
+// Sentry project "crossdrive-ios". A DSN only lets the app send events.
+SENTRY_DSN = https:/$()/a71c4ab16b05bbfe12e3386e42870a8b@o4512541771563008.ingest.us.sentry.io/4512541794762752
