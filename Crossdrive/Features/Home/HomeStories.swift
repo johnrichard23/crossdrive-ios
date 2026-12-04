@@ -144,6 +144,7 @@ struct HomeStories: View {
                         .foregroundStyle(CDColor.onHarvest)
                         .frame(width: 44, height: 44)
                         .background(.white, in: Circle())
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     Text("Watch the film").textRole(.subheadline, emphasized: true)
                 }
                 .foregroundStyle(.white)
