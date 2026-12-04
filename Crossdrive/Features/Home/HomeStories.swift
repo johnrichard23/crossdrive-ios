@@ -88,34 +88,50 @@ struct HomeStories: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private func card(_ story: HomeStory) -> some View {
-        let content = CDColor.pineGround
-            .frame(height: height)
-            .overlay {
-                if let photo {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                        .transition(.opacity)
+    /// At the largest text sizes the words don't fit on the photo, so they sit under it.
+    private func card(_ story: HomeStory) -> some View {
+        let isLargeText = dynamicTypeSize.isAccessibilitySize
+        let content = VStack(alignment: .leading, spacing: 0) {
+            CDColor.pineGround
+                .frame(height: height)
+                .overlay {
+                    if let photo {
+                        Image(uiImage: photo)
+                            .resizable()
+                            .scaledToFill()
+                            .transition(.opacity)
+                    }
                 }
+                .overlay {
+                    if !isLargeText {
+                        LinearGradient(
+                            stops: [
+                                .init(color: CDColor.pineGround.opacity(0.05), location: 0.2),
+                                .init(color: CDColor.pineGround.opacity(0.9), location: 1),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                }
+                .overlay(alignment: .topLeading) { latest }
+                .overlay(alignment: .bottomLeading) {
+                    if !isLargeText {
+                        text(story)
+                    }
+                }
+                .clipped()
+            if isLargeText {
+                text(story)
             }
-            .overlay {
-                LinearGradient(
-                    stops: [
-                        .init(color: CDColor.pineGround.opacity(0.05), location: 0.2),
-                        .init(color: CDColor.pineGround.opacity(0.9), location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .overlay(alignment: .topLeading) { latest }
-            .overlay(alignment: .bottomLeading) { text(story) }
-            .clipShape(DesignSystem.Radius.shape(26))
-            // A filled photo overflows the card; only the card itself answers a tap.
-            .contentShape(DesignSystem.Radius.shape(26))
-            .animation(DesignSystem.Motion.enter, value: photo != nil)
-        Button { onOpen(story.id) } label: { content }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CDColor.pineGround)
+        .clipShape(DesignSystem.Radius.shape(26))
+        // A filled photo overflows the card; only the card itself answers a tap.
+        .contentShape(DesignSystem.Radius.shape(26))
+        .animation(DesignSystem.Motion.enter, value: photo != nil)
+        return Button { onOpen(story.id) } label: { content }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("\(story.title), the latest mission trip story"))
     }

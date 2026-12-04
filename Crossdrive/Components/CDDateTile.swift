@@ -19,8 +19,10 @@ struct CDDateTile: View {
                 .tracking(0.8)
         }
         .foregroundStyle(CDColor.onHarvest)
-        .frame(minWidth: 48, minHeight: 48)
-        .padding(.horizontal, 2)
+        // Padding inside the minimum size, so large text keeps room at the edges.
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(minWidth: 52, minHeight: 48)
         .background(CDColor.harvest, in: DesignSystem.Radius.shape(14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(spokenMonth ?? month) \(day)"))
