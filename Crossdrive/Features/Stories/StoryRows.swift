@@ -2,12 +2,12 @@ import DesignSystem
 import SwiftUI
 
 extension Story {
-    /// The words after the mark on the first card ("· Video", "· 4 photos").
+    /// The words after the kind on the first card ("Video", "4 photos").
     var markLabel: String? {
         switch mark {
         case .none: nil
-        case .video: String(localized: "· Video")
-        case let .photos(count): String(localized: "· \(count) photos")
+        case .video: String(localized: "Video")
+        case let .photos(count): String(localized: "\(count) photos")
         }
     }
 
@@ -112,6 +112,7 @@ struct StoryFeatureCard: View {
     var isOnline = true
 
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let isDimmed = story.isDimmed(isOnline: isOnline)
@@ -119,12 +120,13 @@ struct StoryFeatureCard: View {
             // Faded like an offline row; the reason below stays readable.
             VStack(alignment: .leading, spacing: 10) {
                 picture
-                HStack(spacing: 8) {
+                kindLayout {
                     if let kind = story.kind {
                         StoryKindTag(kind: kind)
                     }
                     if let markLabel = story.markLabel {
-                        Text(markLabel)
+                        // The dot only joins them while both share a line.
+                        Text(verbatim: isStacked ? markLabel : "· \(markLabel)")
                             .textRole(.subheadline)
                             .foregroundStyle(theme.labelSecondary)
                     }
@@ -150,6 +152,17 @@ struct StoryFeatureCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var isStacked: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
+    /// The kind and the mark, stacked at accessibility sizes so neither wraps.
+    private var kindLayout: AnyLayout {
+        isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     private var picture: some View {
         theme.surfacePressed
             .frame(height: Self.photoHeight)
@@ -168,6 +181,7 @@ struct StoryFeatureCard: View {
                         .foregroundStyle(CDColor.onHarvest)
                         .frame(width: 56, height: 56)
                         .background(.white.opacity(0.94), in: Circle())
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             }
             .clipShape(DesignSystem.Radius.shape(20))
@@ -213,7 +227,10 @@ struct StoryRow: View {
             remote(story.coverURL)
                 .overlay { CDColor.pineGround.opacity(0.38) }
                 .overlay {
-                    Image(systemName: "play.fill").font(.title3).foregroundStyle(.white)
+                    Image(systemName: "play.fill")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
                 .clipShape(DesignSystem.Radius.shape(12))
         case let .photos(count) where Self.usesGrid(photoCount: count):
@@ -265,6 +282,8 @@ struct StoryRow: View {
             .padding(.vertical, 1)
             .background(CDColor.pineGround, in: Capsule())
             .padding(4)
+            // Larger would cover the photos; the row's text says the count too.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// Round on the square's outer corner only.

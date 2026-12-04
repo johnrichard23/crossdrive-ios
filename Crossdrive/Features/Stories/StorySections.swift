@@ -141,6 +141,7 @@ struct StoryFilmCard: View {
                     .foregroundStyle(CDColor.pineGround)
                     .frame(width: 48, height: 48)
                     .background(CDColor.accentOnPine, in: Circle())
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .opacity(isOnline ? 1 : 0.55)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

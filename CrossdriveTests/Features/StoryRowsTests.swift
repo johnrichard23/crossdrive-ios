@@ -59,7 +59,7 @@ final class StoryRowsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(detail, "3 photos · Made by the youth of Behia.")
-        XCTAssertEqual(photos.markLabel, "· 3 photos")
+        XCTAssertEqual(photos.markLabel, "3 photos")
     }
 
     func testMarkLabel_WhenOnePhoto_ShouldBeNil() {
