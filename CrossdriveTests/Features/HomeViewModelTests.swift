@@ -4,6 +4,8 @@ import DesignSystem
 import XCTest
 
 private let homeJSON = SampleStub.homeJSON()
+/// Home without the story tiles, for the tests that count the two large photos.
+private let twoPhotoJSON = homeJSON.replacingOccurrences(of: "\"earlierStories\"", with: "\"none\"")
 
 @MainActor
 final class HomeViewModelTests: XCTestCase {
@@ -157,6 +159,41 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel.storyImage)
     }
 
+    func testLoad_WhenMediaIsGiven_ShouldHaveTheStoryTilePhotosReady() async {
+        // Arrange
+        let (viewModel, _) = makeViewModel { _ in .json(homeJSON) }
+        let size = CGSize(width: 10, height: 10)
+
+        // Act
+        await viewModel.load(media: .init(tripSize: size, storySize: size, scale: 1))
+
+        // Assert
+        XCTAssertEqual(
+            viewModel.state.value?.earlierStories.compactMap(\.imageURL)
+                .filter { viewModel.tileImages[$0] != nil }.count,
+            3
+        )
+    }
+
+    func testTileSize_WhenFewerThanThreeTiles_ShouldShareTheWholeRow() {
+        // Arrange
+        let size = CGSize(width: 10, height: 10)
+        var media = HomeViewModel.MediaLayout(
+            tripSize: size,
+            storySize: size,
+            scale: 1,
+            tileRowWidth: 300
+        )
+
+        // Act
+        let widths = [1, 2, 3].map { media.tileSize(count: $0).width }
+        media.stacksTiles = true
+
+        // Assert
+        XCTAssertEqual(widths, [300, 150, 100])
+        XCTAssertEqual(media.tileSize(count: 3).width, 300)
+    }
+
     func testLoad_WhenPhotosAreTooSlow_ShouldShowTheScreenAtTheDeadline() async {
         // Arrange
         let never = Gate()
@@ -193,9 +230,9 @@ final class HomeViewModelTests: XCTestCase {
         let replies = Counter()
         let client = StubHTTPClient { _ in
             if replies.next() == 1 {
-                return .json(homeJSON)
+                return .json(twoPhotoJSON)
             }
-            return .json(homeJSON.replacingOccurrences(of: "23499309", with: "11111111"))
+            return .json(twoPhotoJSON.replacingOccurrences(of: "23499309", with: "11111111"))
         }
         let viewModel = HomeViewModel(
             api: HomeAPI(client: client),
@@ -239,7 +276,7 @@ final class HomeViewModelTests: XCTestCase {
         let calls = Counter()
         let started = Recorder<Int>()
         let hold = Gate()
-        let client = StubHTTPClient { _ in .json(homeJSON) }
+        let client = StubHTTPClient { _ in .json(twoPhotoJSON) }
         let viewModel = HomeViewModel(
             api: HomeAPI(client: client),
             eventsAPI: EventsAPI(client: client),

@@ -7,4 +7,8 @@ enum EventsRoute: Hashable {
     case schedule(Event.ID)
     /// One activity on that schedule.
     case activity(Event.ID, MyTrip.ScheduleItem.ID)
+    /// All mission stories, newest first.
+    case stories
+    /// One story's page.
+    case story(Story.ID)
 }

@@ -164,6 +164,7 @@ struct MinistryDetailView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        .offlineNote()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // At accessibility sizes the bar would fill the screen, so it scrolls with the page.
             if !dynamicTypeSize.isAccessibilitySize {

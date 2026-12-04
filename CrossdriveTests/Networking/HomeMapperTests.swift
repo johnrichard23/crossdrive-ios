@@ -63,6 +63,40 @@ final class HomeMapperTests: XCTestCase {
         XCTAssertNil(summary.latestStory?.filmURL)
     }
 
+    func testModel_WhenEarlierStoriesAreSent_ShouldKeepThreeWithConsent() throws {
+        // Arrange: a fourth story, and one without consent in front.
+        var dto = try dto()
+        var noConsent = try XCTUnwrap(dto.earlierStories?.first)
+        noConsent.id = "no-consent"
+        noConsent.hasConsent = false
+        var extra = noConsent
+        extra.id = "extra"
+        extra.hasConsent = true
+        dto.earlierStories = [noConsent] + (dto.earlierStories ?? []) + [extra]
+
+        // Act
+        let summary = mapper.model(from: dto)
+
+        // Assert
+        XCTAssertEqual(
+            summary.earlierStories.map(\.id),
+            ["behia-photos", "conference", "camp-story"]
+        )
+        XCTAssertNotNil(summary.earlierStories.first?.monthLabel)
+    }
+
+    func testModel_WhenAStoryPictureIsNotHTTPS_ShouldDropIt() throws {
+        // Arrange
+        var dto = try dto()
+        dto.latestStory?.imageURL = "http://example.com/a.jpg"
+
+        // Act
+        let summary = mapper.model(from: dto)
+
+        // Assert
+        XCTAssertNil(summary.latestStory?.imageURL)
+    }
+
     func testModel_WhenNothingIsSent_ShouldBeEmpty() {
         // Act and Assert
         XCTAssertTrue(mapper.model(from: HomeDTO()).isEmpty)

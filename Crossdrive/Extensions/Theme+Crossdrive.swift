@@ -84,6 +84,10 @@ enum CDColor {
     static let captionMuted = DesignSystem.color(light: 0x5A6A69, dark: 0xA3AFAE)
     /// Small text on a photo scrim.
     static let onScrimMuted = DesignSystem.color(light: 0xDDE6E4, dark: 0xDDE6E4)
+    /// The offline note: soft amber in both modes, so it stands out on any screen.
+    static let noteFill = DesignSystem.color(light: 0xFBF0D9, dark: 0xFBF0D9)
+    static let onNote = DesignSystem.color(light: 0x5C3E06, dark: 0x5C3E06)
+    static let noteEdge = DesignSystem.color(light: 0x8A5D0B, dark: 0x8A5D0B)
 }
 
 extension DesignSystem.ButtonKind {

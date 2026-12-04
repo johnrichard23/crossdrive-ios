@@ -1,6 +1,7 @@
 struct HomeDTO: Codable, Sendable {
     var nextTrip: HomeTripDTO?
     var latestStory: HomeStoryDTO?
+    var earlierStories: [HomeStoryDTO]?
 }
 
 struct HomeTripDTO: Codable, Sendable {
@@ -22,5 +23,6 @@ struct HomeStoryDTO: Codable, Sendable {
     var madeBy: String?
     var imageURL: String?
     var filmURL: String?
+    var publishedAt: String?
     var hasConsent: Bool?
 }

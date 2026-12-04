@@ -14,7 +14,7 @@ struct ScheduleItemView: View {
     var body: some View {
         Group {
             if let item = viewModel.item(itemID) {
-                details(item)
+                details(item).offlineNote()
             } else {
                 DSStateView(
                     "This activity is no longer on the schedule",

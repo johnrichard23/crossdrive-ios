@@ -25,9 +25,9 @@ struct MyEventsList: View {
         case .loading:
             EventsSkeleton()
         case let .loaded(trips) where trips.isEmpty:
-            empty
+            empty.offlineNote()
         case let .loaded(trips):
-            list(trips)
+            list(trips).offlineNote()
         case .failed:
             DSStateView.error(
                 message: "Check your connection, then try again.",

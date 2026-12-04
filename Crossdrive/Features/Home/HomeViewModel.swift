@@ -11,13 +11,25 @@ final class HomeViewModel {
     /// The next trip's photo and the film card's photo, decoded at the size shown.
     private(set) var tripImage: UIImage?
     private(set) var storyImage: UIImage?
+    /// The earlier stories' tile photos, by address.
+    private(set) var tileImages: [URL: UIImage] = [:]
     var toast: DSToast?
 
-    /// Where the two photos are shown, so they are ready before the screen appears.
+    /// Where the photos are shown, so they are ready before the screen appears.
     struct MediaLayout: Equatable, Sendable {
         var tripSize: CGSize
         var storySize: CGSize
         var scale: CGFloat
+        /// The width the story tiles share.
+        var tileRowWidth: CGFloat = 360
+        /// At accessibility text sizes each tile takes the whole row.
+        var stacksTiles = false
+
+        /// One tile's size: the tiles stretch to share the row, so one or two are wider.
+        func tileSize(count: Int) -> CGSize {
+            let across = stacksTiles ? 1 : max(count, 1)
+            return CGSize(width: tileRowWidth / CGFloat(across), height: HomeStories.tileHeight)
+        }
     }
 
     private let api: HomeAPI
@@ -52,7 +64,7 @@ final class HomeViewModel {
         self.mediaDeadline = mediaDeadline
     }
 
-    /// Loads Home. With `media`, the loading state stays up until the two photos
+    /// Loads Home. With `media`, the loading state stays up until the photos
     /// are ready too (3 seconds at most), so nothing pops in after the screen shows.
     func load(media: MediaLayout? = nil, forceReload: Bool = false) async {
         if case .loaded = state, !forceReload {
@@ -170,6 +182,16 @@ final class HomeViewModel {
                 await self?.setStoryImage(image, token: token, media: media)
             }
         }
+        let tilePixels = ImageDownsampler.maxPixels(
+            for: media.tileSize(count: summary.earlierStories.count),
+            scale: media.scale
+        )
+        for url in Set(summary.earlierStories.compactMap(\.imageURL)) {
+            loads.append { [weak self] in
+                let image = await loader.image(for: url, maxPixels: tilePixels)
+                await self?.setTileImage(image, at: url, token: token, media: media)
+            }
+        }
         return loads
     }
 
@@ -187,7 +209,16 @@ final class HomeViewModel {
         }
     }
 
+    private func setTileImage(_ image: UIImage?, at url: URL, token: Int, media: MediaLayout) {
+        if let image, token == loadToken, media == mediaInUse {
+            tileImages[url] = image
+        }
+    }
+
     private func show(_ summary: HomeSummary) {
+        // A tile that left the reply takes its photo with it.
+        let tileURLs = Set(summary.earlierStories.compactMap(\.imageURL))
+        tileImages = tileImages.filter { tileURLs.contains($0.key) }
         // A photo is only kept for the same address: a different or missing
         // one clears it, so the card never shows another trip's picture.
         if let previous = state.value {

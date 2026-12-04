@@ -1,12 +1,15 @@
 import Foundation
 
-/// What Home shows: the next trip, and the latest story. Either can be missing.
+/// What Home shows: the next trip, the latest story and up to three before it.
+/// Any of them can be missing.
 struct HomeSummary: Hashable, Sendable {
     var trip: HomeTrip?
     var latestStory: HomeStory?
+    /// The stories before the latest, newest first, as small tiles. At most three.
+    var earlierStories: [HomeStory] = []
 
     var isEmpty: Bool {
-        trip == nil && latestStory == nil
+        trip == nil && latestStory == nil && earlierStories.isEmpty
     }
 }
 
@@ -66,4 +69,10 @@ struct HomeStory: Identifiable, Hashable, Sendable {
     var imageURL: URL?
     /// The film, opened in the system web view. HTTPS only.
     var filmURL: URL?
+    var publishedAt: Date?
+
+    /// "November 2026", under an earlier story's tile.
+    var monthLabel: String? {
+        publishedAt?.formatted(.dateTime.month(.wide).year())
+    }
 }

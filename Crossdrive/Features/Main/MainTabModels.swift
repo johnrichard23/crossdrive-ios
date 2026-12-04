@@ -21,6 +21,12 @@ final class MainTabModels {
         reporter: container.services.crashReporter
     )
 
+    private(set) lazy var stories = StoriesViewModel(
+        repository: container.stories,
+        imageLoader: container.imageLoader,
+        reporter: container.services.crashReporter
+    )
+
     private(set) lazy var events = EventsViewModel(
         api: container.eventsAPI,
         imageLoader: container.imageLoader,

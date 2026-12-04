@@ -6,7 +6,8 @@ struct HomeMapper: Sendable {
     func model(from dto: HomeDTO) -> HomeSummary {
         HomeSummary(
             trip: dto.nextTrip.flatMap(trip),
-            latestStory: dto.latestStory.flatMap(story)
+            latestStory: dto.latestStory.flatMap(story),
+            earlierStories: Array((dto.earlierStories ?? []).compactMap(story).prefix(3))
         )
     }
 
@@ -33,9 +34,9 @@ struct HomeMapper: Sendable {
             title: title,
             quote: dto.quote ?? title,
             madeBy: dto.madeBy.flatMap { $0.isEmpty ? nil : $0 },
-            imageURL: dto.imageURL.flatMap(URL.init(string:)),
-            filmURL: dto.filmURL.flatMap(URL.init(string:))
-                .flatMap { $0.scheme == "https" ? $0 : nil }
+            imageURL: StoryMapper.https(dto.imageURL),
+            filmURL: StoryMapper.https(dto.filmURL),
+            publishedAt: EventMapper.date(dto.publishedAt)
         )
     }
 }

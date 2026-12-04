@@ -13,7 +13,7 @@ struct NationDetailView: View {
     var body: some View {
         Group {
             if let nation = viewModel.state.value?.nation {
-                page(nation)
+                page(nation).offlineNote()
             } else {
                 DSStateView(
                     "This people group isn't available.",

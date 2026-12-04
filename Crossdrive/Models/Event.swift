@@ -23,7 +23,7 @@ enum EventKind: String, Codable, Hashable, Sendable, CaseIterable {
 }
 
 /// A mission trip or a camp, as the Home and Events screens show it.
-struct Event: Identifiable, Hashable, Sendable {
+struct Event: Identifiable, Codable, Hashable, Sendable {
     let id: String
     var kind: EventKind
     var title: String
