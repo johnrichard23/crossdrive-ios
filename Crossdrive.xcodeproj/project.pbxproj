@@ -13,6 +13,7 @@
 		BA5E00000000000000000104 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = BA5E00000000000000000114 /* DesignSystem */; };
 		BA5E00000000000000000105 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = BA5E00000000000000000115 /* FacebookCore */; };
 		BA5E00000000000000000106 /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = BA5E00000000000000000116 /* FacebookLogin */; };
+		BA5E00000000000000000107 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = BA5E00000000000000000117 /* Sentry */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +58,7 @@
 				BA5E00000000000000000102 /* DesignSystem in Frameworks */,
 				BA5E00000000000000000105 /* FacebookCore in Frameworks */,
 				BA5E00000000000000000106 /* FacebookLogin in Frameworks */,
+				BA5E00000000000000000107 /* Sentry in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -127,6 +129,7 @@
 				BA5E00000000000000000112 /* DesignSystem */,
 				BA5E00000000000000000115 /* FacebookCore */,
 				BA5E00000000000000000116 /* FacebookLogin */,
+				BA5E00000000000000000117 /* Sentry */,
 			);
 			productName = Crossdrive;
 			productReference = BA5E00000000000000000011 /* Crossdrive.app */;
@@ -189,6 +192,7 @@
 				BA5E00000000000000000121 /* XCLocalSwiftPackageReference "../mobile-data-layer" */,
 				BA5E00000000000000000122 /* XCLocalSwiftPackageReference "../mobile-design-system" */,
 				BA5E00000000000000000123 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
+				BA5E00000000000000000124 /* XCRemoteSwiftPackageReference "sentry-cocoa" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BA5E00000000000000000004 /* Products */;
@@ -471,6 +475,14 @@
 				minimumVersion = 18.0.0;
 			};
 		};
+		BA5E00000000000000000124 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/getsentry/sentry-cocoa";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.36.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -499,6 +511,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BA5E00000000000000000123 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
 			productName = FacebookLogin;
+		};
+		BA5E00000000000000000117 /* Sentry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BA5E00000000000000000124 /* XCRemoteSwiftPackageReference "sentry-cocoa" */;
+			productName = Sentry;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

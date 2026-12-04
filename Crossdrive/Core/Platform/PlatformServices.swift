@@ -11,14 +11,15 @@ struct PlatformServices: Sendable {
     /// Facebook sign-in; off until the app id is set for the build.
     var facebook: any SocialSignInProviding = UnavailableSocialSignIn()
 
-    /// What the running app uses. Vendor hooks (analytics, crash reporting) drop everything.
+    /// What the running app uses. Analytics drops everything; crashes go to
+    /// Sentry in a build that has its DSN.
     static var system: PlatformServices {
         PlatformServices(
             push: SystemPushRegistrar(),
             connectivity: NetworkConnectivity(),
             flags: LocalFeatureFlags(),
             analytics: NoAnalytics(),
-            crashReporter: NoCrashReporter(),
+            crashReporter: SentryCrashReporter.start() ?? NoCrashReporter(),
             startupTasks: [],
             facebook: FacebookSignInService()
         )

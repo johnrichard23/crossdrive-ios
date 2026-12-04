@@ -1,5 +1,5 @@
 {
-  "originHash" : "3acde84cda1ccd9737c15d5a3cbc93974c42855866112639ee9d27b0e28326b4",
+  "originHash" : "7cc3643450e27c13f3c525966244108ca143cbbcdb161d8756f4191925a3593c",
   "pins" : [
     {
       "identity" : "facebook-ios-sdk",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "80d0ee82f6370d1bace1431a80cb80575f98ee90",
         "version" : "18.1.1"
+      }
+    },
+    {
+      "identity" : "sentry-cocoa",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/getsentry/sentry-cocoa",
+      "state" : {
+        "revision" : "344d969872e431ccb9c5b4fc1d02fe6933436e9f",
+        "version" : "9.36.1"
       }
     }
   ],
