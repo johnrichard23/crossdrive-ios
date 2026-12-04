@@ -110,11 +110,9 @@ struct MyTripView: View {
             .padding(.bottom, theme.spacing.groupGap)
         }
         .refreshable { await viewModel.load(forceReload: true) }
-        .safeAreaInset(edge: .bottom) {
-            if !isOnline {
-                offlineNote
-            }
-        }
+        .offlineNote(
+            Text("You're offline. Your checklist and meeting point are saved on this phone.")
+        )
     }
 
     // MARK: - Pieces
@@ -268,23 +266,6 @@ struct MyTripView: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var offlineNote: some View {
-        Label {
-            Text("You're offline. Your checklist and meeting point are saved on this phone.")
-        } icon: {
-            DSIcon(.system("wifi.slash"), role: .subheadline)
-        }
-        .textRole(.subheadline)
-        .foregroundStyle(CDColor.onPine)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CDColor.pineGround, in: DesignSystem.Radius.shape(14))
-        .screenMargins()
-        .padding(.bottom, 8)
-        .accessibilityAddTraits(.updatesFrequently)
     }
 
     /// "2 things to do before you go".

@@ -5,7 +5,7 @@ import SwiftUI
 /// Home: the next trip as a card, then the latest mission story.
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
-    @State private var film: HomeStory?
+    private let stories: StoriesViewModel
     /// The screen's width, known before anything shows, so the photos can be
     /// made ready at their real size while the skeleton is up.
     @State private var containerWidth: CGFloat = 0
@@ -15,14 +15,17 @@ struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.isOnline) private var isOnline
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     init(
         viewModel: HomeViewModel,
+        stories: StoriesViewModel,
         makeTripScreen: @escaping (EventsRoute) -> TripScreen,
         path: Binding<[EventsRoute]>
     ) {
         _viewModel = State(initialValue: viewModel)
+        self.stories = stories
         self.makeTripScreen = makeTripScreen
         _path = path
     }
@@ -35,14 +38,21 @@ struct HomeView: View {
             }
             .background(theme.background)
             .toolbar(.hidden, for: .navigationBar)
+            // The back button's title on the screens pushed from here.
+            .navigationTitle("Home")
             .navigationDestination(for: EventsRoute.self) { route in
                 switch route {
                 case let .detail(id):
                     EventDetailView(
                         viewModel: viewModel.detailViewModel(for: id),
-                        source: .home,
+                        // Opened from a story's next-trip card, back leads to the story.
+                        source: path.first == route ? .home : .story,
                         onOpenTrip: { path.append(.myTrip(id)) }
                     )
+                case .stories:
+                    StoriesView(viewModel: stories, onSeeNextTrip: { path.removeAll() })
+                case let .story(id):
+                    StoryView(viewModel: stories.storyViewModel(for: id))
                 case .myTrip, .schedule, .activity:
                     makeTripScreen(route)
                 }
@@ -67,14 +77,17 @@ struct HomeView: View {
                     nil
                 }
             })
+            stories.openStoriesChanged(to: routes.compactMap { route in
+                if case let .story(id) = route {
+                    id
+                } else {
+                    nil
+                }
+            })
         }
-        .onChange(of: containerWidth) { _, _ in
+        // Width or text size: tiles change size at accessibility text sizes.
+        .onChange(of: mediaLayout) { _, _ in
             Task { await viewModel.refreshImages(media: mediaLayout) }
-        }
-        .sheet(item: $film) { story in
-            if let url = story.filmURL {
-                SafariView(url: url).ignoresSafeArea()
-            }
         }
     }
 
@@ -92,7 +105,9 @@ struct HomeView: View {
         HomeViewModel.MediaLayout(
             tripSize: CGSize(width: contentWidth, height: HomeTripCard.photoHeight),
             storySize: CGSize(width: contentWidth, height: storyHeight),
-            scale: displayScale
+            scale: displayScale,
+            tileRowWidth: contentWidth,
+            stacksTiles: dynamicTypeSize.isAccessibilitySize
         )
     }
 
@@ -117,7 +132,7 @@ struct HomeView: View {
         case .loading:
             skeleton
         case let .loaded(summary):
-            feed(summary)
+            feed(summary).offlineNote()
         case .failed:
             DSStateView.error(message: "Check your connection, then try again.") {
                 Task { await viewModel.load(media: mediaLayout) }
@@ -135,19 +150,26 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 tripSection(summary.trip)
-                if let story = summary.latestStory {
+                if summary.latestStory != nil || !summary.earlierStories.isEmpty {
                     HomeStories(
-                        story: story,
+                        story: summary.latestStory,
+                        earlier: summary.earlierStories,
                         photo: viewModel.storyImage,
-                        height: storyHeight
-                    ) { film = story }
+                        tilePhotos: viewModel.tileImages,
+                        height: storyHeight,
+                        onOpen: { path.append(.story($0)) },
+                        onSeeAll: { path.append(.stories) }
+                    )
                 }
             }
             .screenMargins()
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
-        .refreshable { await viewModel.load(media: mediaLayout, forceReload: true) }
+        .refreshable {
+            await viewModel.load(media: mediaLayout, forceReload: true)
+            stories.homeRefreshed()
+        }
     }
 
     private func tripSection(_ trip: HomeTrip?) -> some View {

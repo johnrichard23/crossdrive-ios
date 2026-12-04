@@ -151,21 +151,9 @@ struct EventDetailView: View {
 
     // MARK: - Floating buttons
 
-    /// A frosted bar behind the clock, the battery and the back and share
-    /// buttons once text scrolls under them, so the text never runs under a button.
     @ViewBuilder private var statusBackdrop: some View {
         if showsStatusBackdrop {
-            GeometryReader { proxy in
-                Rectangle()
-                    .fill(.regularMaterial)
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(theme.separator).frame(height: 1)
-                    }
-                    .frame(height: proxy.safeAreaInsets.top + buttonRowHeight)
-                    .ignoresSafeArea(edges: .top)
-            }
-            .frame(height: 0)
-            .transition(.opacity)
+            StatusBackdrop(rowHeight: buttonRowHeight)
         }
     }
 
@@ -262,6 +250,7 @@ struct EventDetailView: View {
         }
         .ignoresSafeArea(.container, edges: .top)
         .statusBackdropOnScroll($showsStatusBackdrop, after: heroHeight - 80)
+        .offlineNote()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // At accessibility sizes the bar would fill the screen, so it scrolls with the page.
             if !dynamicTypeSize.isAccessibilitySize {
@@ -406,77 +395,26 @@ private func previewViewModel(
         .theme(.crossdrive)
 }
 
-// MARK: - Status bar backing
-
-private extension View {
-    /// Turns `flag` on once the scroll offset passes `offset`. iOS 18 reads the
-    /// offset from the scroll view itself. iOS 17 reads it from a marker at the
-    /// top of the content (`ScrollOffsetMarker`), and only sets the flag when it
-    /// crosses the line, not on every frame.
-    @ViewBuilder
-    func statusBackdropOnScroll(_ flag: Binding<Bool>, after offset: CGFloat) -> some View {
-        if #available(iOS 18, *) {
-            onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y > offset
-            } action: { _, isPast in
-                withAnimation(DesignSystem.Motion.enter) { flag.wrappedValue = isPast }
-            }
-        } else {
-            coordinateSpace(name: ScrollOffsetMarker.space)
-                .onPreferenceChange(ScrollOffsetMarker.Key.self) { scrolled in
-                    let isPast = scrolled > offset
-                    if flag.wrappedValue != isPast {
-                        flag.wrappedValue = isPast
-                    }
-                }
-        }
-    }
-}
-
-/// A zero-height marker at the top of the scroll content that reports how far
-/// the page has scrolled. Needed only before iOS 18.
-private struct ScrollOffsetMarker: View {
-    static let space = "tripScroll"
-
-    struct Key: PreferenceKey {
-        static let defaultValue: CGFloat = 0
-        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-            value = nextValue()
-        }
-    }
-
-    var body: some View {
-        if #available(iOS 18, *) {
-            EmptyView()
-        } else {
-            GeometryReader { proxy in
-                Color.clear.preference(
-                    key: Key.self,
-                    value: -proxy.frame(in: .named(Self.space)).minY
-                )
-            }
-            .frame(height: 0)
-        }
-    }
-}
-
 /// Where a trip was opened from, so its back control and its "not available"
 /// action name the place they return to.
 enum EventDetailSource {
     case events
     case home
+    /// A story's next-trip card.
+    case story
 
     var backLabel: LocalizedStringKey {
         switch self {
         case .events: "Back to Events"
         case .home: "Back to Home"
+        case .story: "Back to the story"
         }
     }
 
     var unavailableActionTitle: String {
         switch self {
         case .events: "See events"
-        case .home: "Go back"
+        case .home, .story: "Go back"
         }
     }
 }

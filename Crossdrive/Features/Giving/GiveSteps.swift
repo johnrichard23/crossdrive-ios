@@ -302,11 +302,6 @@ struct GiveThanksStep: View {
 
     private var note: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                Capsule().fill(theme.accent).frame(width: 56, height: 2)
-                Capsule().fill(theme.accent).frame(width: 56, height: 2)
-            }
-            .accessibilityHidden(true)
             Text(viewModel.thanksTitle)
                 .textRole(.largeTitle, emphasized: true)
                 .accessibilityAddTraits(.isHeader)

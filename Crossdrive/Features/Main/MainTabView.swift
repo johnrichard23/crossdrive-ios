@@ -20,6 +20,7 @@ struct MainTabView: View {
         TabView(selection: tabSelection) {
             HomeView(
                 viewModel: models.home,
+                stories: models.stories,
                 makeTripScreen: models.tripScreen,
                 path: $coordinator.homePath
             )
@@ -68,7 +69,7 @@ struct MainTabView: View {
                 )
                 .navigationDestination(for: EventsRoute.self) { route in
                     switch route {
-                    case .myTrip, .schedule, .activity: models.tripScreen(route)
+                    case .myTrip, .schedule, .activity, .stories, .story: models.tripScreen(route)
                     case let .detail(id):
                         EventDetailView(
                             viewModel: models.events.detailViewModel(for: id),

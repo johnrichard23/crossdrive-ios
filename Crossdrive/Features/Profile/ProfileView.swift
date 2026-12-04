@@ -37,6 +37,7 @@ struct ProfileView: View {
             .padding(.top, 8)
             .padding(.bottom, theme.spacing.groupGap)
         }
+        .offlineNote()
         .background(theme.background)
         .navigationTitle(MainTab.profile.title)
         .navigationBarTitleDisplayMode(.large)

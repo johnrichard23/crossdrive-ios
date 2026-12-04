@@ -23,6 +23,7 @@ struct NotificationSettingsView: View {
             .dsListRows()
         }
         .dsList()
+        .offlineNote()
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
         .task { await permission.refresh() }

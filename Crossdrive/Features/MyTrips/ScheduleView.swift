@@ -78,8 +78,6 @@ struct ScheduleView: View {
                 ScheduleDayTabs(days: timeline.days, selection: dayBinding)
                 if isOnline {
                     savedLine
-                } else {
-                    offlineBanner
                 }
                 let items = viewModel.items(on: viewModel.dayToShow(keeping: pickedDay))
                 // The minute ticks over so Now and Next move on by themselves.
@@ -106,6 +104,7 @@ struct ScheduleView: View {
             .padding(.bottom, theme.spacing.groupGap)
         }
         .refreshable { await viewModel.load() }
+        .offlineNote(offlineText)
     }
 
     private var dayBinding: Binding<ScheduleTimeline.Day.ID?> {
@@ -129,26 +128,14 @@ struct ScheduleView: View {
         .foregroundStyle(theme.labelSecondary)
     }
 
-    private var offlineBanner: some View {
-        Label {
-            if let savedAt = viewModel.savedAt {
-                let time = MyTrip.time.format(savedAt)
-                Text(
-                    "You're offline. This is the schedule saved at \(time). Times may have changed."
-                )
-            } else {
-                Text("You're offline. Times may have changed.")
-            }
-        } icon: {
-            DSIcon(.system("wifi.slash"), role: .subheadline)
+    private var offlineText: Text {
+        guard let savedAt = viewModel.savedAt else {
+            return Text("You're offline. Times may have changed.")
         }
-        .textRole(.subheadline)
-        .foregroundStyle(theme.labelSecondary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surfacePressed, in: DesignSystem.Radius.shape(12))
-        .accessibilityAddTraits(.updatesFrequently)
+        let time = MyTrip.time.format(savedAt)
+        return Text(
+            "You're offline. This is the schedule saved at \(time). Times may have changed."
+        )
     }
 }
 
@@ -232,6 +219,7 @@ private struct ScheduleNotice: View {
             notice.frame(maxHeight: .infinity)
             ScrollView { notice.padding(.vertical, 24) }
         }
+        .offlineNote()
     }
 
     private var notice: some View {

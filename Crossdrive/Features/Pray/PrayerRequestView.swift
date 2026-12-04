@@ -13,7 +13,7 @@ struct PrayerRequestView: View {
     var body: some View {
         Group {
             if let item = viewModel.request(id) {
-                page(item)
+                page(item).offlineNote()
             } else {
                 DSStateView(
                     "This request isn't available.",

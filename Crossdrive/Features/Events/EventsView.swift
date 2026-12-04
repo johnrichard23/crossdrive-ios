@@ -57,7 +57,7 @@ struct EventsView: View {
                         viewModel: viewModel.detailViewModel(for: id),
                         onOpenTrip: { path.append(.myTrip(id)) }
                     )
-                case .myTrip, .schedule, .activity:
+                case .myTrip, .schedule, .activity, .stories, .story:
                     makeTripScreen(route)
                 }
             }
@@ -151,8 +151,9 @@ struct EventsView: View {
                 message: "The next one will show here.",
                 systemImage: "calendar"
             )
+            .offlineNote()
         case .loaded:
-            list
+            list.offlineNote()
         case .failed:
             DSStateView.error(message: "Check your connection, then try again.") {
                 Task { await viewModel.load() }

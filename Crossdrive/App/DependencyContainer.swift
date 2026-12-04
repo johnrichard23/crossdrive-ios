@@ -23,6 +23,8 @@ final class DependencyContainer: Sendable {
     /// The joined trips saved on the phone, so they open at the pier.
     let myTripsStore: any Store<MyTrip>
     let myTrips: Repository<MyTrip>
+    /// Stories read before, saved so they open offline. Public, so kept on sign-out.
+    let stories: StoriesRepository
     let services: PlatformServices
     /// Downloads and decodes photos that must be ready before a screen shows.
     let imageLoader: any ImageLoading
@@ -44,6 +46,7 @@ final class DependencyContainer: Sendable {
         imageLoader: any ImageLoading,
         mapSnapshotter: any MapSnapshotting,
         myTripsStore: any Store<MyTrip> = InMemoryStore(),
+        storiesStore: any Store<Story> = InMemoryStore(),
         clearHTTPSession: @escaping @Sendable () async -> Void = {}
     ) {
         self.features = features
@@ -69,6 +72,7 @@ final class DependencyContainer: Sendable {
             store: myTripsStore,
             policy: .networkFirst
         )
+        stories = StoriesRepository(api: StoriesAPI(client: client), store: storiesStore)
     }
 
     /// The real graph for the running app.
@@ -110,6 +114,7 @@ final class DependencyContainer: Sendable {
             imageLoader: HTTPImageLoader(client: client),
             mapSnapshotter: AppleMapSnapshotter(),
             myTripsStore: FileStore(name: "my-trips", directory: Self.savedDataDirectory),
+            storiesStore: FileStore(name: "stories", directory: Self.savedDataDirectory),
             clearHTTPSession: { await client.clearSession() }
         )
     }

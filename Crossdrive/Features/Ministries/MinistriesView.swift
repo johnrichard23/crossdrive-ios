@@ -68,8 +68,9 @@ struct MinistriesView: View {
                 message: "Our ministries will show here.",
                 systemImage: "person.2"
             )
+            .offlineNote()
         case .loaded:
-            list
+            list.offlineNote()
         case .failed:
             DSStateView.error(message: "Check your connection, then try again.") {
                 Task { await viewModel.load() }

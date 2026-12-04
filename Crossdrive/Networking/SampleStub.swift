@@ -42,12 +42,13 @@ enum SampleStub {
             "ready": true
           },
           "latestStory": {
-            "id": "s1", "title": "Kwento ng Behia", "quote": "Salamat, Behia.",
+            "id": "behia-story", "title": "Kwento ng Behia", "quote": "Salamat, Behia.",
             "madeBy": "Made by the youth of Behia",
             "imageURL": "https://images.pexels.com/photos/1739842/pexels-photo-1739842.jpeg?auto=compress&w=900",
-            "filmURL": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "filmURL": "https://www.facebook.com/profile.php?id=61555548324105",
             "hasConsent": true
-          }
+          },
+          "earlierStories": \(homeEarlierStoriesJSON)
         }
         """
     }
@@ -272,7 +273,7 @@ enum SampleStub {
         case (.post, _):
             postReply(for: endpoint)
         default:
-            .json("{}")
+            otherGetReply(for: endpoint)
         }
     }
 

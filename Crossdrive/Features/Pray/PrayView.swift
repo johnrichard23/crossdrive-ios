@@ -68,8 +68,9 @@ struct PrayView: View {
                 message: "The CrossDrive team posts what to pray for here. Check back soon.",
                 systemImage: "heart"
             )
+            .offlineNote()
         case let .loaded(feed):
-            list(feed)
+            list(feed).offlineNote()
         case .failed:
             DSStateView.error(
                 message: "Check your connection, then try again.",

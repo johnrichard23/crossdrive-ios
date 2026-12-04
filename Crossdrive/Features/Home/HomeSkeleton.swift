@@ -21,6 +21,15 @@ extension HomeStory {
         imageURL: nil,
         filmURL: nil
     )
+
+    static let placeholderTiles = (1 ... 3).map { number in
+        HomeStory(
+            id: "placeholder-\(number)",
+            title: "Trip name",
+            quote: "",
+            publishedAt: .distantPast
+        )
+    }
 }
 
 /// What Home shows while it loads: the real card and film card with made-up
@@ -33,7 +42,13 @@ struct HomeSkeleton: View {
                     Text("Next event").textRole(.title3, emphasized: true)
                     HomeTripCard(trip: .placeholder, photo: nil, onOpenTrip: {})
                 }
-                HomeStories(story: .placeholder, photo: nil, height: 300, onWatch: {})
+                HomeStories(
+                    story: .placeholder,
+                    earlier: HomeStory.placeholderTiles,
+                    photo: nil,
+                    height: 300,
+                    onOpen: { _ in }
+                )
             }
             // Grey and faint, like the other skeletons.
             .saturation(0)
