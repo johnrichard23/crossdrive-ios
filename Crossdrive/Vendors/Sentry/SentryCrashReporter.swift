@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import Sentry
 
 /// Sends crashes and non-fatal errors to Sentry, with nothing personal in them:
@@ -11,7 +12,10 @@ struct SentryCrashReporter: CrashReporter {
             return nil
         #else
             let info = Bundle.main.infoDictionary ?? [:]
-            guard let dsn = dsn(in: info) else { return nil }
+            guard let dsn = dsn(in: info) else {
+                AppLog.app.error("Crash reporting is off: SENTRY_DSN is missing or not https")
+                return nil
+            }
             SentrySDK.start { options in
                 configure(options, dsn: dsn)
                 options.environment = info["APP_ENVIRONMENT"] as? String ?? "release"
