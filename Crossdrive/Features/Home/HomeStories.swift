@@ -2,15 +2,15 @@ import DesignSystem
 import SwiftUI
 
 /// "Mission stories": the latest as one large card, then up to three before
-/// it as tiles. Each opens its story page. Shown when either is there, so
+/// it as covers. Each opens its story page. Shown when either is there, so
 /// "See all" stays reachable when the latest story is left out.
 struct HomeStories: View {
-    nonisolated static let tileHeight: CGFloat = 84
+    nonisolated static let coverSize = CGSize(width: 160, height: 220)
 
     let story: HomeStory?
     var earlier: [HomeStory] = []
     let photo: UIImage?
-    /// Tile photos ready before Home shows; the remote image is the fallback.
+    /// Cover photos ready before Home shows; the remote image is the fallback.
     var tilePhotos: [URL: UIImage] = [:]
     let height: CGFloat
     let onOpen: (HomeStory.ID) -> Void
@@ -41,51 +41,108 @@ struct HomeStories: View {
                 card(story).padding(.top, 14)
             }
             if !earlier.isEmpty {
-                tiles.padding(.top, 14)
+                covers.padding(.top, 14)
             }
         }
     }
 
-    /// Side by side; stacked at accessibility sizes, where three would not fit.
-    private var tiles: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return layout {
-            ForEach(earlier) { story in
-                Button { onOpen(story.id) } label: { tile(story) }
-                    .buttonStyle(.plain)
+    /// Covers to swipe through; stacked at accessibility sizes, where the
+    /// words need the whole width.
+    @ViewBuilder private var covers: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 14) {
+                ForEach(earlier) { coverButton($0) }
             }
+        } else {
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(earlier) { coverButton($0) }
+                }
+                // Every cover as tall as the one with the longest title.
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .scrollIndicators(.hidden)
+            // The next cover shows up to the screen's edge, not the margin.
+            .scrollClipDisabled()
         }
     }
 
-    private func tile(_ story: HomeStory) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            theme.surfacePressed
-                .frame(height: Self.tileHeight)
-                .overlay {
-                    if let ready = story.imageURL.flatMap({ tilePhotos[$0] }) {
-                        Image(uiImage: ready).resizable().scaledToFill()
-                    } else {
-                        DSRemoteImage(url: story.imageURL) { DSImagePlaceholder() }
+    private func coverButton(_ story: HomeStory) -> some View {
+        Button { onOpen(story.id) } label: { cover(story) }
+            .buttonStyle(.plain)
+    }
+
+    /// At the largest text sizes the words sit under the photo, as on the latest card.
+    private func cover(_ story: HomeStory) -> some View {
+        let isLargeText = dynamicTypeSize.isAccessibilitySize
+        let shape = DesignSystem.Radius.shape(18)
+        return Group {
+            if isLargeText {
+                VStack(alignment: .leading, spacing: 0) {
+                    coverPhoto(story)
+                        .frame(height: Self.coverSize.height)
+                        .clipped()
+                    coverWords(story)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(CDColor.pineGround)
+            } else {
+                coverWords(story)
+                    .frame(width: Self.coverSize.width, alignment: .leading)
+                    .frame(
+                        minHeight: Self.coverSize.height,
+                        maxHeight: .infinity,
+                        alignment: .bottomLeading
+                    )
+                    .background {
+                        coverPhoto(story).overlay {
+                            LinearGradient(
+                                stops: [
+                                    .init(color: CDColor.pineGround.opacity(0.05), location: 0.2),
+                                    .init(color: CDColor.pineGround.opacity(0.7), location: 0.55),
+                                    .init(color: CDColor.pineGround.opacity(0.95), location: 1),
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
                     }
-                }
-                .clipShape(DesignSystem.Radius.shape(14))
-            VStack(alignment: .leading, spacing: 0) {
-                Text(story.title)
-                    .textRole(.footnote, emphasized: true)
-                    .foregroundStyle(theme.labelPrimary)
-                if let month = story.monthLabel {
-                    Text(month)
-                        .textRole(.footnote)
-                        .foregroundStyle(theme.labelSecondary)
+            }
+        }
+        .clipShape(shape)
+        // A filled photo overflows the cover; only the cover itself answers a tap.
+        .contentShape(shape)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func coverPhoto(_ story: HomeStory) -> some View {
+        CDColor.pineGround
+            .overlay {
+                if let ready = story.imageURL.flatMap({ tilePhotos[$0] }) {
+                    Image(uiImage: ready).resizable().scaledToFill()
+                } else {
+                    DSRemoteImage(url: story.imageURL) { DSImagePlaceholder() }
                 }
             }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+
+    private func coverWords(_ story: HomeStory) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let kind = story.kind {
+                Text(kind.tagLabel)
+                    .textRole(.caption1)
+                    .textCase(.uppercase)
+                    .monospaced()
+                    .foregroundStyle(CDColor.onScrimMuted)
+            }
+            Text(story.title)
+                .textRole(.headline)
+                .foregroundStyle(.white)
         }
         .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .padding(12)
     }
 
     /// At the largest text sizes the words don't fit on the photo, so they sit under it.

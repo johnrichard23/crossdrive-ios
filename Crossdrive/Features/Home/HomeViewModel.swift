@@ -20,15 +20,21 @@ final class HomeViewModel {
         var tripSize: CGSize
         var storySize: CGSize
         var scale: CGFloat
-        /// The width the story tiles share.
+        /// The width of the story section.
         var tileRowWidth: CGFloat = 360
-        /// At accessibility text sizes each tile takes the whole row.
+        /// At accessibility text sizes the covers stack, each taking the whole row.
         var stacksTiles = false
 
-        /// One tile's size: the tiles stretch to share the row, so one or two are wider.
-        func tileSize(count: Int) -> CGSize {
-            let across = stacksTiles ? 1 : max(count, 1)
-            return CGSize(width: tileRowWidth / CGFloat(across), height: HomeStories.tileHeight)
+        /// One earlier story's picture.
+        var coverSize: CGSize {
+            let cover = HomeStories.coverSize
+            return CGSize(width: stacksTiles ? tileRowWidth : cover.width, height: cover.height)
+        }
+
+        /// The size a cover's photo is decoded for: photos are mostly landscape,
+        /// so filling a tall cover takes a picture wider than the cover.
+        var coverDecodeSize: CGSize {
+            CGSize(width: max(coverSize.width, coverSize.height * 1.5), height: coverSize.height)
         }
     }
 
@@ -183,7 +189,7 @@ final class HomeViewModel {
             }
         }
         let tilePixels = ImageDownsampler.maxPixels(
-            for: media.tileSize(count: summary.earlierStories.count),
+            for: media.coverDecodeSize,
             scale: media.scale
         )
         for url in Set(summary.earlierStories.compactMap(\.imageURL)) {

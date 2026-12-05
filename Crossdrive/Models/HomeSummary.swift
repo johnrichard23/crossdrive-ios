@@ -5,7 +5,7 @@ import Foundation
 struct HomeSummary: Hashable, Sendable {
     var trip: HomeTrip?
     var latestStory: HomeStory?
-    /// The stories before the latest, newest first, as small tiles. At most three.
+    /// The stories before the latest, newest first, as covers. At most three.
     var earlierStories: [HomeStory] = []
 
     var isEmpty: Bool {
@@ -61,6 +61,7 @@ struct HomeTrip: Hashable, Sendable {
 /// The latest mission story, shown as the film card.
 struct HomeStory: Identifiable, Hashable, Sendable {
     let id: String
+    var kind: Story.Kind?
     var title: String
     /// The line on the card ("Salamat, Behia.").
     var quote: String
@@ -69,10 +70,4 @@ struct HomeStory: Identifiable, Hashable, Sendable {
     var imageURL: URL?
     /// The film, opened in the system web view. HTTPS only.
     var filmURL: URL?
-    var publishedAt: Date?
-
-    /// "November 2026", under an earlier story's tile.
-    var monthLabel: String? {
-        publishedAt?.formatted(.dateTime.month(.wide).year())
-    }
 }

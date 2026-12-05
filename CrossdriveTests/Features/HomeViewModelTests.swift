@@ -175,7 +175,7 @@ final class HomeViewModelTests: XCTestCase {
         )
     }
 
-    func testTileSize_WhenFewerThanThreeTiles_ShouldShareTheWholeRow() {
+    func testCoverSize_WhenTextIsRegularOrLarge_ShouldBeOneCoverOrTheWholeRow() {
         // Arrange
         let size = CGSize(width: 10, height: 10)
         var media = HomeViewModel.MediaLayout(
@@ -186,12 +186,24 @@ final class HomeViewModelTests: XCTestCase {
         )
 
         // Act
-        let widths = [1, 2, 3].map { media.tileSize(count: $0).width }
+        let regular = media.coverSize
         media.stacksTiles = true
 
         // Assert
-        XCTAssertEqual(widths, [300, 150, 100])
-        XCTAssertEqual(media.tileSize(count: 3).width, 300)
+        XCTAssertEqual(regular, CGSize(width: 160, height: 220))
+        XCTAssertEqual(media.coverSize, CGSize(width: 300, height: 220))
+    }
+
+    func testCoverDecodeSize_WhenTheCoverIsTall_ShouldFitALandscapePhotoFillingIt() {
+        // Arrange
+        let size = CGSize(width: 10, height: 10)
+        let media = HomeViewModel.MediaLayout(tripSize: size, storySize: size, scale: 1)
+
+        // Act
+        let decodeSize = media.coverDecodeSize
+
+        // Assert
+        XCTAssertEqual(decodeSize, CGSize(width: 330, height: 220))
     }
 
     func testLoad_WhenPhotosAreTooSlow_ShouldShowTheScreenAtTheDeadline() async {

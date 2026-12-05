@@ -25,9 +25,9 @@ extension HomeStory {
     static let placeholderTiles = (1 ... 3).map { number in
         HomeStory(
             id: "placeholder-\(number)",
+            kind: .trip,
             title: "Trip name",
-            quote: "",
-            publishedAt: .distantPast
+            quote: ""
         )
     }
 }

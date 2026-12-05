@@ -18,11 +18,11 @@ struct HomeTripDTO: Codable, Sendable {
 
 struct HomeStoryDTO: Codable, Sendable {
     var id: String?
+    var kind: String?
     var title: String?
     var quote: String?
     var madeBy: String?
     var imageURL: String?
     var filmURL: String?
-    var publishedAt: String?
     var hasConsent: Bool?
 }
