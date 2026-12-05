@@ -121,11 +121,6 @@ struct StoriesView: View {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: DesignSystem.minTapTarget)
                 .task(id: viewModel.pageRequest) { await viewModel.loadMore() }
-        } else {
-            Text("New stories come after each trip, camp and conference.")
-                .textRole(.subheadline)
-                .foregroundStyle(theme.labelSecondary)
-                .padding(.top, 8)
         }
     }
 
