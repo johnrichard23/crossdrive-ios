@@ -31,12 +31,12 @@ struct HomeMapper: Sendable {
         else { return nil }
         return HomeStory(
             id: id,
+            kind: dto.kind.flatMap(Story.Kind.init(rawValue:)),
             title: title,
             quote: dto.quote ?? title,
             madeBy: dto.madeBy.flatMap { $0.isEmpty ? nil : $0 },
             imageURL: StoryMapper.https(dto.imageURL),
-            filmURL: StoryMapper.https(dto.filmURL),
-            publishedAt: EventMapper.date(dto.publishedAt)
+            filmURL: StoryMapper.https(dto.filmURL)
         )
     }
 }

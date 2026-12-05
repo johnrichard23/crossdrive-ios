@@ -82,7 +82,32 @@ final class HomeMapperTests: XCTestCase {
             summary.earlierStories.map(\.id),
             ["behia-photos", "conference", "camp-story"]
         )
-        XCTAssertNotNil(summary.earlierStories.first?.monthLabel)
+        XCTAssertEqual(summary.earlierStories.map(\.kind), [.trip, .conference, .camp])
+    }
+
+    func testModel_WhenAStoryHasAKind_ShouldKeepIt() throws {
+        // Arrange
+        var dto = try dto()
+        dto.latestStory?.kind = "conference"
+
+        // Act
+        let summary = mapper.model(from: dto)
+
+        // Assert
+        XCTAssertEqual(summary.latestStory?.kind, .conference)
+    }
+
+    func testModel_WhenAStoryKindIsUnknown_ShouldKeepTheStoryWithoutIt() throws {
+        // Arrange
+        var dto = try dto()
+        dto.latestStory?.kind = "retreat"
+
+        // Act
+        let summary = mapper.model(from: dto)
+
+        // Assert
+        XCTAssertNotNil(summary.latestStory)
+        XCTAssertNil(summary.latestStory?.kind)
     }
 
     func testModel_WhenAStoryPictureIsNotHTTPS_ShouldDropIt() throws {

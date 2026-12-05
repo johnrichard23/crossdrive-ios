@@ -75,15 +75,15 @@ extension SampleStub {
         ]]
     }
 
-    /// Home's tiles: the three stories after the latest.
+    /// Home's covers: the three stories after the latest.
     static var homeEarlierStoriesJSON: String {
         """
         [
-          {"id": "behia-photos", "title": "Photos from Behia", "publishedAt": "2026-11-18T08:00:00Z",
+          {"id": "behia-photos", "kind": "trip", "title": "Photos from Behia",
            "imageURL": "\(pexels(1_739_842, width: 400))", "hasConsent": true},
-          {"id": "conference", "title": "Crossdrive Missions Conference", "publishedAt": "2026-10-02T08:00:00Z",
+          {"id": "conference", "kind": "conference", "title": "Crossdrive Missions Conference",
            "imageURL": "\(pexels(16_934_870, width: 400))", "hasConsent": true},
-          {"id": "camp-story", "title": "Young Missionaries Camp", "publishedAt": "2026-03-01T08:00:00Z",
+          {"id": "camp-story", "kind": "camp", "title": "Young Missionaries Camp",
            "imageURL": "\(pexels(33_714_873, width: 400))", "hasConsent": true}
         ]
         """
