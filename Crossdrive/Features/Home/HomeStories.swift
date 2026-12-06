@@ -99,7 +99,7 @@ struct HomeStories: View {
                             LinearGradient(
                                 stops: [
                                     .init(color: CDColor.pineGround.opacity(0.05), location: 0.2),
-                                    .init(color: CDColor.pineGround.opacity(0.7), location: 0.55),
+                                    .init(color: CDColor.pineGround.opacity(0.85), location: 0.55),
                                     .init(color: CDColor.pineGround.opacity(0.95), location: 1),
                                 ],
                                 startPoint: .top,
@@ -135,7 +135,7 @@ struct HomeStories: View {
                     .textRole(.caption1)
                     .textCase(.uppercase)
                     .monospaced()
-                    .foregroundStyle(CDColor.onScrimMuted)
+                    .foregroundStyle(CDColor.accentOnPine)
             }
             Text(story.title)
                 .textRole(.headline)
