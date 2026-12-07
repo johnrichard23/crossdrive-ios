@@ -3,7 +3,7 @@ import DataLayer
 import XCTest
 
 final class MyTripsAPITests: XCTestCase {
-    func testTrips_WhenStubAnswers_ShouldReturnThreeTripsSoonestFirst() async throws {
+    func testTrips_WhenStubAnswers_ShouldReturnEveryTripSoonestFirst() async throws {
         // Arrange
         let api = MyTripsAPI(client: StubHTTPClient(SampleStub.handle))
 
@@ -11,8 +11,11 @@ final class MyTripsAPITests: XCTestCase {
         let trips = try await api.trips()
 
         // Assert
-        XCTAssertEqual(trips.map(\.id), ["behia-going", "bulan", "camp-feb"])
-        XCTAssertEqual(trips.map(\.status), [.going, .waitlisted, .pending])
+        XCTAssertEqual(
+            trips.map(\.id),
+            ["behia-2025", "behia-going", "bulan", "camp-feb", "sorsogon"]
+        )
+        XCTAssertEqual(trips.map(\.status), [.going, .going, .waitlisted, .pending, .cancelled])
     }
 
     func testSetPacked_WhenCalled_ShouldPutToTheItemPathWithBody() async throws {

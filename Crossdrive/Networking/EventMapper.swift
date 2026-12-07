@@ -103,14 +103,18 @@ struct EventMapper: Sendable {
     func registration(_ dto: EventDetailDTO.MeDTO) -> EventRegistration? {
         let status: EventRegistration.Status
         switch dto.status {
+        case "pending": status = .pending
         case "going": status = .going
         case "waitlisted": status = .waitlisted
+        case "cancelled": status = .cancelled
         default: return nil
         }
         return EventRegistration(
             status: status,
             waiverSigned: dto.waiverSigned ?? false,
-            isPaid: dto.paid ?? false
+            isPaid: dto.paid ?? false,
+            cancelNote: status == .cancelled ? dto.cancelNote
+                .flatMap { $0.isEmpty ? nil : $0 } : nil
         )
     }
 

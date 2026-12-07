@@ -87,6 +87,9 @@ enum EventBar: Hashable, Sendable {
     case waitlisted
     case closed
     case going(paid: Bool, waiverSigned: Bool)
+    /// Registered and waiting for a coordinator to confirm.
+    case pending
+    case cancelled(note: String?)
 }
 
 struct EventRole: Identifiable, Hashable, Sendable {
@@ -142,13 +145,17 @@ struct EventLocation: Hashable, Sendable {
 
 struct EventRegistration: Hashable, Sendable {
     enum Status: Hashable, Sendable {
+        case pending
         case going
         case waitlisted
+        case cancelled
     }
 
     var status: Status
     var waiverSigned: Bool
     var isPaid: Bool
+    /// Only for a cancelled trip: why, and how the fee comes back.
+    var cancelNote: String?
 }
 
 struct EventMeetup: Hashable, Sendable {

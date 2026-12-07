@@ -85,6 +85,7 @@ enum SampleStub {
         case "behia-full": behiaJSON(id: id, status: "full", registered: 34)
         case "bulan": bulanJSON
         case "camp-feb": campJSON
+        case "sorsogon": behiaJSON(id: id, registration: cancelledMe, meetup: behiaMeetup)
         default: behiaJSON(id: id)
         }
     }
@@ -135,6 +136,10 @@ enum SampleStub {
     }
 
     private static let goingMe = #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
+    /// Cancelled: the meetup the stub still sends must not reach the screen.
+    private static let cancelledMe =
+        #""me": {"status": "cancelled", "waiverSigned": true, "paid": true, "#
+            + #""cancelNote": "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."},"#
     private static let behiaMeetup = #""meetup": {"point": "Magallanes port", "time": "5:30 AM"},"#
 
     private static func behiaJSON(

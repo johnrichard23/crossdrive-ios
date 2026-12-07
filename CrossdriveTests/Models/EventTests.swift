@@ -143,6 +143,35 @@ final class EventTests: XCTestCase {
         XCTAssertEqual(event(capacity: 40, registered: 10).takenFraction, 0.25)
     }
 
+    func testBar_WhenCancelledOnAFullTrip_ShouldStillBeCancelled() {
+        // Arrange
+        let full = event(capacity: 10, registered: 10)
+        let registration = EventRegistration(
+            status: .cancelled,
+            waiverSigned: true,
+            isPaid: true,
+            cancelNote: "Refunded by Dec 20."
+        )
+
+        // Act
+        let bar = full.bar(registration: registration)
+
+        // Assert
+        XCTAssertEqual(bar, .cancelled(note: "Refunded by Dec 20."))
+    }
+
+    func testBar_WhenPendingOnAFullTrip_ShouldBePending() {
+        // Arrange
+        let full = event(capacity: 10, registered: 10)
+        let registration = EventRegistration(status: .pending, waiverSigned: false, isPaid: false)
+
+        // Act
+        let bar = full.bar(registration: registration)
+
+        // Assert
+        XCTAssertEqual(bar, .pending)
+    }
+
     private struct DateCase {
         let start: String
         let end: String?

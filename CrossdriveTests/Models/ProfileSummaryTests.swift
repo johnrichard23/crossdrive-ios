@@ -79,9 +79,26 @@ final class ProfileSummaryTests: XCTestCase {
         XCTAssertEqual(summary.tripsLine, "4 trips")
     }
 
+    func testTrips_WhenOneIsCancelled_ShouldLeaveItOutOfTheCountAndList() async throws {
+        // Arrange
+        let stub = try await stubTrips()
+        var cancelled = try XCTUnwrap(stub.first)
+        cancelled.status = .cancelled
+        let trips = [cancelled] + stub.dropFirst()
+
+        // Act
+        let summary = ProfileSummary(user: joy, trips: trips, now: .now)
+
+        // Assert
+        XCTAssertEqual(summary.tripsLine, "2 trips")
+        XCTAssertFalse(summary.trips.contains { $0.status == .cancelled })
+    }
+
     private let joy = AppUser(id: "u", name: "Joy Bañares")
 
+    /// The going, waitlisted and pending trips; the stub's past and cancelled ones are left out.
     private func stubTrips() async throws -> [MyTrip] {
         try await MyTripsAPI(client: StubHTTPClient(SampleStub.handle)).trips()
+            .filter { ["behia-going", "bulan", "camp-feb"].contains($0.id) }
     }
 }

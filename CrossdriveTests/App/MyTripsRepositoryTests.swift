@@ -17,7 +17,10 @@ final class MyTripsRepositoryTests: XCTestCase {
         let trips = try await container.myTrips.all()
 
         // Assert
-        XCTAssertEqual(trips.map(\.id), ["behia-going", "bulan", "camp-feb"])
+        XCTAssertEqual(
+            trips.map(\.id),
+            ["behia-2025", "behia-going", "bulan", "camp-feb", "sorsogon"]
+        )
     }
 
     func testSignOut_WhenTripsAreSaved_ShouldEmptyTheStore() async throws {

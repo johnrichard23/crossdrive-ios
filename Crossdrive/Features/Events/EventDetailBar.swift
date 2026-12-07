@@ -68,6 +68,14 @@ struct EventPinnedBar: View {
                 note: paid ? "Paid" : "Not paid yet",
                 action: ("Open my trip", true)
             )
+        case .pending:
+            return Content(
+                title: "Waiting for a coordinator",
+                note: nil,
+                action: ("Open my trip", true)
+            )
+        case .cancelled:
+            return Content(title: "This trip is cancelled", note: nil, action: nil)
         }
     }
 }

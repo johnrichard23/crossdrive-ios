@@ -242,6 +242,10 @@ struct HomeTripCard: View {
                 CDChip(text: String(localized: "On the waitlist"), tone: .status)
             case .closed:
                 CDChip(text: String(localized: "Registration closed"), tone: .status)
+            case .pending:
+                CDChip(text: String(localized: "Waiting for a coordinator"), tone: .status)
+            case .cancelled:
+                CDChip(text: String(localized: "Cancelled"), tone: .status)
             case .register, .full, .going:
                 EmptyView()
             }

@@ -19,6 +19,8 @@ struct MyTripMapper: Sendable {
               let event = event(eventDTO)
         else { return nil }
         let bring = (dto.bring ?? []).compactMap(bringItem)
+        // The meeting point and schedule are for confirmed volunteers only.
+        let isGoing = status == .going
         return MyTrip(
             id: id,
             registrationID: registrationID,
@@ -27,13 +29,15 @@ struct MyTripMapper: Sendable {
             paid: registration.paid ?? false,
             permit: registration.permit.flatMap(permit),
             event: event,
-            meetup: dto.meetup.flatMap(meetup),
+            meetup: isGoing ? dto.meetup.flatMap(meetup) : nil,
             lead: dto.lead.flatMap(person),
             team: dto.team.flatMap(team),
-            schedule: dto.schedule.flatMap(schedule),
+            schedule: isGoing ? dto.schedule.flatMap(schedule) : nil,
             bring: bring,
             packed: Set(dto.packed ?? []),
-            remindNightBefore: dto.remindNightBefore ?? false
+            remindNightBefore: dto.remindNightBefore ?? false,
+            cancelNote: status == .cancelled ? nonEmpty(registration.cancelNote) : nil,
+            storyID: nonEmpty(dto.storyId)
         )
     }
 

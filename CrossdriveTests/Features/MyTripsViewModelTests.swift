@@ -13,7 +13,7 @@ final class MyTripsViewModelTests: XCTestCase {
         await viewModel.load()
 
         // Assert
-        XCTAssertEqual(viewModel.state.value?.map(\.id), ["bulan", "camp-feb"])
+        XCTAssertEqual(viewModel.state.value?.map(\.id), ["bulan", "camp-feb", "sorsogon"])
     }
 
     func testStatus_WhenTheEventIsJoined_ShouldGiveItsStatus() async {
