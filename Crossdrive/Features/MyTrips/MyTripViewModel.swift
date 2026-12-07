@@ -52,8 +52,10 @@ final class MyTripViewModel {
         self.now = now
     }
 
+    /// `nil` for a cancelled trip: it will not start.
     var countdown: String? {
-        state.value?.countdown(now: now())
+        guard let trip = state.value, trip.status != .cancelled else { return nil }
+        return trip.countdown(now: now())
     }
 
     /// The next activity, for confirmed volunteers only.
@@ -115,7 +117,7 @@ final class MyTripViewModel {
     /// the switch stays off and the screen points to Settings.
     func setReminder(_ isOn: Bool) async {
         guard isOnline, !isSavingReminder, let trip = state.value,
-              trip.remindNightBefore != isOn
+              trip.status != .cancelled, trip.remindNightBefore != isOn
         else { return }
         isSavingReminder = true
         defer { isSavingReminder = false }

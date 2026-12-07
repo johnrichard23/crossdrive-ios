@@ -74,8 +74,8 @@ struct EventPinnedBar: View {
                 note: nil,
                 action: ("Open my trip", true)
             )
-        case .cancelled:
-            return Content(title: "This trip is cancelled", note: nil, action: nil)
+        case let .cancelled(note):
+            return Content(title: "This trip is cancelled", note: note, action: nil)
         }
     }
 }
