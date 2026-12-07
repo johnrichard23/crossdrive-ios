@@ -18,6 +18,21 @@ final class MyTripsAPITests: XCTestCase {
         XCTAssertEqual(trips.map(\.status), [.going, .going, .waitlisted, .pending, .cancelled])
     }
 
+    func testTrips_WhenStubHasACancelledTrip_ShouldKeepItsNoteOnOneLine() async throws {
+        // Arrange
+        let api = MyTripsAPI(client: StubHTTPClient(SampleStub.handle))
+
+        // Act
+        let trips = try await api.trips()
+
+        // Assert
+        let note = trips.first { $0.id == "sorsogon" }?.cancelNote
+        XCTAssertEqual(
+            note,
+            "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."
+        )
+    }
+
     func testSetPacked_WhenCalled_ShouldPutToTheItemPathWithBody() async throws {
         // Arrange
         let client = StubHTTPClient { _ in .json("{}") }

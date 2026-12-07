@@ -7,6 +7,8 @@ import Foundation
 extension SampleStub {
     private static let behiaPhoto =
         "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=800"
+    private static let sorsogonNote =
+        "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."
     private static let campPhoto =
         "https://images.pexels.com/photos/33714873/pexels-photo-33714873.jpeg?auto=compress&w=800"
 
@@ -51,8 +53,7 @@ extension SampleStub {
                      "startsAt": "2027-02-19T22:00:00Z", "endsAt": "2027-02-22T04:00:00Z"},
            "bring": [{"id": "bible", "title": "Bible and notebook"}]},
           {"registration": {"id": "reg-sorsogon", "status": "cancelled", "waiverSigned": true, "paid": true,
-                            "cancelNote": "The boat permit was refused. \#
-        Your ₱1,500 is returned to your GCash by Mar 20."},
+                            "cancelNote": "\#(sorsogonNote)"},
            "event": {"id": "sorsogon", "kind": "trip", "name": "Sorsogon Mission Trip", "place": "Sorsogon City",
                      "startsAt": "2027-03-12T22:00:00Z", "endsAt": "2027-03-15T10:00:00Z",
                      "fee": {"amountMinor": 150000, "currency": "PHP"}},
