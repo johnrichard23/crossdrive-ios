@@ -11,6 +11,8 @@ struct HomeTripCard: View {
     let onOpenTrip: () -> Void
     /// Opens My trip; only shown when the person is going.
     var onOpenMyTrip: (() -> Void)?
+    /// Opens Events at the open trips; only shown when the trip is cancelled.
+    var onSeeOtherTrips: (() -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -25,7 +27,17 @@ struct HomeTripCard: View {
 
     var body: some View {
         Group {
-            if trip.isGoing, let onOpenMyTrip {
+            if case let .cancelled(note) = trip.bar, let onSeeOtherTrips {
+                // In place of the ticket: why, and where to go from here.
+                VStack(spacing: 12) {
+                    TripCancelledNote(
+                        title: String(localized: "\(trip.event.title) is cancelled"),
+                        note: note
+                    )
+                    Button("See other trips", action: onSeeOtherTrips)
+                        .buttonStyle(.ds(.tonal))
+                }
+            } else if trip.isGoing, let onOpenMyTrip {
                 going(onOpenMyTrip)
                     .background {
                         // On the shape only: the ticket notches must not cast a shadow.

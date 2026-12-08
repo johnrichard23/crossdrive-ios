@@ -17,14 +17,15 @@ enum SampleStub {
     ]
     """
 
-    /// The Home reply; `-stub-home-going` shows the same trip for a person who is going.
-    static func homeJSON(going: Bool = false) -> String {
-        let registration = going
-            ? #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
+    /// The Home reply; `-stub-home-going` shows the same trip for a person who is
+    /// going, `-stub-home-cancelled` for one whose trip was cancelled.
+    static func homeJSON(going: Bool = false, cancelled: Bool = false) -> String {
+        let registration = cancelled ? cancelledMe
+            : going ? #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
             : ""
-        let meetup = going ? #""meetup": {"point": "Magallanes port", "time": "5:30 AM"},"# : ""
-        // The going trip has the id My trips and Trip detail use for it.
-        let id = going ? "behia-going" : "behia"
+        let meetup = going || cancelled ? behiaMeetup : ""
+        // The going and cancelled trips have the ids My trips and Trip detail use for them.
+        let id = cancelled ? "sorsogon" : going ? "behia-going" : "behia"
         return """
         {
           "nextTrip": {
@@ -77,11 +78,13 @@ enum SampleStub {
         """
     }
 
-    /// The trip detail for `id`. "behia-going", "behia-full" and "bulan" are
-    /// the going, full and mainland examples; any other id is the guest view.
+    /// The trip detail for `id`. "behia-going", "behia-pending", "behia-full",
+    /// "sorsogon" (cancelled) and "bulan" (mainland) are examples of each state;
+    /// any other id is the guest view.
     static func eventDetailJSON(for id: String) -> String {
         switch id {
         case "behia-going": behiaJSON(id: id, registration: goingMe, meetup: behiaMeetup)
+        case "behia-pending": behiaJSON(id: id, registration: pendingMe, meetup: behiaMeetup)
         case "behia-full": behiaJSON(id: id, status: "full", registered: 34)
         case "bulan": bulanJSON
         case "camp-feb": campJSON
@@ -136,6 +139,8 @@ enum SampleStub {
     }
 
     private static let goingMe = #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
+    /// Pending: the meetup the stub still sends must not reach the screen.
+    private static let pendingMe = #""me": {"status": "pending", "waiverSigned": true, "paid": false},"#
     /// Cancelled: the meetup the stub still sends must not reach the screen.
     private static let cancelledMe =
         #""me": {"status": "cancelled", "waiverSigned": true, "paid": true, "#
@@ -274,7 +279,10 @@ enum SampleStub {
         case (.get, "me/trips"):
             .json(myTripsJSON)
         case (.get, "home"):
-            .json(homeJSON(going: CommandLine.arguments.contains("-stub-home-going")))
+            .json(homeJSON(
+                going: CommandLine.arguments.contains("-stub-home-going"),
+                cancelled: CommandLine.arguments.contains("-stub-home-cancelled")
+            ))
         case (.post, _):
             postReply(for: endpoint)
         default:

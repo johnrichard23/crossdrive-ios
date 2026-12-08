@@ -34,6 +34,77 @@ final class EventDetailTests: XCTestCase {
         XCTAssertEqual(slots, EventBandStat(value: "12", label: "slots left"))
     }
 
+    func testSections_WhenCancelled_ShouldHideRolesAndPackingList() {
+        // Act
+        let sections = detail(status: .cancelled).sections
+
+        // Assert
+        XCTAssertEqual(sections, [.cancelledNote, .map, .covers, .why])
+    }
+
+    func testSections_WhenPending_ShouldLeadWithTheNoteThenWhatToBring() {
+        // Act
+        let sections = detail(status: .pending).sections
+
+        // Assert
+        XCTAssertEqual(sections, [.pendingNote, .bring, .map, .covers, .why, .roles])
+    }
+
+    func testSections_WhenGoing_ShouldLeadWithTheMeetingCard() {
+        // Act
+        let sections = detail(status: .going).sections
+
+        // Assert
+        XCTAssertEqual(sections, [.going, .bring, .map, .covers, .why, .roles])
+    }
+
+    func testSections_WhenGuest_ShouldLeadWithThePlace() {
+        // Act
+        let sections = detail().sections
+
+        // Assert
+        XCTAssertEqual(sections, [.map, .why, .covers, .roles, .bring])
+    }
+
+    func testBandStats_WhenCancelled_ShouldLeaveOutTheSlots() {
+        // Act
+        let stats = detail(status: .cancelled, capacity: 34, registered: 22, people: 1200)
+            .bandStats
+
+        // Assert
+        XCTAssertEqual(stats, [EventBandStat(value: "1,200", label: "people")])
+    }
+
+    func testBandStats_WhenPending_ShouldCountWhoIsGoing() {
+        // Act
+        let slots = detail(status: .pending, capacity: 34, registered: 22).bandStats.last
+
+        // Assert
+        XCTAssertEqual(slots, EventBandStat(value: "22", label: "going"))
+    }
+
+    @MainActor
+    func testPinnedBar_WhenCancelled_ShouldOfferOtherTripsAndNothingToPay() {
+        // Act
+        let content = EventPinnedBar.content(for: detail(status: .cancelled))
+
+        // Assert
+        XCTAssertNil(content.title)
+        XCTAssertNil(content.note)
+        XCTAssertEqual(content.action?.kind, .seeOtherTrips)
+    }
+
+    @MainActor
+    func testPinnedBar_WhenPending_ShouldShowThePriceAndOpenMyTrip() {
+        // Act
+        let content = EventPinnedBar.content(for: detail(status: .pending))
+
+        // Assert
+        XCTAssertEqual(content.title, "Free")
+        XCTAssertEqual(content.note, "Not paid yet")
+        XCTAssertEqual(content.action?.kind, .openTrip)
+    }
+
     func testBandStats_WhenFull_ShouldSayFull() {
         // Act and Assert
         XCTAssertEqual(

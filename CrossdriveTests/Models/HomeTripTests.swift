@@ -29,6 +29,8 @@ final class HomeTripTests: XCTestCase {
             (EventRegistration(status: .going, waiverSigned: false, isPaid: false), 2),
             (EventRegistration(status: .going, waiverSigned: true, isPaid: false), 1),
             (EventRegistration(status: .going, waiverSigned: true, isPaid: true), 0),
+            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), 0),
+            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: true), 0),
         ]
 
         for item in cases {

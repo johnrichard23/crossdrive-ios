@@ -36,6 +36,14 @@ struct HomeTrip: Hashable, Sendable {
         }
     }
 
+    var isCancelled: Bool {
+        if case .cancelled = bar {
+            true
+        } else {
+            false
+        }
+    }
+
     /// What is still open before the trip: the fee and the waiver. 0 unless going.
     var toDoCount: Int {
         guard case let .going(paid, waiverSigned) = bar else { return 0 }
