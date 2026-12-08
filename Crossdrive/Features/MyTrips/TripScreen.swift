@@ -11,9 +11,11 @@ struct TripScreen: View {
             models.myTripView(id)
         case let .schedule(id), let .activity(id, _):
             ScheduleScreen(route: route, viewModel: models.schedule(id))
-        case .detail, .stories, .story:
+        case let .story(id):
+            StoryView(viewModel: models.stories.storyViewModel(for: id))
+        case .detail, .stories:
             // Built by the stack that owns them: trip detail knows where its
-            // Register leads, and stories open only from Home.
+            // Register leads, and the story list opens only from Home.
             EmptyView()
         }
     }

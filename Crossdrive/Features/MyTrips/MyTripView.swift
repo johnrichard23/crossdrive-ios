@@ -8,6 +8,10 @@ struct MyTripView: View {
     @State private var viewModel: MyTripViewModel
     private let eventsAPI: EventsAPI
     private let imageLoader: any ImageLoading
+    /// Off where the stack can't open a story.
+    private let showsStoryLink: Bool
+    /// "See other trips" stays hidden until this is set.
+    private let onSeeOtherTrips: (() -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.isOnline) private var isOnline
@@ -18,8 +22,16 @@ struct MyTripView: View {
     @State private var paysAfterSheet = false
     @State private var showsPay = false
 
-    init(viewModel: MyTripViewModel, eventsAPI: EventsAPI, imageLoader: any ImageLoading) {
+    init(
+        viewModel: MyTripViewModel,
+        eventsAPI: EventsAPI,
+        imageLoader: any ImageLoading,
+        showsStoryLink: Bool = true,
+        onSeeOtherTrips: (() -> Void)? = nil
+    ) {
         _viewModel = State(initialValue: viewModel)
+        self.showsStoryLink = showsStoryLink
+        self.onSeeOtherTrips = onSeeOtherTrips
         self.eventsAPI = eventsAPI
         self.imageLoader = imageLoader
     }
@@ -85,37 +97,53 @@ struct MyTripView: View {
     }
 
     private func loaded(_ trip: MyTrip) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header(trip)
-                if !trip.toDos.isEmpty {
-                    toDoBanner(trip.toDos)
+        // `mode` reads the clock: a trip that ends while open turns into "You went".
+        TimelineView(.everyMinute) { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    switch viewModel.mode {
+                    case .active:
+                        active(trip)
+                    case let .cancelled(note):
+                        MyTripCancelledSection(note: note, onSeeOtherTrips: onSeeOtherTrips)
+                    case .went:
+                        MyTripWentSection(
+                            trip: trip,
+                            showsStoryLink: showsStoryLink,
+                            onSeeOtherTrips: onSeeOtherTrips
+                        )
+                    }
                 }
-                tabPicker
-                switch viewModel.tab {
-                case .trip:
-                    tripTab(trip)
-                case .packing:
-                    MyTripPackingTab(
-                        trip: trip,
-                        isOnline: isOnline,
-                        reminderNeedsSettings: viewModel.reminderNeedsSettings,
-                        onToggle: { item in Task { await viewModel.toggle(item) } },
-                        onReminder: { isOn in Task { await viewModel.setReminder(isOn) } }
-                    )
-                }
+                .screenMargins()
+                .padding(.top, 8)
+                .padding(.bottom, theme.spacing.groupGap)
             }
-            .screenMargins()
-            .padding(.top, 8)
-            .padding(.bottom, theme.spacing.groupGap)
         }
         .refreshable { await viewModel.load(forceReload: true) }
-        .offlineNote(
-            Text("You're offline. Your checklist and meeting point are saved on this phone.")
-        )
+        .offlineNote(Text(viewModel.offlineMessage))
     }
 
     // MARK: - Pieces
+
+    @ViewBuilder private func active(_ trip: MyTrip) -> some View {
+        header(trip)
+        if !trip.toDos.isEmpty {
+            toDoBanner(trip.toDos)
+        }
+        tabPicker
+        switch viewModel.tab {
+        case .trip:
+            tripTab(trip)
+        case .packing:
+            MyTripPackingTab(
+                trip: trip,
+                isOnline: isOnline,
+                reminderNeedsSettings: viewModel.reminderNeedsSettings,
+                onToggle: { item in Task { await viewModel.toggle(item) } },
+                onReminder: { isOn in Task { await viewModel.setReminder(isOn) } }
+            )
+        }
+    }
 
     @ViewBuilder private func tripTab(_ trip: MyTrip) -> some View {
         if let meetup = trip.meetup {
@@ -295,7 +323,8 @@ private func myTripPreview(
         MyTripView(
             viewModel: MyTripViewModel(tripID: id, container: container),
             eventsAPI: container.eventsAPI,
-            imageLoader: container.imageLoader
+            imageLoader: container.imageLoader,
+            onSeeOtherTrips: {}
         )
     }
     .theme(.crossdrive)
@@ -304,6 +333,8 @@ private func myTripPreview(
 #Preview("Going") { myTripPreview("behia-going", SampleStub.handle) }
 #Preview("Pending") { myTripPreview("camp-feb", SampleStub.handle) }
 #Preview("Waitlisted") { myTripPreview("bulan", SampleStub.handle) }
+#Preview("Cancelled") { myTripPreview("sorsogon", SampleStub.handle) }
+#Preview("You went") { myTripPreview("behia-2025", SampleStub.handle) }
 #Preview("Loading") {
     myTripPreview("behia-going") { _ in
         try await Task.sleep(for: .seconds(3600))

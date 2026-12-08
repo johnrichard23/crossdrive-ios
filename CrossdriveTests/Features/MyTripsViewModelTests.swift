@@ -13,7 +13,105 @@ final class MyTripsViewModelTests: XCTestCase {
         await viewModel.load()
 
         // Assert
-        XCTAssertEqual(viewModel.state.value?.map(\.id), ["bulan", "camp-feb", "sorsogon"])
+        XCTAssertEqual(viewModel.state.value?.upcoming.map(\.id), ["bulan", "camp-feb", "sorsogon"])
+        XCTAssertEqual(viewModel.state.value?.past.map(\.id), ["behia-going", "behia-2025"])
+    }
+
+    func testAll_WhenOnlyPastTrips_ShouldStillListThem() async throws {
+        // Arrange: Profile reads `all`, and everything here has ended.
+        let trips = try await MyTripsAPI(client: StubHTTPClient(SampleStub.handle)).trips()
+        let past = trips.filter { $0.id == "behia-2025" }
+
+        // Act
+        let list = MyTripsList(upcoming: [], past: past)
+
+        // Assert
+        XCTAssertEqual(list.all.map(\.id), ["behia-2025"])
+    }
+
+    func testLoad_WhenAGoingTripEndedAnHourAgo_ShouldListItUnderPast() async throws {
+        // Arrange
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "going"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value?.upcoming, [])
+        XCTAssertEqual(viewModel.state.value?.past.map(\.id), ["behia"])
+    }
+
+    func testLoad_WhenATripEndsInAnHour_ShouldListItUnderUpcoming() async throws {
+        // Arrange
+        let now = try Date("2026-12-14T17:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "going"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value?.upcoming.map(\.id), ["behia"])
+        XCTAssertEqual(viewModel.state.value?.past, [])
+    }
+
+    func testLoad_WhenACancelledTripEnded_ShouldDropIt() async throws {
+        // Arrange
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "cancelled"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value, MyTripsList(upcoming: [], past: []))
+    }
+
+    func testLoad_WhenACancelledTripIsAhead_ShouldListItUnderUpcoming() async throws {
+        // Arrange
+        let now = try Date("2026-12-01T08:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "cancelled"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value?.upcoming.map(\.status), [.cancelled])
+    }
+
+    func testLoad_WhenAPendingTripEnded_ShouldDropIt() async throws {
+        // Arrange
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "pending"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value, MyTripsList(upcoming: [], past: []))
+    }
+
+    func testLoad_WhenATripEndedSinceTheLastLoad_ShouldMoveItWithoutAskingAgain() async throws {
+        // Arrange
+        var now = try Date("2026-12-14T17:00:00+08:00", strategy: .iso8601)
+        let client = behia(status: "going")
+        let container = DependencyContainer.preview(client: client)
+        let viewModel = MyTripsViewModel(
+            repository: container.myTrips,
+            isSignedIn: { true },
+            now: { now }
+        )
+        await viewModel.load()
+        let requests = client.requests.count
+
+        // Act
+        now = now.addingTimeInterval(2 * 60 * 60)
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value?.upcoming, [])
+        XCTAssertEqual(viewModel.state.value?.past.map(\.id), ["behia"])
+        XCTAssertEqual(client.requests.count, requests)
     }
 
     func testStatus_WhenTheEventIsJoined_ShouldGiveItsStatus() async {
@@ -50,7 +148,7 @@ final class MyTripsViewModelTests: XCTestCase {
         await first.value
 
         // Assert
-        XCTAssertEqual(viewModel.state.value?.count, 0)
+        XCTAssertEqual(viewModel.state.value?.isEmpty, true)
     }
 
     func testLoad_WhenGuest_ShouldNotCallTheServer() async {
@@ -63,7 +161,7 @@ final class MyTripsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(client.requests.count, 0)
-        XCTAssertEqual(viewModel.state.value?.count, 0)
+        XCTAssertEqual(viewModel.state.value?.isEmpty, true)
     }
 
     func testLoad_WhenOfflineWithNothingSaved_ShouldShowOffline() async {
@@ -76,6 +174,11 @@ final class MyTripsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(viewModel.state, .offline)
+    }
+
+    private func behia(status: String) -> StubHTTPClient {
+        let json = "[\(MyTripMapperTests.behia.replacingOccurrences(of: "\"going\"", with: "\"\(status)\""))]"
+        return StubHTTPClient { _ in .json(json) }
     }
 
     private func makeViewModel(

@@ -43,6 +43,71 @@ final class MyTripViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.state.value?.remindNightBefore, false)
     }
 
+    func testOfflineMessage_WhenCancelled_ShouldNotMentionTheChecklist() async {
+        // Arrange
+        let viewModel = makeViewModel(tripID: "sorsogon")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(
+            viewModel.offlineMessage,
+            "You're offline. This trip is saved on this phone."
+        )
+    }
+
+    func testOfflineMessage_WhenWent_ShouldNotMentionTheChecklist() async {
+        // Arrange
+        let viewModel = makeViewModel(tripID: "behia-2025")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(
+            viewModel.offlineMessage,
+            "You're offline. This trip is saved on this phone."
+        )
+    }
+
+    func testMode_WhenCancelled_ShouldCarryTheNote() async {
+        // Arrange
+        let viewModel = makeViewModel(tripID: "sorsogon")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(
+            viewModel.mode,
+            .cancelled(note: viewModel.state.value?.cancelNote)
+        )
+        XCTAssertNotNil(viewModel.state.value?.cancelNote)
+    }
+
+    func testMode_WhenGoingAndEnded_ShouldBeWentWithTheStory() async {
+        // Arrange: the stub's Dec 2025 trip.
+        let viewModel = makeViewModel(tripID: "behia-2025")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.mode, .went(storyID: "behia-story"))
+    }
+
+    func testMode_WhenGoingAndAhead_ShouldBeActive() async {
+        // Arrange
+        let viewModel = makeViewModel(tripID: "behia-going")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.mode, .active)
+    }
+
     func testLoad_WhenOfflineWithASavedTrip_ShouldShowIt() async throws {
         // Arrange: the trip loaded once, then the signal is gone.
         let calls = Counter()

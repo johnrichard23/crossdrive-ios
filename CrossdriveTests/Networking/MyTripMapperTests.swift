@@ -80,6 +80,21 @@ final class MyTripMapperTests: XCTestCase {
         XCTAssertNil(trip.schedule)
     }
 
+    func testMap_WhenStoryIdIsSent_ShouldKeepIt() throws {
+        // Arrange
+        let withStory = Self.behia.replacingOccurrences(
+            of: #""packed":"#,
+            with: #""storyId": "story-behia", "packed":"#
+        )
+        let json = "[\(withStory)]"
+
+        // Act
+        let trip = try XCTUnwrap(mapper.trips(from: decode(json)).first)
+
+        // Assert
+        XCTAssertEqual(trip.storyID, "story-behia")
+    }
+
     func testToDos_WhenCancelledAndUnpaid_ShouldBeEmpty() throws {
         // Arrange
         var trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
@@ -126,6 +141,31 @@ final class MyTripMapperTests: XCTestCase {
 
         // Assert
         XCTAssertFalse(isPast)
+    }
+
+    func testDatesWithYear_WhenTripIsOver_ShouldEndWithTheYear() throws {
+        // Arrange
+        let trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+
+        // Act
+        let dates = trip.datesWithYear
+
+        // Assert
+        XCTAssertEqual(dates, "Dec 12 to 14, 2026")
+    }
+
+    func testDatesWithYear_WhenTripCrossesNewYear_ShouldNameBothYears() throws {
+        // Arrange
+        let json = Self.behia
+            .replacingOccurrences(of: "2026-12-12", with: "2026-12-30")
+            .replacingOccurrences(of: "2026-12-14", with: "2027-01-02")
+        let trip = try XCTUnwrap(mapper.trips(from: decode("[\(json)]")).first)
+
+        // Act
+        let dates = trip.datesWithYear
+
+        // Assert
+        XCTAssertEqual(dates, "Dec 30, 2026 to Jan 2, 2027")
     }
 
     func testToDos_WhenWaitlisted_ShouldBeEmpty() throws {

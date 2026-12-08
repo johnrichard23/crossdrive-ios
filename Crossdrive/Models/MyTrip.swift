@@ -95,6 +95,8 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
     var remindNightBefore: Bool
     /// Why the trip was cancelled and how the fee comes back, written by an admin.
     var cancelNote: String?
+    /// The mission story made from this trip, once it is published.
+    var storyID: Story.ID?
 
     /// What is still open. Nothing for the waiting list (no fee yet) or a
     /// cancelled trip.

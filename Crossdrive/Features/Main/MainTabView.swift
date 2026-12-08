@@ -13,6 +13,10 @@ struct MainTabView: View {
         self.coordinator = coordinator
         let models = MainTabModels(container: coordinator.container)
         models.isSignedIn = { [weak coordinator] in coordinator?.session.user != nil }
+        models.openEventsTab = { [weak coordinator] in
+            coordinator?.eventsPath = []
+            coordinator?.selectedTab = .events
+        }
         _models = State(initialValue: models)
     }
 

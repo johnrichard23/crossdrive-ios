@@ -1,7 +1,8 @@
+import DataLayer
 import DesignSystem
 import SwiftUI
 
-/// Events › My events: the trips the person joined, soonest first.
+/// Events › My events: the trips coming up, then the ones the person went on.
 struct MyEventsList: View {
     @Bindable var viewModel: MyTripsViewModel
     let onSeeOpenEvents: () -> Void
@@ -27,7 +28,12 @@ struct MyEventsList: View {
         case let .loaded(trips) where trips.isEmpty:
             empty.offlineNote()
         case let .loaded(trips):
-            list(trips).offlineNote()
+            // Moves a trip to Past if it ends while the list is open.
+            TimelineView(.everyMinute) { context in
+                list(trips)
+                    .onChange(of: context.date) { Task { await viewModel.load() } }
+            }
+            .offlineNote()
         case .failed:
             DSStateView.error(
                 message: "Check your connection, then try again.",
@@ -52,14 +58,25 @@ struct MyEventsList: View {
         )
     }
 
-    private func list(_ trips: [MyTrip]) -> some View {
+    private func list(_ trips: MyTripsList) -> some View {
         ScrollView {
-            LazyVStack(spacing: 16) {
-                ForEach(trips) { trip in
+            LazyVStack(alignment: .leading, spacing: 16) {
+                // With nothing in the past the list needs no headings.
+                if !trips.past.isEmpty, !trips.upcoming.isEmpty {
+                    heading("Coming up")
+                }
+                ForEach(trips.upcoming) { trip in
                     NavigationLink(value: EventsRoute.myTrip(trip.id)) {
                         MyTripCard(trip: trip)
                     }
                     .buttonStyle(.plain)
+                }
+                if !trips.past.isEmpty {
+                    heading("Past trips")
+                        .padding(.top, trips.upcoming.isEmpty ? 0 : 8)
+                    ForEach(trips.past) { trip in
+                        PastTripCard(trip: trip)
+                    }
                 }
             }
             .screenMargins()
@@ -67,4 +84,29 @@ struct MyEventsList: View {
         }
         .refreshable { await viewModel.load(forceReload: true) }
     }
+
+    private func heading(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .textRole(.title3, emphasized: true)
+            .accessibilityAddTraits(.isHeader)
+    }
 }
+
+@MainActor
+private func myEventsPreview(now: Date) -> some View {
+    let container = DependencyContainer.preview(client: StubHTTPClient(SampleStub.handle))
+    let viewModel = MyTripsViewModel(
+        repository: container.myTrips,
+        isSignedIn: { true },
+        now: { now }
+    )
+    return NavigationStack {
+        MyEventsList(viewModel: viewModel, onSeeOpenEvents: {})
+            .task { await viewModel.load() }
+    }
+    .theme(.crossdrive)
+}
+
+#Preview("Upcoming and past") { myEventsPreview(now: .now) }
+// Every stub trip has ended by then, so only the past cards show.
+#Preview("Past only") { myEventsPreview(now: .distantFuture) }

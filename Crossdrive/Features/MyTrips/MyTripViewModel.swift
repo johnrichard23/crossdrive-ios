@@ -3,6 +3,13 @@ import DesignSystem
 import Foundation
 import Observation
 
+/// What the trip screen is for: getting ready, a cancellation, or looking back.
+enum MyTripMode: Equatable {
+    case active
+    case cancelled(note: String?)
+    case went(storyID: Story.ID?)
+}
+
 /// One joined trip: where and when to meet, what is left to do, what is next,
 /// and the packing list. Reads through the saved copy, so it opens at the pier
 /// with no signal. Ticks and the reminder are server writes, so they need one.
@@ -50,6 +57,26 @@ final class MyTripViewModel {
         api = container.myTripsAPI
         push = container.services.push
         self.now = now
+    }
+
+    var mode: MyTripMode {
+        guard let trip = state.value else { return .active }
+        if trip.status == .cancelled {
+            return .cancelled(note: trip.cancelNote)
+        }
+        return trip.isPast(now: now()) ? .went(storyID: trip.storyID) : .active
+    }
+
+    /// A cancelled or past trip has no checklist or meeting point to promise.
+    var offlineMessage: String {
+        switch mode {
+        case .active:
+            String(
+                localized: "You're offline. Your checklist and meeting point are saved on this phone."
+            )
+        case .cancelled, .went:
+            String(localized: "You're offline. This trip is saved on this phone.")
+        }
     }
 
     /// `nil` for a cancelled trip: it will not start.
