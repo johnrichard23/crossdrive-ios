@@ -11,6 +11,8 @@ struct HomeView: View {
     @State private var containerWidth: CGFloat = 0
     @Binding private var path: [EventsRoute]
     private let makeTripScreen: (EventsRoute) -> TripScreen
+    /// "See other trips" on a cancelled trip: opens Events at the open trips.
+    private let onSeeOtherTrips: () -> Void
 
     @Environment(\.theme) private var theme
     @Environment(\.isOnline) private var isOnline
@@ -22,11 +24,13 @@ struct HomeView: View {
         viewModel: HomeViewModel,
         stories: StoriesViewModel,
         makeTripScreen: @escaping (EventsRoute) -> TripScreen,
-        path: Binding<[EventsRoute]>
+        path: Binding<[EventsRoute]>,
+        onSeeOtherTrips: @escaping () -> Void
     ) {
         _viewModel = State(initialValue: viewModel)
         self.stories = stories
         self.makeTripScreen = makeTripScreen
+        self.onSeeOtherTrips = onSeeOtherTrips
         _path = path
     }
 
@@ -47,7 +51,8 @@ struct HomeView: View {
                         viewModel: viewModel.detailViewModel(for: id),
                         // Opened from a story's next-trip card, back leads to the story.
                         source: path.first == route ? .home : .story,
-                        onOpenTrip: { path.append(.myTrip(id)) }
+                        onOpenTrip: { path.append(.myTrip(id)) },
+                        onSeeOtherTrips: onSeeOtherTrips
                     )
                 case .stories:
                     StoriesView(viewModel: stories, onSeeNextTrip: { path.removeAll() })
@@ -175,14 +180,15 @@ struct HomeView: View {
     private func tripSection(_ trip: HomeTrip?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if let trip {
-                Text(trip.isGoing ? "Your event" : "Next event")
+                Text(trip.isYourEvent ? "Your event" : "Next event")
                     .textRole(.title3, emphasized: true)
                     .accessibilityAddTraits(.isHeader)
                 HomeTripCard(
                     trip: trip,
                     photo: viewModel.tripImage,
                     onOpenTrip: { path.append(.detail(trip.event.id)) },
-                    onOpenMyTrip: { path.append(.myTrip(trip.event.id)) }
+                    onOpenMyTrip: { path.append(.myTrip(trip.event.id)) },
+                    onSeeOtherTrips: onSeeOtherTrips
                 )
             } else {
                 HomeNoTripCard()

@@ -36,6 +36,14 @@ struct HomeTrip: Hashable, Sendable {
         }
     }
 
+    /// The team has the person's registration: pending, going or cancelled.
+    var isYourEvent: Bool {
+        switch bar {
+        case .pending, .going, .cancelled: true
+        case .register, .full, .waitlisted, .closed: false
+        }
+    }
+
     /// What is still open before the trip: the fee and the waiver. 0 unless going.
     var toDoCount: Int {
         guard case let .going(paid, waiverSigned) = bar else { return 0 }

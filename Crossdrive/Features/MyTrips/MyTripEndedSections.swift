@@ -10,23 +10,7 @@ struct MyTripCancelledSection: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("This trip is cancelled")
-                    .textRole(.title3, emphasized: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let note {
-                    Text(note)
-                        .textRole(.body)
-                }
-            }
-            .foregroundStyle(CDColor.onNote)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background(CDColor.noteFill, in: DesignSystem.Radius.shape(20))
-            .overlay(DesignSystem.Radius.shape(20).stroke(
-                CDColor.onNote.opacity(0.5),
-                lineWidth: 1
-            ))
+            TripCancelledNote(title: String(localized: "This trip is cancelled"), note: note)
             if let onSeeOtherTrips {
                 Button("See other trips", action: onSeeOtherTrips)
                     .buttonStyle(.ds(.tonal))

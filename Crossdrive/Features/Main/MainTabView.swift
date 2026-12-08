@@ -26,7 +26,13 @@ struct MainTabView: View {
                 viewModel: models.home,
                 stories: models.stories,
                 makeTripScreen: models.tripScreen,
-                path: $coordinator.homePath
+                path: $coordinator.homePath,
+                onSeeOtherTrips: { [weak models, weak coordinator] in
+                    // Home goes back to its first screen, so the cancelled trip isn't left open
+                    // there.
+                    coordinator?.homePath = []
+                    models?.seeOtherTrips()
+                }
             )
             .tabItem { Label(MainTab.home.title, image: MainTab.home.iconName) }
             .tag(MainTab.home)
@@ -77,7 +83,8 @@ struct MainTabView: View {
                     case let .detail(id):
                         EventDetailView(
                             viewModel: models.events.detailViewModel(for: id),
-                            onOpenTrip: { coordinator.openMyTrip(id) }
+                            onOpenTrip: { coordinator.openMyTrip(id) },
+                            onSeeOtherTrips: { [weak models] in models?.seeOtherTrips() }
                         )
                     }
                 }

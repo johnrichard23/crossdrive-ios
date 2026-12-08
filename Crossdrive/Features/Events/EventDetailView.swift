@@ -10,6 +10,8 @@ struct EventDetailView: View {
     @State private var viewModel: EventDetailViewModel
     private let source: EventDetailSource
     private let onOpenTrip: () -> Void
+    /// "See other trips" on a cancelled trip.
+    private let onSeeOtherTrips: () -> Void
 
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -36,11 +38,13 @@ struct EventDetailView: View {
     init(
         viewModel: EventDetailViewModel,
         source: EventDetailSource = .events,
-        onOpenTrip: @escaping () -> Void = {}
+        onOpenTrip: @escaping () -> Void = {},
+        onSeeOtherTrips: @escaping () -> Void = {}
     ) {
         _viewModel = State(initialValue: viewModel)
         self.source = source
         self.onOpenTrip = onOpenTrip
+        self.onSeeOtherTrips = onSeeOtherTrips
     }
 
     var body: some View {
@@ -238,7 +242,8 @@ struct EventDetailView: View {
                         EventPinnedBar(
                             detail: detail,
                             onRegister: { register(detail) },
-                            onOpenTrip: onOpenTrip
+                            onOpenTrip: onOpenTrip,
+                            onSeeOtherTrips: onSeeOtherTrips
                         )
                         .padding(.horizontal, -theme.spacing.screenMarginCompact)
                     }
@@ -257,7 +262,8 @@ struct EventDetailView: View {
                 EventPinnedBar(
                     detail: detail,
                     onRegister: { register(detail) },
-                    onOpenTrip: onOpenTrip
+                    onOpenTrip: onOpenTrip,
+                    onSeeOtherTrips: onSeeOtherTrips
                 )
                 .background(.regularMaterial)
                 .overlay(alignment: .top) { Rectangle().fill(theme.separator).frame(height: 1) }
@@ -265,34 +271,42 @@ struct EventDetailView: View {
         }
     }
 
-    /// Guests decide from the place first; a person who is going prepares first.
-    @ViewBuilder
+    /// The order and the parts come from the trip's state (`EventDetail.sections`).
     private func sections(_ detail: EventDetail) -> some View {
-        if detail.isGoing {
-            TimelineView(.everyMinute) { context in
-                EventGoingCard(
-                    meetup: detail.meetup,
-                    day: detail.event.startDayLabel,
-                    countdown: detail.event.countdown(now: context.date),
-                    waiverSigned: detail.registration?.waiverSigned ?? false,
-                    onOpenTrip: onOpenTrip
-                )
+        ForEach(detail.sections, id: \.self) { section in
+            switch section {
+            case .going: going(detail)
+            case .pendingNote: TripPendingNote()
+            case .cancelledNote: cancelledNote(detail)
+            case .bring: bring(detail)
+            case .map: map(detail)
+            case .covers: covers(detail)
+            case .why: why(detail)
+            case .roles: roles(detail)
             }
-            bring(detail)
-            map(detail)
-            covers(detail)
-            why(detail)
-            roles(detail)
-        } else {
-            map(detail)
-            why(detail)
-            covers(detail)
-            roles(detail)
-            bring(detail)
         }
     }
 
     // MARK: - Sections
+
+    private func going(_ detail: EventDetail) -> some View {
+        TimelineView(.everyMinute) { context in
+            EventGoingCard(
+                meetup: detail.meetup,
+                day: detail.event.startDayLabel,
+                countdown: detail.event.countdown(now: context.date),
+                waiverSigned: detail.registration?.waiverSigned ?? false,
+                onOpenTrip: onOpenTrip
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func cancelledNote(_ detail: EventDetail) -> some View {
+        if case let .cancelled(note) = detail.bar {
+            TripCancelledNote(title: String(localized: "This trip is cancelled"), note: note)
+        }
+    }
 
     @ViewBuilder
     private func map(_ detail: EventDetail) -> some View {
@@ -360,6 +374,14 @@ private func previewViewModel(
 
 #Preview("Going") {
     EventDetailView(viewModel: previewViewModel(id: "behia-going")).theme(.crossdrive)
+}
+
+#Preview("Pending") {
+    EventDetailView(viewModel: previewViewModel(id: "behia-pending")).theme(.crossdrive)
+}
+
+#Preview("Cancelled") {
+    EventDetailView(viewModel: previewViewModel(id: "sorsogon")).theme(.crossdrive)
 }
 
 #Preview("Full") {

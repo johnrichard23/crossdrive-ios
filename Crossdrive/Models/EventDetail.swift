@@ -38,6 +38,18 @@ struct EventDetail: Hashable, Sendable {
         }
     }
 
+    /// What the screen shows, top to bottom. A guest decides from the place first;
+    /// a person who is going or waiting prepares first; a cancelled trip has
+    /// nothing to prepare. A section with no content is skipped by the screen.
+    var sections: [EventDetailSection] {
+        switch bar {
+        case .going: [.going, .bring, .map, .covers, .why, .roles]
+        case .pending: [.pendingNote, .bring, .map, .covers, .why, .roles]
+        case .cancelled: [.cancelledNote, .map, .covers, .why]
+        case .register, .full, .waitlisted, .closed: [.map, .why, .covers, .roles, .bring]
+        }
+    }
+
     /// 2 to 4 covered items sit in a grid; more than that is a list.
     var coversFitGrid: Bool {
         (2 ... 4).contains(covers.count)
@@ -59,8 +71,13 @@ struct EventDetail: Hashable, Sendable {
     }
 
     private var slotsStat: EventBandStat? {
-        if isGoing {
-            return EventBandStat(value: "\(event.registeredCount)", label: "going")
+        switch bar {
+        case .cancelled: return nil
+        case .going, .pending: return EventBandStat(
+                value: "\(event.registeredCount)",
+                label: "going"
+            )
+        case .register, .full, .waitlisted, .closed: break
         }
         guard let capacity = event.capacity else { return nil }
         let left = capacity - event.registeredCount
@@ -74,6 +91,19 @@ struct EventDetail: Hashable, Sendable {
     var peopleLabel: String? {
         peopleCount.map { $0.formatted(.number.grouping(.automatic)) }
     }
+}
+
+/// A part of the detail screen, in the order `EventDetail.sections` lists them.
+enum EventDetailSection: Hashable, Sendable {
+    /// When and where to meet, for someone going.
+    case going
+    case pendingNote
+    case cancelledNote
+    case bring
+    case map
+    case covers
+    case why
+    case roles
 }
 
 struct EventBandStat: Hashable, Sendable {

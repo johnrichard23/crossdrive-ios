@@ -84,18 +84,17 @@ final class EventMapperTests: XCTestCase {
     }
 
     @MainActor
-    func testPinnedBar_WhenCancelledWithANote_ShouldShowTheNote() throws {
+    func testDetail_WhenCancelledWithANote_ShouldKeepTheNoteForTheBody() throws {
         // Arrange
         let json = #"""
         {"event": \#(event), "me": {"status": "cancelled", "cancelNote": "Boat permit refused."}}
         """#
-        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
 
         // Act
-        let content = EventPinnedBar.content(for: detail)
+        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
 
         // Assert
-        XCTAssertEqual(content.note, "Boat permit refused.")
+        XCTAssertEqual(detail.bar, .cancelled(note: "Boat permit refused."))
     }
 
     func testModel_WhenStatusIsFull_ShouldMarkItFullAndClosed() throws {

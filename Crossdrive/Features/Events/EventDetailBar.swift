@@ -7,6 +7,7 @@ struct EventPinnedBar: View {
     let detail: EventDetail
     let onRegister: () -> Void
     let onOpenTrip: () -> Void
+    let onSeeOtherTrips: () -> Void
 
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -18,7 +19,9 @@ struct EventPinnedBar: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         return layout {
             VStack(alignment: .leading, spacing: 0) {
-                Text(content.title).textRole(.title3, emphasized: true)
+                if let title = content.title {
+                    Text(title).textRole(.title3, emphasized: true)
+                }
                 if let note = content.note {
                     Text(note)
                         .textRole(.footnote)
@@ -26,8 +29,14 @@ struct EventPinnedBar: View {
                 }
             }
             if let action = content.action {
-                Button(action.title, action: action.isOpenTrip ? onOpenTrip : onRegister)
-                    .buttonStyle(.ds(.primary))
+                switch action.kind {
+                case .register:
+                    Button(action.title, action: onRegister).buttonStyle(.ds(.primary))
+                case .openTrip:
+                    Button(action.title, action: onOpenTrip).buttonStyle(.ds(.primary))
+                case .seeOtherTrips:
+                    Button(action.title, action: onSeeOtherTrips).buttonStyle(.ds(.tonal))
+                }
             }
         }
         .screenMargins()
@@ -37,9 +46,15 @@ struct EventPinnedBar: View {
     }
 
     struct Content {
-        var title: String
+        var title: String?
         var note: String?
-        var action: (title: LocalizedStringKey, isOpenTrip: Bool)?
+        var action: (title: LocalizedStringKey, kind: Action)?
+    }
+
+    enum Action {
+        case register
+        case openTrip
+        case seeOtherTrips
     }
 
     static func content(for detail: EventDetail) -> Content {
@@ -47,12 +62,16 @@ struct EventPinnedBar: View {
         let price = event.fee?.formatted ?? "Free"
         switch detail.bar {
         case .register:
-            return Content(title: price, note: event.payBeforeLabel, action: ("Register", false))
+            return Content(
+                title: price,
+                note: event.payBeforeLabel,
+                action: ("Register", .register)
+            )
         case .full:
             return Content(
                 title: "Trip is full",
                 note: "We'll message you if a slot opens",
-                action: ("Join the waitlist", false)
+                action: ("Join the waitlist", .register)
             )
         case .waitlisted:
             return Content(
@@ -66,16 +85,17 @@ struct EventPinnedBar: View {
             return Content(
                 title: price,
                 note: paid ? "Paid" : "Not paid yet",
-                action: ("Open my trip", true)
+                action: ("Open my trip", .openTrip)
             )
         case .pending:
             return Content(
-                title: "Waiting for a coordinator",
-                note: nil,
-                action: ("Open my trip", true)
+                title: price,
+                note: detail.registration?.isPaid == true ? "Paid" : "Not paid yet",
+                action: ("Open my trip", .openTrip)
             )
-        case let .cancelled(note):
-            return Content(title: "This trip is cancelled", note: note, action: nil)
+        case .cancelled:
+            // Why it was cancelled sits in the page; nothing is left to pay.
+            return Content(title: nil, note: nil, action: ("See other trips", .seeOtherTrips))
         }
     }
 }

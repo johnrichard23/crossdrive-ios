@@ -29,6 +29,8 @@ final class HomeTripTests: XCTestCase {
             (EventRegistration(status: .going, waiverSigned: false, isPaid: false), 2),
             (EventRegistration(status: .going, waiverSigned: true, isPaid: false), 1),
             (EventRegistration(status: .going, waiverSigned: true, isPaid: true), 0),
+            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), 0),
+            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: true), 0),
         ]
 
         for item in cases {
@@ -37,6 +39,29 @@ final class HomeTripTests: XCTestCase {
 
             // Assert
             XCTAssertEqual(count, item.expected)
+        }
+    }
+
+    func testIsYourEvent_ForEachRegistration_ShouldBeTrueOnceTheTeamHasYourRegistration() {
+        // Arrange
+        let cases: [(registration: EventRegistration?, expected: Bool)] = [
+            (nil, false),
+            (EventRegistration(status: .waitlisted, waiverSigned: false, isPaid: false), false),
+            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), true),
+            (EventRegistration(status: .going, waiverSigned: false, isPaid: false), true),
+            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: false), true),
+        ]
+
+        for item in cases {
+            // Act
+            let isYours = homeTrip(registration: item.registration).isYourEvent
+
+            // Assert
+            XCTAssertEqual(
+                isYours,
+                item.expected,
+                "\(String(describing: item.registration?.status))"
+            )
         }
     }
 

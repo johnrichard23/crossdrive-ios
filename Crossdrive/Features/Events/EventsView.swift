@@ -55,7 +55,11 @@ struct EventsView: View {
                 case let .detail(id):
                     EventDetailView(
                         viewModel: viewModel.detailViewModel(for: id),
-                        onOpenTrip: { path.append(.myTrip(id)) }
+                        onOpenTrip: { path.append(.myTrip(id)) },
+                        onSeeOtherTrips: {
+                            viewModel.scope = .upcoming
+                            path.removeAll()
+                        }
                     )
                 case .myTrip, .schedule, .activity, .stories, .story:
                     makeTripScreen(route)
