@@ -96,3 +96,52 @@ struct MyTripStatusTag: View {
             .background(fill, in: Capsule())
     }
 }
+
+/// A trip the person went on: a small row, and its story once there is one.
+struct PastTripCard: View {
+    let trip: MyTrip
+    let onReadStory: ((Story.ID) -> Void)?
+
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink(value: EventsRoute.myTrip(trip.id)) {
+                row
+            }
+            .buttonStyle(.plain)
+            if let storyID = trip.storyID, let onReadStory {
+                Button("Read the story") { onReadStory(storyID) }
+                    .buttonStyle(.ds(.tonal, size: .regular))
+            }
+        }
+        .padding(12)
+        .background(theme.surface, in: DesignSystem.Radius.shape(theme.radius.card))
+        .overlay(
+            DesignSystem.Radius.shape(theme.radius.card).stroke(theme.separator, lineWidth: 1)
+        )
+    }
+
+    private var row: some View {
+        HStack(spacing: 12) {
+            // At the largest sizes the words need the width more than the photo does.
+            if !dynamicTypeSize.isAccessibilitySize {
+                DSRemoteImage(url: trip.event.heroImageURL) { DSImagePlaceholder() }
+                    .frame(width: 64, height: 64)
+                    .clipShape(DesignSystem.Radius.shape(12))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(trip.event.name)
+                    .textRole(.body, emphasized: true)
+                Text(trip.wentLine)
+                    .textRole(.subheadline)
+                    .foregroundStyle(theme.labelSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}

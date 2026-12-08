@@ -24,8 +24,10 @@ struct ProfileTripsRow: View {
     }
 
     private func tile(_ trip: MyTrip) -> some View {
+        let isPast = trip.isPast(now: .now)
+        let dates = isPast ? MyTrip.monthYear.format(trip.event.startsAt) : trip.dateRangeLabel
         // A trip without a photo gets a plain dark tile, so the white name stays readable.
-        DSRemoteImage(url: trip.event.heroImageURL) { CDColor.pineBand }
+        return DSRemoteImage(url: trip.event.heroImageURL) { CDColor.pineBand }
             .frame(maxWidth: .infinity, minHeight: tileHeight, maxHeight: tileHeight)
             .overlay {
                 LinearGradient(
@@ -38,8 +40,11 @@ struct ProfileTripsRow: View {
                 )
             }
             .overlay(alignment: .topLeading) {
-                MyTripStatusTag(status: trip.status, compact: true)
-                    .padding(8)
+                // "Going" would be wrong once the trip is over.
+                if !isPast {
+                    MyTripStatusTag(status: trip.status, compact: true)
+                        .padding(8)
+                }
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -47,7 +52,7 @@ struct ProfileTripsRow: View {
                         .textRole(.subheadline, emphasized: true)
                         .foregroundStyle(.white)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                    Text(trip.dateRangeLabel)
+                    Text(dates)
                         .textRole(.caption1)
                         .foregroundStyle(CDColor.onScrimMuted)
                 }

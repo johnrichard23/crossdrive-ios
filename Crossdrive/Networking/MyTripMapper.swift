@@ -36,7 +36,8 @@ struct MyTripMapper: Sendable {
             bring: bring,
             packed: Set(dto.packed ?? []),
             remindNightBefore: dto.remindNightBefore ?? false,
-            cancelNote: status == .cancelled ? nonEmpty(registration.cancelNote) : nil
+            cancelNote: status == .cancelled ? nonEmpty(registration.cancelNote) : nil,
+            storyID: nonEmpty(dto.storyId)
         )
     }
 

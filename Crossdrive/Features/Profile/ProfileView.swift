@@ -57,7 +57,11 @@ struct ProfileView: View {
     // MARK: - Signed in
 
     @ViewBuilder private func signedIn(_ user: AppUser) -> some View {
-        let summary = ProfileSummary(user: user, trips: myTrips.state.value ?? [], now: .now)
+        let summary = ProfileSummary(
+            user: user,
+            trips: myTrips.state.value?.all ?? [],
+            now: .now
+        )
         card(summary)
         trips(summary)
         settings
@@ -132,7 +136,7 @@ struct ProfileView: View {
         switch myTrips.state {
         case .loading:
             ProfileTripsSkeleton()
-        case let .loaded(trips) where trips.isEmpty:
+        case .loaded where summary.trips.isEmpty:
             group {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Your trips show here once you register for one.")

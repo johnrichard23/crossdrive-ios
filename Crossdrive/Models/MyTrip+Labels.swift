@@ -46,7 +46,14 @@ extension MyTrip {
         [event.place, dateRangeLabel].compactMap(\.self).joined(separator: " · ")
     }
 
+    /// "Dec 2025 · You went".
+    var wentLine: String {
+        String(localized: "\(Self.monthYear.format(event.startsAt)) · You went")
+    }
+
     static let time = style().hour().minute()
+    /// "Dec 2025".
+    static let monthYear = style().month(.abbreviated).year()
     /// "Sat, Dec 12".
     static let shortDay = style().weekday(.abbreviated).month(.abbreviated).day()
     /// "Saturday, Dec 12".

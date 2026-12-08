@@ -80,6 +80,21 @@ final class MyTripMapperTests: XCTestCase {
         XCTAssertNil(trip.schedule)
     }
 
+    func testMap_WhenStoryIdIsSent_ShouldKeepIt() throws {
+        // Arrange
+        let withStory = Self.behia.replacingOccurrences(
+            of: #""packed":"#,
+            with: #""storyId": "story-behia", "packed":"#
+        )
+        let json = "[\(withStory)]"
+
+        // Act
+        let trip = try XCTUnwrap(mapper.trips(from: decode(json)).first)
+
+        // Assert
+        XCTAssertEqual(trip.storyID, "story-behia")
+    }
+
     func testToDos_WhenCancelledAndUnpaid_ShouldBeEmpty() throws {
         // Arrange
         var trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
