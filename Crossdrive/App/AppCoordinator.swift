@@ -309,6 +309,16 @@ final class AppCoordinator {
         eventsPath = [.detail(id)]
     }
 
+    /// Shows the Events tab at its first screen. Leaving from Home also pops Home,
+    /// so the trip that is over or cancelled isn't left open there.
+    func openEventsTab() {
+        if selectedTab == .home {
+            homePath = []
+        }
+        eventsPath = []
+        selectedTab = .events
+    }
+
     /// Opens a joined trip on the Events tab, with the list behind it.
     func openMyTrip(_ id: Event.ID) {
         selectedTab = .events

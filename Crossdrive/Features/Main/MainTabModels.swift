@@ -51,7 +51,7 @@ final class MainTabModels {
     /// Set by the tab view: shows the Events tab at its first screen.
     var openEventsTab: @MainActor () -> Void = {}
 
-    /// "See other trips" on a trip that is over or cancelled.
+    /// "See other trips" on a trip that is over or cancelled, and Profile's "See open events".
     func seeOtherTrips() {
         events.scope = .upcoming
         openEventsTab()

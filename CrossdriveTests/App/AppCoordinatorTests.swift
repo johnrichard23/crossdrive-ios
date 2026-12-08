@@ -114,6 +114,35 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.flow, .main)
     }
 
+    func testOpenEventsTab_WhenOnHome_ShouldPopHomeAndShowTheEventsRoot() {
+        // Arrange
+        let coordinator = makeCoordinator(AppFeatures())
+        coordinator.homePath = [.myTrip("sorsogon")]
+        coordinator.eventsPath = [.detail("behia")]
+
+        // Act
+        coordinator.openEventsTab()
+
+        // Assert
+        XCTAssertEqual(coordinator.homePath, [])
+        XCTAssertEqual(coordinator.eventsPath, [])
+        XCTAssertEqual(coordinator.selectedTab, .events)
+    }
+
+    func testOpenEventsTab_WhenOnAnotherTab_ShouldLeaveHomeAsItWas() {
+        // Arrange
+        let coordinator = makeCoordinator(AppFeatures())
+        coordinator.homePath = [.detail("behia")]
+        coordinator.selectedTab = .profile
+
+        // Act
+        coordinator.openEventsTab()
+
+        // Assert
+        XCTAssertEqual(coordinator.homePath, [.detail("behia")])
+        XCTAssertEqual(coordinator.selectedTab, .events)
+    }
+
     private func makeCoordinator(
         _ features: AppFeatures,
         session: any AuthSession = NoAuthSession()

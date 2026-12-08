@@ -13,10 +13,7 @@ struct MainTabView: View {
         self.coordinator = coordinator
         let models = MainTabModels(container: coordinator.container)
         models.isSignedIn = { [weak coordinator] in coordinator?.session.user != nil }
-        models.openEventsTab = { [weak coordinator] in
-            coordinator?.eventsPath = []
-            coordinator?.selectedTab = .events
-        }
+        models.openEventsTab = { [weak coordinator] in coordinator?.openEventsTab() }
         _models = State(initialValue: models)
     }
 
@@ -27,12 +24,7 @@ struct MainTabView: View {
                 stories: models.stories,
                 makeTripScreen: models.tripScreen,
                 path: $coordinator.homePath,
-                onSeeOtherTrips: { [weak models, weak coordinator] in
-                    // Home goes back to its first screen, so the cancelled trip isn't left open
-                    // there.
-                    coordinator?.homePath = []
-                    models?.seeOtherTrips()
-                }
+                onSeeOtherTrips: { [weak models] in models?.seeOtherTrips() }
             )
             .tabItem { Label(MainTab.home.title, image: MainTab.home.iconName) }
             .tag(MainTab.home)
@@ -73,9 +65,9 @@ struct MainTabView: View {
                     myTrips: models.myTrips,
                     onSeeAllTrips: {
                         models.events.scope = .mine
-                        coordinator.eventsPath = []
-                        coordinator.selectedTab = .events
-                    }
+                        coordinator.openEventsTab()
+                    },
+                    onSeeOpenEvents: { [weak models] in models?.seeOtherTrips() }
                 )
                 .navigationDestination(for: EventsRoute.self) { route in
                     switch route {

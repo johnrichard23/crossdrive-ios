@@ -9,6 +9,8 @@ struct ProfileView: View {
     let myTrips: MyTripsViewModel
     /// Opens Events › My events, for when there are more trips than the row shows.
     let onSeeAllTrips: () -> Void
+    /// Opens the Events list of upcoming events, for when there is no trip yet.
+    let onSeeOpenEvents: () -> Void
 
     @State private var isSigningOut = false
 
@@ -142,7 +144,7 @@ struct ProfileView: View {
                     Text("Your trips show here once you register for one.")
                         .textRole(.body)
                         .foregroundStyle(theme.labelSecondary)
-                    Button("See open events") { coordinator.selectedTab = .events }
+                    Button("See open events", action: onSeeOpenEvents)
                         .textRole(.body, emphasized: true)
                         .foregroundStyle(theme.accent)
                         .frame(minHeight: DesignSystem.minTapTarget)
@@ -302,7 +304,8 @@ private func profilePreview(signedIn: Bool) -> some View {
         ProfileView(
             coordinator: coordinator,
             myTrips: MyTripsViewModel(repository: container.myTrips, isSignedIn: { signedIn }),
-            onSeeAllTrips: {}
+            onSeeAllTrips: {},
+            onSeeOpenEvents: {}
         )
     }
     .theme(.crossdrive)
