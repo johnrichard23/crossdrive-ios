@@ -180,7 +180,7 @@ struct HomeView: View {
     private func tripSection(_ trip: HomeTrip?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if let trip {
-                Text(trip.isGoing || trip.isCancelled ? "Your event" : "Next event")
+                Text(trip.isYourEvent ? "Your event" : "Next event")
                     .textRole(.title3, emphasized: true)
                     .accessibilityAddTraits(.isHeader)
                 HomeTripCard(

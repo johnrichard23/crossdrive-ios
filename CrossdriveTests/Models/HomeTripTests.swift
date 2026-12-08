@@ -42,6 +42,29 @@ final class HomeTripTests: XCTestCase {
         }
     }
 
+    func testIsYourEvent_ForEachRegistration_ShouldBeTrueOnceTheTeamHasYourRegistration() {
+        // Arrange
+        let cases: [(registration: EventRegistration?, expected: Bool)] = [
+            (nil, false),
+            (EventRegistration(status: .waitlisted, waiverSigned: false, isPaid: false), false),
+            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), true),
+            (EventRegistration(status: .going, waiverSigned: false, isPaid: false), true),
+            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: false), true),
+        ]
+
+        for item in cases {
+            // Act
+            let isYours = homeTrip(registration: item.registration).isYourEvent
+
+            // Assert
+            XCTAssertEqual(
+                isYours,
+                item.expected,
+                "\(String(describing: item.registration?.status))"
+            )
+        }
+    }
+
     private func homeTrip(registration: EventRegistration?) -> HomeTrip {
         let event = Event(
             id: "e",

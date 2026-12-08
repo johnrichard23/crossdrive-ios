@@ -92,6 +92,7 @@ final class EventDetailTests: XCTestCase {
         XCTAssertNil(content.title)
         XCTAssertNil(content.note)
         XCTAssertEqual(content.action?.kind, .seeOtherTrips)
+        XCTAssertEqual(content.action?.title, "See other trips")
     }
 
     @MainActor
@@ -103,6 +104,7 @@ final class EventDetailTests: XCTestCase {
         XCTAssertEqual(content.title, "Free")
         XCTAssertEqual(content.note, "Not paid yet")
         XCTAssertEqual(content.action?.kind, .openTrip)
+        XCTAssertEqual(content.action?.title, "Open my trip")
     }
 
     func testBandStats_WhenFull_ShouldSayFull() {

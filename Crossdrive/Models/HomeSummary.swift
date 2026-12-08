@@ -36,11 +36,11 @@ struct HomeTrip: Hashable, Sendable {
         }
     }
 
-    var isCancelled: Bool {
-        if case .cancelled = bar {
-            true
-        } else {
-            false
+    /// The team has the person's registration: pending, going or cancelled.
+    var isYourEvent: Bool {
+        switch bar {
+        case .pending, .going, .cancelled: true
+        case .register, .full, .waitlisted, .closed: false
         }
     }
 
