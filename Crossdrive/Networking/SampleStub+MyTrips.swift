@@ -1,6 +1,6 @@
 import Foundation
 
-/// The canned `GET /me/trips` reply: last year's Behia trip (with its story),
+/// The canned `GET /me/trips` reply: last year's Behia trip,
 /// going to Behia (fee and permit open, the schedule out), waitlisted for
 /// Bulan, waiting for a coordinator on the camp, and a cancelled Sorsogon trip.
 /// `-stub-schedule-unpublished` holds Behia's schedule back.
@@ -21,7 +21,6 @@ extension SampleStub {
                      "heroImageURL": "\#(behiaPhoto)",
                      "startsAt": "2025-12-12T22:00:00Z", "endsAt": "2025-12-15T10:00:00Z",
                      "fee": {"amountMinor": 150000, "currency": "PHP"}},
-           "storyId": "behia-story",
            "bring": []},
           {"registration": {"id": "reg-behia", "status": "going", "waiverSigned": true, "paid": false,
                             "permit": {"name": "Maria Bañares", "signed": false}},

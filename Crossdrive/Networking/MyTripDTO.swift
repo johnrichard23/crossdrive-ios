@@ -9,7 +9,6 @@ struct MyTripDTO: Codable, Sendable {
     var bring: [BringDTO]?
     var packed: [String]?
     var remindNightBefore: Bool?
-    var storyId: String?
 
     struct RegistrationDTO: Codable, Sendable {
         var id: String?
