@@ -66,7 +66,8 @@ struct MainTabView: View {
                     onSeeAllTrips: {
                         models.events.scope = .mine
                         coordinator.openEventsTab()
-                    }
+                    },
+                    onSeeOpenEvents: { [weak models] in models?.seeOtherTrips() }
                 )
                 .navigationDestination(for: EventsRoute.self) { route in
                     switch route {
