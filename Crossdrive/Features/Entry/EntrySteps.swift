@@ -6,6 +6,8 @@ import SwiftUI
 struct EntryEmailStep: View {
     @Bindable var viewModel: EntryViewModel
     let onCancel: () -> Void
+    /// The step's full height, so the sheet can fit it.
+    var onHeight: ((CGFloat) -> Void)?
 
     private var title: LocalizedStringKey {
         if viewModel.isGiving {
@@ -20,7 +22,11 @@ struct EntryEmailStep: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        EntryScaffold(focusedID: emailFocused ? "email" : nil, onCancel: onCancel) {
+        EntryScaffold(
+            focusedID: emailFocused ? "email" : nil,
+            onHeight: onHeight,
+            onCancel: onCancel
+        ) {
             if let steps = viewModel.givingSteps {
                 CDStepRow(titles: steps, current: 1).padding(.bottom, 20)
             }
@@ -52,22 +58,19 @@ struct EntryEmailStep: View {
                 .textRole(.footnote)
                 .foregroundStyle(theme.labelSecondary)
                 .padding(.top, 12)
-            EntrySocialButtons(viewModel: viewModel).padding(.top, 20)
-        } bar: {
-            VStack(spacing: 12) {
-                if let message = viewModel.formError {
-                    EntryStatusLine(
-                        systemImage: "exclamationmark.circle",
-                        text: message,
-                        isError: true
-                    )
+            if let message = viewModel.formError {
+                EntryStatusLine(systemImage: "exclamationmark.circle", text: message, isError: true)
                     .errorShake(trigger: viewModel.failureCount)
-                }
-                Button("Continue") { submit(viewModel.continueTapped) }
-                    .buttonStyle(.ds(.primary))
-                Button("Create an account") { submit(viewModel.createTapped) }
-                    .buttonStyle(.ds(.tonal))
+                    .padding(.top, 14)
             }
+            // In the page, not pinned: the sheet fits these, so there is no gap above them.
+            Button("Continue") { submit(viewModel.continueTapped) }
+                .buttonStyle(.ds(.primary))
+                .padding(.top, 22)
+            EntrySocialButtons(viewModel: viewModel).padding(.top, 20)
+            Button("Create an account") { submit(viewModel.createTapped) }
+                .buttonStyle(.ds(.tonal))
+                .padding(.top, 20)
         }
         .dsHaptic(.error, trigger: viewModel.failureCount)
         .onChange(of: emailFocused) { wasFocused, isFocused in
@@ -90,6 +93,8 @@ struct EntryEmailStep: View {
 struct EntryPasswordStep: View {
     @Bindable var viewModel: EntryViewModel
     let onCancel: () -> Void
+    /// The step's full height, so the sheet can fit it.
+    var onHeight: ((CGFloat) -> Void)?
 
     @FocusState private var passwordFocused: Bool
     @State private var passwordShakes = 0
@@ -107,6 +112,7 @@ struct EntryPasswordStep: View {
         EntryScaffold(
             back: "Email",
             focusedID: passwordFocused ? "password" : nil,
+            onHeight: onHeight,
             onCancel: onCancel
         ) {
             EntryHeading(
@@ -136,16 +142,14 @@ struct EntryPasswordStep: View {
                 .textRole(.subheadline, emphasized: true)
                 .foregroundStyle(theme.accent)
                 .frame(minHeight: DesignSystem.minTapTarget)
-        } bar: {
-            VStack(spacing: 12) {
-                if !isOnline {
-                    EntryStatusLine(
-                        systemImage: "wifi.slash",
-                        text: String(
-                            localized: "You're offline. Connect to the internet to sign in."
-                        )
-                    )
-                }
+            if !isOnline {
+                EntryStatusLine(
+                    systemImage: "wifi.slash",
+                    text: String(localized: "You're offline. Connect to the internet to sign in.")
+                )
+                .padding(.top, 14)
+            }
+            Group {
                 if viewModel.isLocked {
                     Button("Reset my password") { viewModel.showReset() }
                         .buttonStyle(.ds(.primary))
@@ -158,6 +162,7 @@ struct EntryPasswordStep: View {
                     .disabled(!isOnline)
                 }
             }
+            .padding(.top, 22)
         }
         .dsHaptic(.error, trigger: viewModel.failureCount)
         .onChange(of: viewModel.password) { _, _ in viewModel.passwordDidChange() }
@@ -184,6 +189,8 @@ struct EntryPasswordStep: View {
 struct EntryCreateStep: View {
     @Bindable var viewModel: EntryViewModel
     let onCancel: () -> Void
+    /// The step's full height, so the sheet can fit it.
+    var onHeight: ((CGFloat) -> Void)?
 
     @FocusState private var nameFocused: Bool
     @FocusState private var passwordFocused: Bool
@@ -203,6 +210,7 @@ struct EntryCreateStep: View {
         EntryScaffold(
             back: "Email",
             focusedID: nameFocused ? "name" : (passwordFocused ? "newPassword" : nil),
+            onHeight: onHeight,
             onCancel: onCancel
         ) {
             EntryHeading(
@@ -254,24 +262,21 @@ struct EntryCreateStep: View {
                 agreement
             }
             .padding(.top, 18)
-        } bar: {
-            VStack(spacing: 12) {
-                if !isOnline {
-                    EntryStatusLine(
-                        systemImage: "wifi.slash",
-                        text: String(
-                            localized: "You're offline. Connect to the internet to sign in."
-                        )
-                    )
-                }
-                Button(
-                    viewModel
-                        .isSubmitting ? "Creating your account…" : "Create account and continue",
-                    action: submit
+            if !isOnline {
+                EntryStatusLine(
+                    systemImage: "wifi.slash",
+                    text: String(localized: "You're offline. Connect to the internet to sign in.")
                 )
-                .buttonStyle(.ds(.primary, isLoading: viewModel.isSubmitting))
-                .disabled(!isOnline)
+                .padding(.top, 14)
             }
+            Button(
+                viewModel
+                    .isSubmitting ? "Creating your account…" : "Create account and continue",
+                action: submit
+            )
+            .buttonStyle(.ds(.primary, isLoading: viewModel.isSubmitting))
+            .disabled(!isOnline)
+            .padding(.top, 22)
         }
         .dsHaptic(.error, trigger: viewModel.failureCount)
         .onChange(of: viewModel.password) { _, _ in viewModel.passwordDidChange() }
@@ -342,6 +347,8 @@ struct EntryCreateStep: View {
 struct EntryCheckEmailStep: View {
     @Bindable var viewModel: EntryViewModel
     let onCancel: () -> Void
+    /// The step's full height, so the sheet can fit it.
+    var onHeight: ((CGFloat) -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
@@ -353,7 +360,7 @@ struct EntryCheckEmailStep: View {
     }
 
     var body: some View {
-        EntryScaffold(onCancel: onCancel) {
+        EntryScaffold(onHeight: onHeight, onCancel: onCancel) {
             EntryHeading(
                 title: "Check your email",
                 message: !viewModel.isGiving
@@ -370,24 +377,22 @@ struct EntryCheckEmailStep: View {
                         """
                     )
             )
-            .padding(.top, 52)
             if let message = viewModel.formError {
                 EntryStatusLine(systemImage: "exclamationmark.circle", text: message, isError: true)
                     .padding(.top, 14)
             }
-        } bar: {
-            VStack(spacing: 12) {
-                Button("Open Mail") {
-                    if let url = URL(string: "message://") {
-                        openURL(url)
-                    }
+            Button("Open Mail") {
+                if let url = URL(string: "message://") {
+                    openURL(url)
                 }
-                .buttonStyle(.ds(.primary))
-                Button("Send the link again") {
-                    Task { await viewModel.resendVerificationTapped() }
-                }
-                .buttonStyle(.ds(.secondary, isLoading: viewModel.isSubmitting))
             }
+            .buttonStyle(.ds(.primary))
+            .padding(.top, 22)
+            Button("Send the link again") {
+                Task { await viewModel.resendVerificationTapped() }
+            }
+            .buttonStyle(.ds(.secondary, isLoading: viewModel.isSubmitting))
+            .padding(.top, 12)
         }
         // Back from Mail with the email confirmed: carry on without another tap.
         .onChange(of: scenePhase) {
@@ -403,6 +408,8 @@ struct EntryCheckEmailStep: View {
 struct EntryResetStep: View {
     @Bindable var viewModel: EntryViewModel
     let onCancel: () -> Void
+    /// The step's full height, so the sheet can fit it.
+    var onHeight: ((CGFloat) -> Void)?
 
     @FocusState private var emailFocused: Bool
     @State private var emailShakes = 0
@@ -414,6 +421,7 @@ struct EntryResetStep: View {
         EntryScaffold(
             back: "Sign in",
             focusedID: emailFocused ? "email" : nil,
+            onHeight: onHeight,
             onCancel: onCancel
         ) {
             EntryHeading(
@@ -455,8 +463,6 @@ struct EntryResetStep: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
-        } bar: {
-            EmptyView()
         }
         .dsHaptic(.error, trigger: viewModel.failureCount)
     }
