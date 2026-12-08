@@ -77,7 +77,7 @@ private struct WentCard: View {
                 .foregroundStyle(theme.labelPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 4)
-            Text(trip.dateRangeLabel)
+            Text(trip.datesWithYear)
                 .textRole(.subheadline)
                 .foregroundStyle(theme.labelSecondary)
             if let storyID = trip.storyID, let onReadStory {

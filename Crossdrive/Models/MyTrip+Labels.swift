@@ -46,12 +46,19 @@ extension MyTrip {
         [event.place, dateRangeLabel].compactMap(\.self).joined(separator: " · ")
     }
 
+    /// "Dec 12 to 14, 2025", for a trip long enough ago that the year matters.
+    var datesWithYear: String {
+        "\(dateRangeLabel), \(Self.year.format(event.endsAt))"
+    }
+
     /// "Dec 2025 · You went".
     var wentLine: String {
         String(localized: "\(Self.monthYear.format(event.startsAt)) · You went")
     }
 
     static let time = style().hour().minute()
+    /// "2025".
+    static let year = style().year()
     /// "Dec 2025".
     static let monthYear = style().month(.abbreviated).year()
     /// "Sat, Dec 12".

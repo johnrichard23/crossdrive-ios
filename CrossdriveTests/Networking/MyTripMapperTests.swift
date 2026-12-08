@@ -143,6 +143,17 @@ final class MyTripMapperTests: XCTestCase {
         XCTAssertFalse(isPast)
     }
 
+    func testDatesWithYear_WhenTripIsOver_ShouldEndWithTheYear() throws {
+        // Arrange
+        let trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+
+        // Act
+        let dates = trip.datesWithYear
+
+        // Assert
+        XCTAssertEqual(dates, "Dec 12 to 14, 2026")
+    }
+
     func testToDos_WhenWaitlisted_ShouldBeEmpty() throws {
         // Arrange
         var trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
