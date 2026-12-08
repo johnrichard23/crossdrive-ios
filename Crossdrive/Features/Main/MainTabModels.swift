@@ -48,6 +48,15 @@ final class MainTabModels {
     /// Set by the tab view from the coordinator's session.
     var isSignedIn: @MainActor () -> Bool = { false }
 
+    /// Set by the tab view: shows the Events tab at its first screen.
+    var openEventsTab: @MainActor () -> Void = {}
+
+    /// "See other trips" on a trip that is over or cancelled.
+    func seeOtherTrips() {
+        events.scope = .upcoming
+        openEventsTab()
+    }
+
     /// One view model per trip, so a redraw of the stack does not build a new one.
     /// shortcut: kept until the tabs are rebuilt (sign-out); free them on pop if
     /// people open many trips.
@@ -60,7 +69,8 @@ final class MainTabModels {
         return MyTripView(
             viewModel: model,
             eventsAPI: container.eventsAPI,
-            imageLoader: container.imageLoader
+            imageLoader: container.imageLoader,
+            onSeeOtherTrips: { [weak self] in self?.seeOtherTrips() }
         )
     }
 

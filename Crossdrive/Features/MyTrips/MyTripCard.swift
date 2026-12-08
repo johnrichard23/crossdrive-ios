@@ -100,7 +100,6 @@ struct MyTripStatusTag: View {
 /// A trip the person went on: a small row, and its story once there is one.
 struct PastTripCard: View {
     let trip: MyTrip
-    let onReadStory: ((Story.ID) -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -111,8 +110,8 @@ struct PastTripCard: View {
                 row
             }
             .buttonStyle(.plain)
-            if let storyID = trip.storyID, let onReadStory {
-                Button("Read the story") { onReadStory(storyID) }
+            if let storyID = trip.storyID {
+                NavigationLink("Read the story", value: EventsRoute.story(storyID))
                     .buttonStyle(.ds(.tonal, size: .regular))
             }
         }

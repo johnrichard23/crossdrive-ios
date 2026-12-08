@@ -24,7 +24,9 @@ struct MyTripSheet: View {
             MyTripView(
                 viewModel: viewModel,
                 eventsAPI: container.eventsAPI,
-                imageLoader: container.imageLoader
+                imageLoader: container.imageLoader,
+                // The sheet has no story or trip screens to push.
+                showsStoryLink: false
             )
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

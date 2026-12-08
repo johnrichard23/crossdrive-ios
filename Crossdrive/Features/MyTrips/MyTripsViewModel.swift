@@ -10,6 +10,16 @@ struct MyTripsList: Equatable {
     /// Trips the person went on, newest first.
     var past: [MyTrip]
 
+    /// An ended trip the person never got to go on is dropped.
+    static func sorting(_ trips: [MyTrip], now: Date) -> MyTripsList {
+        MyTripsList(
+            upcoming: trips.filter { !$0.hasEnded(now: now) }
+                .sorted { $0.event.startsAt < $1.event.startsAt },
+            past: trips.filter { $0.isPast(now: now) }
+                .sorted { $0.event.startsAt > $1.event.startsAt }
+        )
+    }
+
     /// Every trip, for Profile, which orders them itself.
     var all: [MyTrip] {
         upcoming + past
@@ -55,7 +65,12 @@ final class MyTripsViewModel {
     }
 
     func load(forceReload: Bool = false) async {
-        if case .loaded = state, !forceReload {
+        if case let .loaded(list) = state, !forceReload {
+            // A trip may have ended since: move it, without asking the server.
+            let sorted = MyTripsList.sorting(list.all, now: now())
+            if sorted != list {
+                state = .loaded(sorted)
+            }
             return
         }
         loadToken += 1
@@ -72,14 +87,7 @@ final class MyTripsViewModel {
         do {
             let trips = try await repository.all()
             guard token == loadToken else { return }
-            let current = now()
-            // An ended trip the person never got to go on is dropped.
-            state = .loaded(MyTripsList(
-                upcoming: trips.filter { !$0.hasEnded(now: current) }
-                    .sorted { $0.event.startsAt < $1.event.startsAt },
-                past: trips.filter { $0.isPast(now: current) }
-                    .sorted { $0.event.startsAt > $1.event.startsAt }
-            ))
+            state = .loaded(.sorting(trips, now: now()))
         } catch {
             guard token == loadToken, !Self.isCancellation(error) else { return }
             if hadContent {

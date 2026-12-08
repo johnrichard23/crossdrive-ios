@@ -79,6 +79,41 @@ final class MyTripsViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.state.value?.upcoming.map(\.status), [.cancelled])
     }
 
+    func testLoad_WhenAPendingTripEnded_ShouldDropIt() async throws {
+        // Arrange
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+        let viewModel = makeViewModel(client: behia(status: "pending"), now: now)
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value, MyTripsList(upcoming: [], past: []))
+    }
+
+    func testLoad_WhenATripEndedSinceTheLastLoad_ShouldMoveItWithoutAskingAgain() async throws {
+        // Arrange
+        var now = try Date("2026-12-14T17:00:00+08:00", strategy: .iso8601)
+        let client = behia(status: "going")
+        let container = DependencyContainer.preview(client: client)
+        let viewModel = MyTripsViewModel(
+            repository: container.myTrips,
+            isSignedIn: { true },
+            now: { now }
+        )
+        await viewModel.load()
+        let requests = client.requests.count
+
+        // Act
+        now = now.addingTimeInterval(2 * 60 * 60)
+        await viewModel.load()
+
+        // Assert
+        XCTAssertEqual(viewModel.state.value?.upcoming, [])
+        XCTAssertEqual(viewModel.state.value?.past.map(\.id), ["behia"])
+        XCTAssertEqual(client.requests.count, requests)
+    }
+
     func testStatus_WhenTheEventIsJoined_ShouldGiveItsStatus() async {
         // Arrange
         let viewModel = makeViewModel(now: Date(timeIntervalSince1970: 1_790_000_000))

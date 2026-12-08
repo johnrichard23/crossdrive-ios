@@ -8,8 +8,9 @@ struct MyTripView: View {
     @State private var viewModel: MyTripViewModel
     private let eventsAPI: EventsAPI
     private let imageLoader: any ImageLoading
-    /// Their buttons stay hidden until these are set.
-    private let onReadStory: ((Story.ID) -> Void)?
+    /// Off where the stack can't open a story.
+    private let showsStoryLink: Bool
+    /// "See other trips" stays hidden until this is set.
     private let onSeeOtherTrips: (() -> Void)?
 
     @Environment(\.theme) private var theme
@@ -25,11 +26,11 @@ struct MyTripView: View {
         viewModel: MyTripViewModel,
         eventsAPI: EventsAPI,
         imageLoader: any ImageLoading,
-        onReadStory: ((Story.ID) -> Void)? = nil,
+        showsStoryLink: Bool = true,
         onSeeOtherTrips: (() -> Void)? = nil
     ) {
         _viewModel = State(initialValue: viewModel)
-        self.onReadStory = onReadStory
+        self.showsStoryLink = showsStoryLink
         self.onSeeOtherTrips = onSeeOtherTrips
         self.eventsAPI = eventsAPI
         self.imageLoader = imageLoader
@@ -96,24 +97,27 @@ struct MyTripView: View {
     }
 
     private func loaded(_ trip: MyTrip) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                switch viewModel.mode {
-                case .active:
-                    active(trip)
-                case let .cancelled(note):
-                    MyTripCancelledSection(note: note, onSeeOtherTrips: onSeeOtherTrips)
-                case .went:
-                    MyTripWentSection(
-                        trip: trip,
-                        onReadStory: onReadStory,
-                        onSeeOtherTrips: onSeeOtherTrips
-                    )
+        // `mode` reads the clock: a trip that ends while open turns into "You went".
+        TimelineView(.everyMinute) { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    switch viewModel.mode {
+                    case .active:
+                        active(trip)
+                    case let .cancelled(note):
+                        MyTripCancelledSection(note: note, onSeeOtherTrips: onSeeOtherTrips)
+                    case .went:
+                        MyTripWentSection(
+                            trip: trip,
+                            showsStoryLink: showsStoryLink,
+                            onSeeOtherTrips: onSeeOtherTrips
+                        )
+                    }
                 }
+                .screenMargins()
+                .padding(.top, 8)
+                .padding(.bottom, theme.spacing.groupGap)
             }
-            .screenMargins()
-            .padding(.top, 8)
-            .padding(.bottom, theme.spacing.groupGap)
         }
         .refreshable { await viewModel.load(forceReload: true) }
         .offlineNote(Text(viewModel.offlineMessage))
@@ -320,7 +324,6 @@ private func myTripPreview(
             viewModel: MyTripViewModel(tripID: id, container: container),
             eventsAPI: container.eventsAPI,
             imageLoader: container.imageLoader,
-            onReadStory: { _ in },
             onSeeOtherTrips: {}
         )
     }

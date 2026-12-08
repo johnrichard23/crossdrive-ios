@@ -47,8 +47,14 @@ extension MyTrip {
     }
 
     /// "Dec 12 to 14, 2025", for a trip long enough ago that the year matters.
+    /// Over New Year each date gets its own: "Dec 30, 2025 to Jan 2, 2026".
     var datesWithYear: String {
-        "\(dateRangeLabel), \(Self.year.format(event.endsAt))"
+        let startYear = Self.year.format(event.startsAt)
+        let endYear = Self.year.format(event.endsAt)
+        guard startYear != endYear else { return "\(dateRangeLabel), \(endYear)" }
+        let start = Self.monthDay.format(event.startsAt)
+        let end = Self.monthDay.format(event.endsAt)
+        return "\(start), \(startYear) to \(end), \(endYear)"
     }
 
     /// "Dec 2025 · You went".

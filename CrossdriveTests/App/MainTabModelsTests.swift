@@ -17,6 +17,21 @@ final class MainTabModelsTests: XCTestCase {
         XCTAssertTrue(models.ministries === models.ministries)
     }
 
+    func testSeeOtherTrips_WhenMyEventsWasShowing_ShouldOpenUpcomingEvents() {
+        // Arrange
+        let models = MainTabModels(container: .preview())
+        models.events.scope = .mine
+        var opened = false
+        models.openEventsTab = { opened = true }
+
+        // Act
+        models.seeOtherTrips()
+
+        // Assert
+        XCTAssertEqual(models.events.scope, .upcoming)
+        XCTAssertTrue(opened)
+    }
+
     func testModels_WhenTheyAreFreed_ShouldFreeTheirViewModels() {
         // Arrange
         weak var weakHome: HomeViewModel?

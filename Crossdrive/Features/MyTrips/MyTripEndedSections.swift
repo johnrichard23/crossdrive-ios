@@ -44,13 +44,13 @@ struct MyTripCancelledSection: View {
 /// My trip once it is over: the photo, where you went, and its story.
 struct MyTripWentSection: View {
     let trip: MyTrip
-    let onReadStory: ((Story.ID) -> Void)?
+    let showsStoryLink: Bool
     let onSeeOtherTrips: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 14) {
             // The pine card is dark in both appearances, so its words and button are too.
-            WentCard(trip: trip, onReadStory: onReadStory)
+            WentCard(trip: trip, showsStoryLink: showsStoryLink)
                 .environment(\.colorScheme, .dark)
             if let onSeeOtherTrips {
                 Button("See the next trip", action: onSeeOtherTrips)
@@ -62,7 +62,7 @@ struct MyTripWentSection: View {
 
 private struct WentCard: View {
     let trip: MyTrip
-    let onReadStory: ((Story.ID) -> Void)?
+    let showsStoryLink: Bool
 
     @Environment(\.theme) private var theme
 
@@ -80,8 +80,8 @@ private struct WentCard: View {
             Text(trip.datesWithYear)
                 .textRole(.subheadline)
                 .foregroundStyle(theme.labelSecondary)
-            if let storyID = trip.storyID, let onReadStory {
-                Button("Read the story") { onReadStory(storyID) }
+            if showsStoryLink, let storyID = trip.storyID {
+                NavigationLink("Read the story", value: EventsRoute.story(storyID))
                     .buttonStyle(.ds(.primary))
             }
         }

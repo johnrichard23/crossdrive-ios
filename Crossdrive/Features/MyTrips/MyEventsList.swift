@@ -6,8 +6,6 @@ import SwiftUI
 struct MyEventsList: View {
     @Bindable var viewModel: MyTripsViewModel
     let onSeeOpenEvents: () -> Void
-    /// The story button stays hidden until this is set.
-    var onReadStory: ((Story.ID) -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.isOnline) private var isOnline
@@ -30,7 +28,12 @@ struct MyEventsList: View {
         case let .loaded(trips) where trips.isEmpty:
             empty.offlineNote()
         case let .loaded(trips):
-            list(trips).offlineNote()
+            // Moves a trip to Past if it ends while the list is open.
+            TimelineView(.everyMinute) { context in
+                list(trips)
+                    .onChange(of: context.date) { Task { await viewModel.load() } }
+            }
+            .offlineNote()
         case .failed:
             DSStateView.error(
                 message: "Check your connection, then try again.",
@@ -72,7 +75,7 @@ struct MyEventsList: View {
                     heading("Past trips")
                         .padding(.top, trips.upcoming.isEmpty ? 0 : 8)
                     ForEach(trips.past) { trip in
-                        PastTripCard(trip: trip, onReadStory: onReadStory)
+                        PastTripCard(trip: trip)
                     }
                 }
             }
@@ -98,7 +101,7 @@ private func myEventsPreview(now: Date) -> some View {
         now: { now }
     )
     return NavigationStack {
-        MyEventsList(viewModel: viewModel, onSeeOpenEvents: {}, onReadStory: { _ in })
+        MyEventsList(viewModel: viewModel, onSeeOpenEvents: {})
             .task { await viewModel.load() }
     }
     .theme(.crossdrive)
