@@ -16,6 +16,7 @@ struct MyTripDTO: Codable, Sendable {
         var waiverSigned: Bool?
         var paid: Bool?
         var permit: PermitDTO?
+        var cancelNote: String?
     }
 
     struct PermitDTO: Codable, Sendable {

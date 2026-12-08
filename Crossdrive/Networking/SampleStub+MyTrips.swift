@@ -1,11 +1,14 @@
 import Foundation
 
-/// The canned `GET /me/trips` reply: going to Behia (fee and permit open, the
-/// schedule out), waitlisted for Bulan, and waiting for a coordinator on the
-/// camp. `-stub-schedule-unpublished` holds Behia's schedule back.
+/// The canned `GET /me/trips` reply: last year's Behia trip,
+/// going to Behia (fee and permit open, the schedule out), waitlisted for
+/// Bulan, waiting for a coordinator on the camp, and a cancelled Sorsogon trip.
+/// `-stub-schedule-unpublished` holds Behia's schedule back.
 extension SampleStub {
     private static let behiaPhoto =
         "https://images.pexels.com/photos/23499309/pexels-photo-23499309.jpeg?auto=compress&w=800"
+    private static let sorsogonNote =
+        "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."
     private static let campPhoto =
         "https://images.pexels.com/photos/33714873/pexels-photo-33714873.jpeg?auto=compress&w=800"
 
@@ -13,6 +16,12 @@ extension SampleStub {
         let published = !CommandLine.arguments.contains("-stub-schedule-unpublished")
         return #"""
         [
+          {"registration": {"id": "reg-behia-2025", "status": "going", "waiverSigned": true, "paid": true},
+           "event": {"id": "behia-2025", "kind": "trip", "name": "Behia Mission Trip", "place": "Behia",
+                     "heroImageURL": "\#(behiaPhoto)",
+                     "startsAt": "2025-12-12T22:00:00Z", "endsAt": "2025-12-15T10:00:00Z",
+                     "fee": {"amountMinor": 150000, "currency": "PHP"}},
+           "bring": []},
           {"registration": {"id": "reg-behia", "status": "going", "waiverSigned": true, "paid": false,
                             "permit": {"name": "Maria Bañares", "signed": false}},
            "event": {"id": "behia-going", "kind": "trip", "name": "Behia Mission Trip", "place": "Bagatao Island",
@@ -41,7 +50,14 @@ extension SampleStub {
                      "place": "Venue to be announced",
                      "heroImageURL": "\#(campPhoto)",
                      "startsAt": "2027-02-19T22:00:00Z", "endsAt": "2027-02-22T04:00:00Z"},
-           "bring": [{"id": "bible", "title": "Bible and notebook"}]}
+           "bring": [{"id": "bible", "title": "Bible and notebook"}]},
+          {"registration": {"id": "reg-sorsogon", "status": "cancelled", "waiverSigned": true, "paid": true,
+                            "cancelNote": "\#(sorsogonNote)"},
+           "event": {"id": "sorsogon", "kind": "trip", "name": "Sorsogon Mission Trip", "place": "Sorsogon City",
+                     "startsAt": "2027-03-12T22:00:00Z", "endsAt": "2027-03-15T10:00:00Z",
+                     "fee": {"amountMinor": 150000, "currency": "PHP"}},
+           "meetup": {"point": "Sorsogon port", "startsAt": "2027-03-12T21:30:00Z"},
+           "bring": []}
         ]
         """#
     }

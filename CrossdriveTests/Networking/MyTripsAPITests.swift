@@ -3,7 +3,7 @@ import DataLayer
 import XCTest
 
 final class MyTripsAPITests: XCTestCase {
-    func testTrips_WhenStubAnswers_ShouldReturnThreeTripsSoonestFirst() async throws {
+    func testTrips_WhenStubAnswers_ShouldReturnEveryTripSoonestFirst() async throws {
         // Arrange
         let api = MyTripsAPI(client: StubHTTPClient(SampleStub.handle))
 
@@ -11,8 +11,26 @@ final class MyTripsAPITests: XCTestCase {
         let trips = try await api.trips()
 
         // Assert
-        XCTAssertEqual(trips.map(\.id), ["behia-going", "bulan", "camp-feb"])
-        XCTAssertEqual(trips.map(\.status), [.going, .waitlisted, .pending])
+        XCTAssertEqual(
+            trips.map(\.id),
+            ["behia-2025", "behia-going", "bulan", "camp-feb", "sorsogon"]
+        )
+        XCTAssertEqual(trips.map(\.status), [.going, .going, .waitlisted, .pending, .cancelled])
+    }
+
+    func testTrips_WhenStubHasACancelledTrip_ShouldKeepItsNoteOnOneLine() async throws {
+        // Arrange
+        let api = MyTripsAPI(client: StubHTTPClient(SampleStub.handle))
+
+        // Act
+        let trips = try await api.trips()
+
+        // Assert
+        let note = trips.first { $0.id == "sorsogon" }?.cancelNote
+        XCTAssertEqual(
+            note,
+            "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."
+        )
     }
 
     func testSetPacked_WhenCalled_ShouldPutToTheItemPathWithBody() async throws {

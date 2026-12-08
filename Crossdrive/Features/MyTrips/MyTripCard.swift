@@ -82,6 +82,8 @@ struct MyTripStatusTag: View {
                 theme.labelPrimary,
                 CDColor.chipFill
             )
+        case (.cancelled, _):
+            pill(String(localized: "Cancelled"), CDColor.onNote, CDColor.noteFill)
         }
     }
 

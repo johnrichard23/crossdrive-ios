@@ -54,11 +54,16 @@ struct Event: Identifiable, Codable, Hashable, Sendable {
 
     /// What the trip offers a person. Home and Trip detail share this one rule.
     func bar(registration: EventRegistration?) -> EventBar {
-        if let registration, registration.status == .going {
-            return .going(paid: registration.isPaid, waiverSigned: registration.waiverSigned)
-        }
-        if registration?.status == .waitlisted {
-            return .waitlisted
+        switch registration?.status {
+        case .cancelled: return .cancelled(note: registration?.cancelNote)
+        case .going:
+            return .going(
+                paid: registration?.isPaid ?? false,
+                waiverSigned: registration?.waiverSigned ?? false
+            )
+        case .pending: return .pending
+        case .waitlisted: return .waitlisted
+        case nil: break
         }
         if isClosedToSignUp {
             return .closed

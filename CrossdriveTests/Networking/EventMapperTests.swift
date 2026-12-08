@@ -52,6 +52,52 @@ final class EventMapperTests: XCTestCase {
         XCTAssertEqual(detail.bringList, ["Bible"])
     }
 
+    func testDetail_WhenPersonIsPending_ShouldDropTheMeetup() throws {
+        // Arrange
+        let json = #"""
+        {"event": \#(event), "me": {"status": "pending"},
+         "meetup": {"point": "Magallanes port", "time": "5:30 AM"}}
+        """#
+
+        // Act
+        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
+
+        // Assert
+        XCTAssertEqual(detail.registration?.status, .pending)
+        XCTAssertEqual(detail.bar, .pending)
+        XCTAssertNil(detail.meetup)
+    }
+
+    func testDetail_WhenPersonIsCancelled_ShouldKeepTheNoteAndDropTheMeetup() throws {
+        // Arrange
+        let json = #"""
+        {"event": \#(event), "me": {"status": "cancelled", "cancelNote": "Boat permit refused."},
+         "meetup": {"point": "Magallanes port", "time": "5:30 AM"}}
+        """#
+
+        // Act
+        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
+
+        // Assert
+        XCTAssertEqual(detail.bar, .cancelled(note: "Boat permit refused."))
+        XCTAssertNil(detail.meetup)
+    }
+
+    @MainActor
+    func testPinnedBar_WhenCancelledWithANote_ShouldShowTheNote() throws {
+        // Arrange
+        let json = #"""
+        {"event": \#(event), "me": {"status": "cancelled", "cancelNote": "Boat permit refused."}}
+        """#
+        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
+
+        // Act
+        let content = EventPinnedBar.content(for: detail)
+
+        // Assert
+        XCTAssertEqual(content.note, "Boat permit refused.")
+    }
+
     func testModel_WhenStatusIsFull_ShouldMarkItFullAndClosed() throws {
         // Arrange
         let dto = try JSONDecoder().decode(

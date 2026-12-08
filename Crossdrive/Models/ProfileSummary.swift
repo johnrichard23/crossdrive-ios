@@ -15,6 +15,8 @@ struct ProfileSummary: Equatable {
     static let tripsShown = 3
 
     init(user: AppUser, trips: [MyTrip], now: Date) {
+        // A cancelled trip was never taken, so it is not one of the person's trips.
+        let trips = trips.filter { $0.status != .cancelled }
         let words = (user.name ?? "").split(whereSeparator: \.isWhitespace)
         let letters = [words.first, words.count > 1 ? words.last : nil].compactMap { $0?.first }
         initials = String(letters).uppercased()

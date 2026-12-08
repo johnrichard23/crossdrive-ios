@@ -17,6 +17,32 @@ final class MyTripViewModelTests: XCTestCase {
         XCTAssertEqual(trip.toDos.count, 2)
     }
 
+    func testCountdown_WhenCancelled_ShouldBeNil() async {
+        // Arrange: the stub's cancelled trip is still ahead.
+        let viewModel = makeViewModel(tripID: "sorsogon")
+
+        // Act
+        await viewModel.load()
+
+        // Assert
+        XCTAssertNil(viewModel.countdown)
+    }
+
+    func testSetReminder_WhenCancelled_ShouldNotCallTheServer() async {
+        // Arrange
+        let client = StubHTTPClient(SampleStub.handle)
+        let viewModel = makeViewModel(tripID: "sorsogon", client: client)
+        await viewModel.load()
+        let requestsAfterLoad = client.requests.count
+
+        // Act
+        await viewModel.setReminder(true)
+
+        // Assert
+        XCTAssertEqual(client.requests.count, requestsAfterLoad)
+        XCTAssertEqual(viewModel.state.value?.remindNightBefore, false)
+    }
+
     func testLoad_WhenOfflineWithASavedTrip_ShouldShowIt() async throws {
         // Arrange: the trip loaded once, then the signal is gone.
         let calls = Counter()

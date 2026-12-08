@@ -21,7 +21,9 @@ struct MyTripPackingTab: View {
             if !trip.bring.isEmpty {
                 bringCard
             }
-            reminderCard
+            if trip.status != .cancelled {
+                reminderCard
+            }
         }
     }
 

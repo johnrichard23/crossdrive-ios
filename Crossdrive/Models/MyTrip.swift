@@ -7,6 +7,7 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
         case pending
         case going
         case waitlisted
+        case cancelled
     }
 
     /// Something left to do before the trip, in the order it is shown.
@@ -92,10 +93,13 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
     var bring: [BringItem]
     var packed: Set<BringItem.ID>
     var remindNightBefore: Bool
+    /// Why the trip was cancelled and how the fee comes back, written by an admin.
+    var cancelNote: String?
 
-    /// What is still open. Nothing for the waiting list: there is no fee yet.
+    /// What is still open. Nothing for the waiting list (no fee yet) or a
+    /// cancelled trip.
     var toDos: [ToDo] {
-        guard status != .waitlisted else { return [] }
+        guard status != .waitlisted, status != .cancelled else { return [] }
         var toDos: [ToDo] = []
         if !paid, let fee = event.fee {
             toDos.append(.fee(fee, payBy: event.payBy))
@@ -116,6 +120,11 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
 
     func hasEnded(now: Date) -> Bool {
         now >= event.endsAt
+    }
+
+    /// A trip the person went on. A registration that never got confirmed is not one.
+    func isPast(now: Date) -> Bool {
+        status == .going && hasEnded(now: now)
     }
 
     /// "The trip starts tomorrow", counted in calendar days where the trip is.
@@ -139,6 +148,7 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
         case .going: String(localized: "You're going")
         case .pending: String(localized: "Waiting for a coordinator")
         case .waitlisted: String(localized: "On the waiting list")
+        case .cancelled: String(localized: "Cancelled")
         }
     }
 }

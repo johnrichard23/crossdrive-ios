@@ -55,6 +55,7 @@ struct EventDetailDTO: Codable, Sendable {
         var status: String?
         var waiverSigned: Bool?
         var paid: Bool?
+        var cancelNote: String?
     }
 
     struct MeetupDTO: Codable, Sendable {

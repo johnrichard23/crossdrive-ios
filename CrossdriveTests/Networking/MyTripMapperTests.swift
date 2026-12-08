@@ -53,13 +53,79 @@ final class MyTripMapperTests: XCTestCase {
 
     func testMap_WhenStatusIsUnknown_ShouldDropTheTrip() throws {
         // Arrange
-        let json = "[\(Self.behia.replacingOccurrences(of: "\"going\"", with: "\"cancelled\""))]"
+        let json = "[\(Self.behia.replacingOccurrences(of: "\"going\"", with: "\"refunded\""))]"
 
         // Act
         let trips = try mapper.trips(from: decode(json))
 
         // Assert
         XCTAssertEqual(trips, [])
+    }
+
+    func testMap_WhenStatusIsCancelled_ShouldKeepTheNoteAndDropTheMeetupAndSchedule() throws {
+        // Arrange
+        let cancelled = Self.behia.replacingOccurrences(
+            of: #""status": "going","#,
+            with: #""status": "cancelled", "cancelNote": "Boat permit refused.","#
+        )
+        let json = "[\(cancelled)]"
+
+        // Act
+        let trip = try XCTUnwrap(mapper.trips(from: decode(json)).first)
+
+        // Assert
+        XCTAssertEqual(trip.status, .cancelled)
+        XCTAssertEqual(trip.cancelNote, "Boat permit refused.")
+        XCTAssertNil(trip.meetup)
+        XCTAssertNil(trip.schedule)
+    }
+
+    func testToDos_WhenCancelledAndUnpaid_ShouldBeEmpty() throws {
+        // Arrange
+        var trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+
+        // Act
+        trip.status = .cancelled
+
+        // Assert
+        XCTAssertEqual(trip.toDos, [])
+    }
+
+    func testIsPast_WhenGoingAndEnded_ShouldBeTrue() throws {
+        // Arrange: an hour after the trip ends.
+        let trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+
+        // Act
+        let isPast = trip.isPast(now: now)
+
+        // Assert
+        XCTAssertTrue(isPast)
+    }
+
+    func testIsPast_WhenGoingAndEndsInAnHour_ShouldBeFalse() throws {
+        // Arrange
+        let trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+        let now = try Date("2026-12-14T17:00:00+08:00", strategy: .iso8601)
+
+        // Act
+        let isPast = trip.isPast(now: now)
+
+        // Assert
+        XCTAssertFalse(isPast)
+    }
+
+    func testIsPast_WhenPendingAndEnded_ShouldBeFalse() throws {
+        // Arrange
+        var trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
+        trip.status = .pending
+        let now = try Date("2026-12-14T19:00:00+08:00", strategy: .iso8601)
+
+        // Act
+        let isPast = trip.isPast(now: now)
+
+        // Assert
+        XCTAssertFalse(isPast)
     }
 
     func testToDos_WhenWaitlisted_ShouldBeEmpty() throws {
