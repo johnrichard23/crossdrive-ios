@@ -50,6 +50,10 @@ struct ProfileView: View {
                 NotificationSettingsView(push: container.services.push)
             case .about:
                 AboutView()
+            case .privacy:
+                PrivacyDataView(
+                    viewModel: PrivacyDataViewModel(deleteAccount: coordinator.deleteAccount)
+                )
             #if DEBUG || STAGING
                 case .debugMenu:
                     DebugMenuView(coordinator: coordinator)
@@ -68,7 +72,7 @@ struct ProfileView: View {
         )
         card(summary)
         trips(summary)
-        settings
+        settings(signedIn: true)
         group {
             Button(action: signOut) {
                 row(title: "Sign out")
@@ -181,7 +185,7 @@ struct ProfileView: View {
         if container.features.authentication == .optional {
             guestSignIn
         }
-        settings
+        settings(signedIn: false)
     }
 
     private var guestSignIn: some View {
@@ -205,12 +209,20 @@ struct ProfileView: View {
 
     // MARK: - Settings
 
-    private var settings: some View {
+    /// Privacy and data holds the account's data, so only an account sees it.
+    private func settings(signedIn: Bool) -> some View {
         group {
             NavigationLink(value: ProfileRoute.notifications) {
                 row(icon: .bell, title: "Notifications", trailing: .chevronRight)
             }
             .buttonStyle(.plain)
+            if signedIn {
+                Divider().overlay(theme.surfacePressed).padding(.leading, 46)
+                NavigationLink(value: ProfileRoute.privacy) {
+                    row(icon: .system("lock"), title: "Privacy and data", trailing: .chevronRight)
+                }
+                .buttonStyle(.plain)
+            }
             if let url = TripLinks.messenger {
                 Divider().overlay(theme.surfacePressed).padding(.leading, 46)
                 Button { openURL(url) } label: {
@@ -264,6 +276,7 @@ struct ProfileView: View {
         HStack(spacing: 12) {
             if let icon {
                 DSIcon(icon, role: .body)
+                    .frame(width: 24)
                     .foregroundStyle(theme.labelSecondary)
                     .accessibilityHidden(true)
             }
@@ -296,6 +309,7 @@ struct ProfileView: View {
 /// Where the Profile stack can go, besides a trip.
 enum ProfileRoute: Hashable {
     case notifications
+    case privacy
     case about
     #if DEBUG || STAGING
         case debugMenu

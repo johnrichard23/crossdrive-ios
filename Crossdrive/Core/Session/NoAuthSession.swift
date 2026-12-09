@@ -26,4 +26,8 @@ struct NoAuthSession: AuthSession {
     }
 
     func signOut() async {}
+
+    func deleteAccount() async throws {
+        throw AuthError.notSupported
+    }
 }

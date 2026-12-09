@@ -43,6 +43,8 @@ final class AppCoordinator {
     private(set) var isOnline = true
     var loginGate: LoginGate?
     var presentedLink: PresentedLink?
+    /// The "Your account is deleted" screen, shown over Home after a delete.
+    var showsAccountDeleted = false
     var selectedTab = MainTab.home
     var itemsPath: [SampleRoute] = []
     var homePath: [EventsRoute] = []
@@ -228,6 +230,14 @@ final class AppCoordinator {
     func signOut() async {
         await container.signOut()
         apply(.signedOut)
+    }
+
+    /// Deletes the account on the server, then signs out the usual way, which
+    /// clears this phone. Throws, still signed in, if the server refused.
+    func deleteAccount() async throws {
+        try await container.session.deleteAccount()
+        await signOut()
+        showsAccountDeleted = true
     }
 
     /// The app came back to the foreground.

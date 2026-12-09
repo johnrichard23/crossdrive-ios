@@ -32,6 +32,11 @@ protocol AuthSession: Sendable {
     /// Ends the session and removes everything stored for it. Never throws:
     /// being offline must not keep someone signed in.
     func signOut() async
+
+    /// Asks the server to delete the account and everything it holds. Throws
+    /// if the server didn't confirm it. Leaves the session as it is: the
+    /// caller signs out after, so one routine clears the phone.
+    func deleteAccount() async throws
 }
 
 extension AuthSession {

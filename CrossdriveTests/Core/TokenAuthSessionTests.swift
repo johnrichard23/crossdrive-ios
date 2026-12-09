@@ -377,6 +377,51 @@ final class TokenAuthSessionTests: XCTestCase {
         XCTAssertEqual(state, .signedOut)
     }
 
+    // MARK: - Delete account
+
+    func testDeleteAccount_WhenSignedIn_ShouldPostToDeleteUserWithTheToken() async throws {
+        // Arrange
+        let (session, client) = makeSession { _ in .json(signInReply) }
+        _ = try await session.signIn(credentials)
+
+        // Act
+        try await session.deleteAccount()
+
+        // Assert
+        let request = try XCTUnwrap(client.requests.last)
+        XCTAssertEqual(request.path, "auth/delete-user")
+        XCTAssertEqual(request.method, .post)
+        XCTAssertEqual(request.headers["Authorization"], "Bearer a1")
+    }
+
+    func testDeleteAccount_WhenTheServerRefuses_ShouldThrowAndStaySignedIn() async throws {
+        // Arrange
+        let (session, _) = makeSession { endpoint in
+            endpoint.path == "auth/delete-user" ? .json("{}", status: 500) : .json(signInReply)
+        }
+        _ = try await session.signIn(credentials)
+
+        // Act
+        let error = await deleteError(session)
+
+        // Assert
+        XCTAssertNotNil(error)
+        let state = await session.restore()
+        XCTAssertEqual(state, .signedIn(dana))
+    }
+
+    func testDeleteAccount_WhenSignedOut_ShouldThrowWithoutCallingTheServer() async {
+        // Arrange
+        let (session, client) = makeSession { _ in .json("{}") }
+
+        // Act
+        let error = await deleteError(session)
+
+        // Assert
+        XCTAssertNotNil(error)
+        XCTAssertTrue(client.requests.isEmpty)
+    }
+
     func testStateUpdates_WhenSigningInAndOut_ShouldYieldEachChange() async throws {
         // Arrange
         let (session, _) = makeSession { _ in .json(signInReply) }
@@ -402,6 +447,15 @@ final class TokenAuthSessionTests: XCTestCase {
         let client = StubHTTPClient(handler)
         let session = TokenAuthSession(client: client, secrets: secrets, now: { clock.now })
         return (session, client)
+    }
+
+    private func deleteError(_ session: TokenAuthSession) async -> (any Error)? {
+        do {
+            try await session.deleteAccount()
+            return nil
+        } catch {
+            return error
+        }
     }
 
     private func signInError(_ session: TokenAuthSession) async -> (any Error)? {

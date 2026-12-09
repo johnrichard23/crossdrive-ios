@@ -12,6 +12,7 @@ import Foundation
 /// - `POST auth/refresh` `{refreshToken}` → `{accessToken, refreshToken?, expiresIn?}`;
 ///   401, 403 or 400 when the refresh token is no longer valid
 /// - `POST auth/sign-out` with the bearer token → any 2xx
+/// - `POST auth/delete-user` with the bearer token → any 2xx once the account is gone
 ///
 /// Tokens and the user live together in one Keychain item, so they can't
 /// disagree. The `client` must NOT add the bearer token itself: it is the
@@ -138,6 +139,15 @@ actor TokenAuthSession: AuthSession {
             ))
         }
         await endSession()
+    }
+
+    func deleteAccount() async throws {
+        guard let token = await load()?.accessToken else { throw AuthError.notSignedIn }
+        _ = try await client.send(Endpoint(
+            path: "auth/delete-user",
+            method: .post,
+            headers: ["Authorization": "Bearer \(token)"]
+        ))
     }
 
     // MARK: - Storage

@@ -46,6 +46,9 @@ struct RootView: View {
                 case let .trip(id): MyTripSheet(tripID: id, container: coordinator.container)
                 }
             }
+            .fullScreenCover(isPresented: $coordinator.showsAccountDeleted) {
+                AccountDeletedView { coordinator.showsAccountDeleted = false }
+            }
             // After the sheets, so a trip or sign-in sheet knows it's offline too.
             .environment(\.accountGate, AccountGate { trip, action in
                 coordinator.requireAccount(for: trip, action)
