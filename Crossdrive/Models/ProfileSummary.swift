@@ -17,9 +17,7 @@ struct ProfileSummary: Equatable {
     init(user: AppUser, trips: [MyTrip], now: Date) {
         // A cancelled trip was never taken, so it is not one of the person's trips.
         let trips = trips.filter { $0.status != .cancelled }
-        let words = (user.name ?? "").split(whereSeparator: \.isWhitespace)
-        let letters = [words.first, words.count > 1 ? words.last : nil].compactMap { $0?.first }
-        initials = String(letters).uppercased()
+        initials = Self.initials(of: user.name ?? "")
         name = user.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
             ?? String(localized: "Your account")
         tripsLine = switch trips.count {
@@ -33,5 +31,12 @@ struct ProfileSummary: Equatable {
             .sorted { $0.event.startsAt > $1.event.startsAt }
         self.trips = Array((coming + ended).prefix(Self.tripsShown))
         hasMoreTrips = trips.count > Self.tripsShown
+    }
+
+    /// "JB" from "Joy Bañares", "J" from "Joy", empty from "".
+    static func initials(of name: String) -> String {
+        let words = name.split(whereSeparator: \.isWhitespace)
+        let letters = [words.first, words.count > 1 ? words.last : nil].compactMap { $0?.first }
+        return String(letters).uppercased()
     }
 }

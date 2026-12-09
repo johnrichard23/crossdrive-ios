@@ -37,8 +37,14 @@ protocol AuthSession: Sendable {
     /// if the server didn't confirm it. Leaves the session as it is: the
     /// caller signs out after, so one routine clears the phone.
     func deleteAccount() async throws
+
+    /// Keeps a changed user (a new name from Edit profile) for the next launch.
+    /// Announces nothing: the caller already shows the change.
+    func updateUser(_ user: AppUser) async
 }
 
 extension AuthSession {
     func refreshIfNeeded() async {}
+
+    func updateUser(_: AppUser) async {}
 }

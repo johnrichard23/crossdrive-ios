@@ -150,6 +150,23 @@ actor TokenAuthSession: AuthSession {
         ))
     }
 
+    func updateUser(_ user: AppUser) async {
+        guard var current = await load(), current.user.id == user.id else { return }
+        current.user = user
+        do {
+            try await save(current)
+        } catch {
+            // The name shows for now; the next launch shows the old one.
+            AppLog.session
+                .error(
+                    """
+                    Couldn't keep the changed user: \(AppLog.summary(error), privacy: .public) \
+                    \(String(describing: error), privacy: .private)
+                    """
+                )
+        }
+    }
+
     // MARK: - Storage
 
     private func load() async -> StoredSession? {
@@ -174,17 +191,38 @@ actor TokenAuthSession: AuthSession {
         return stored
     }
 
+    /// Sets the session in memory first, so work that runs while the Keychain
+    /// write waits (a refresh, a sign-out) builds on it, then writes it.
     private func save(_ session: StoredSession) async throws {
-        try await secrets.setSecret(JSONEncoder().encode(session), for: Self.secretKey)
+        let previous = stored
         stored = session
         isLoaded = true
+        do {
+            try await persist()
+        } catch {
+            if stored == session {
+                stored = previous
+            }
+            throw error
+        }
+    }
+
+    /// Writes the session in memory to the Keychain. Writes can overlap and
+    /// finish in any order, so whichever ends last writes again until the
+    /// Keychain holds the latest session (or none, after a sign-out).
+    private func persist() async throws {
+        var written: StoredSession?
+        repeat {
+            written = stored
+            try await secrets.setSecret(written.map(JSONEncoder().encode), for: Self.secretKey)
+        } while written != stored
     }
 
     private func endSession() async {
         stored = nil
         isLoaded = true
         do {
-            try await secrets.setSecret(nil, for: Self.secretKey)
+            try await persist()
         } catch {
             AppLog.session
                 .fault(
@@ -215,7 +253,8 @@ actor TokenAuthSession: AuthSession {
                 accessToken: accessToken,
                 refreshToken: reply.refreshToken ?? current.refreshToken,
                 expiresAt: expiry(from: reply.expiresIn) ?? current.expiresAt,
-                user: current.user
+                // Edit profile may have changed the name while we waited.
+                user: stored?.user ?? current.user
             ))
             return true
         } catch let error as NetworkError where Self.isRejection(error) {
@@ -250,7 +289,7 @@ actor TokenAuthSession: AuthSession {
 
 // MARK: - Wire types
 
-private struct StoredSession: Codable {
+private struct StoredSession: Codable, Equatable {
     var accessToken: String
     var refreshToken: String
     var expiresAt: Date?

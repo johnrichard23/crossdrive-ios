@@ -240,6 +240,14 @@ final class AppCoordinator {
         showsAccountDeleted = true
     }
 
+    /// Edit profile saved a new name: Profile shows it now, and after a relaunch.
+    func updateUserName(_ name: String) async {
+        guard case var .signedIn(user) = session, user.name != name else { return }
+        user.name = name
+        session = .signedIn(user)
+        await container.session.updateUser(user)
+    }
+
     /// The app came back to the foreground.
     func sceneDidBecomeActive() async {
         await container.refreshSessionIfNeeded()

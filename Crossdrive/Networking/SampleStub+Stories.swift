@@ -91,6 +91,9 @@ extension SampleStub {
 
     /// Any `GET` the main router does not know: the stories, else an empty object.
     static func otherGetReply(for endpoint: Endpoint) -> HTTPResponse {
+        if endpoint.path == "me" {
+            return profileReply(for: endpoint)
+        }
         if endpoint.path == "stories" {
             return storiesReply(for: endpoint)
         }

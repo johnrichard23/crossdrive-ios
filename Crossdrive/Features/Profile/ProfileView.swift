@@ -13,6 +13,7 @@ struct ProfileView: View {
     let onSeeOpenEvents: () -> Void
 
     @State private var isSigningOut = false
+    @State private var isEditingProfile = false
 
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
@@ -95,14 +96,29 @@ struct ProfileView: View {
                     .foregroundStyle(theme.labelSecondary)
                     .padding(.top, 2)
             }
+            Button("Edit profile") { isEditingProfile = true }
+                .textRole(.subheadline, emphasized: true)
+                .foregroundStyle(theme.accent)
+                .frame(minHeight: DesignSystem.minTapTarget)
+                .padding(.top, 4)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.top, 22)
-        .padding(.bottom, 20)
+        .padding(.bottom, 12)
         .background(theme.surface, in: DesignSystem.Radius.shape(20))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
+        .sheet(isPresented: $isEditingProfile) {
+            EditProfileView(viewModel: EditProfileViewModel(
+                fetch: container.accountAPI.profile,
+                update: container.accountAPI.updateProfile,
+                onSaved: {
+                    await coordinator
+                        .updateUserName($0.name.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+            ))
+        }
     }
 
     private func avatar(_ initials: String) -> some View {
