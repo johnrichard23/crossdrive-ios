@@ -175,6 +175,98 @@ struct StoryFilmCard: View {
     }
 }
 
+/// Which photo of the story the viewer opens on.
+struct PhotoSelection: Identifiable {
+    let index: Int
+    var id: Int {
+        index
+    }
+}
+
+/// The story's photos as a three-column grid under a "Photos" heading. With
+/// more than six, the sixth tile shows how many more there are.
+struct StoryPhotoGrid: View {
+    let photos: [StoryMedia]
+    let onOpen: (Int) -> Void
+
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private static let spacing: CGFloat = 4
+
+    /// A story with no photos has no section, not an empty one.
+    static func shows(photoCount: Int) -> Bool {
+        photoCount > 0
+    }
+
+    /// How many photo tiles show, and how many more the last tile counts.
+    static func tiles(photoCount: Int) -> (photos: Int, more: Int) {
+        photoCount > 6 ? (5, photoCount - 5) : (photoCount, 0)
+    }
+
+    var body: some View {
+        let tiles = Self.tiles(photoCount: photos.count)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Photos")
+                    .textRole(.title3, emphasized: true)
+                    .foregroundStyle(theme.labelPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(photos.count, format: .number)
+                    .textRole(.subheadline)
+                    .foregroundStyle(theme.labelSecondary)
+            }
+            LazyVGrid(columns: columns, spacing: Self.spacing) {
+                ForEach(0 ..< tiles.photos, id: \.self) { index in
+                    tile(index)
+                }
+                if tiles.more > 0 {
+                    moreTile(tiles.more, opens: tiles.photos)
+                }
+            }
+        }
+        .padding(.top, 20)
+    }
+
+    /// Two columns at accessibility sizes, so the tiles stay worth tapping.
+    private var columns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 2 : 3
+        return Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: count)
+    }
+
+    private func tile(_ index: Int) -> some View {
+        Button { onOpen(index) } label: {
+            theme.surfacePressed
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    DSRemoteImage(
+                        url: photos[index].url,
+                        accessibilityLabel: photos[index].caption
+                            ?? String(localized: "Photo \(index + 1) of \(photos.count)")
+                    ) { DSImagePlaceholder() }
+                }
+                .clipShape(DesignSystem.Radius.shape(8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func moreTile(_ count: Int, opens index: Int) -> some View {
+        Button { onOpen(index) } label: {
+            theme.surfacePressed
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    Text("+\(count)")
+                        .textRole(.title3, emphasized: true)
+                        .foregroundStyle(theme.labelPrimary)
+                }
+                .clipShape(DesignSystem.Radius.shape(8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("See \(count) more photos"))
+    }
+}
+
 /// The next trip to the same place, as a row that opens its detail.
 struct StoryNextTripCard: View {
     let trip: Event
@@ -238,6 +330,14 @@ struct StorySkeleton: View {
                     block(width: 240, height: 17, radius: 6)
                     block(height: 44, radius: 22).padding(.top, 4)
                     block(height: 76, radius: 20).padding(.top, 6)
+                    HStack(spacing: 4) {
+                        ForEach(0 ..< 3, id: \.self) { _ in
+                            theme.surfacePressed
+                                .aspectRatio(1, contentMode: .fit)
+                                .clipShape(DesignSystem.Radius.shape(8))
+                        }
+                    }
+                    .padding(.top, 6)
                 }
                 .screenMargins()
                 .padding(.top, 24)

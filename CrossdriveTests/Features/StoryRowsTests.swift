@@ -15,39 +15,15 @@ final class StoryRowsTests: XCTestCase {
         )
     }
 
-    func testRowDetail_WhenAFilmOpensInSafari_ShouldSaySo() {
+    func testRowDetail_WhenAFilmOnly_ShouldLeadWithVideo() {
         // Arrange
         let film = story(media: [.video])
 
         // Act
-        let detail = film.rowDetail(isOnline: true)
-
-        // Assert
-        XCTAssertEqual(detail, "Video · Made by the youth of Behia. Opens in Safari.")
-    }
-
-    func testRowDetail_WhenAFilmIsOffline_ShouldSayItNeedsAConnection() {
-        // Arrange
-        let film = story(media: [.video])
-
-        // Act
-        let detail = film.rowDetail(isOnline: false)
-
-        // Assert
-        XCTAssertEqual(detail, "Video · Needs a connection.")
-        XCTAssertTrue(film.isDimmed(isOnline: false))
-    }
-
-    func testRowDetail_WhenAStoryWithAFilmHasAPage_ShouldNotMentionSafari() {
-        // Arrange
-        let withPage = story(paragraphs: ["Text"], media: [.photo, .video])
-
-        // Act
-        let detail = withPage.rowDetail(isOnline: false)
+        let detail = film.rowDetail()
 
         // Assert
         XCTAssertEqual(detail, "Video · Made by the youth of Behia.")
-        XCTAssertFalse(withPage.isDimmed(isOnline: false))
     }
 
     func testRowDetail_WhenAPhotoSet_ShouldLeadWithTheCount() {
@@ -55,7 +31,7 @@ final class StoryRowsTests: XCTestCase {
         let photos = story(media: [.photo, .photo, .photo])
 
         // Act
-        let detail = photos.rowDetail(isOnline: true)
+        let detail = photos.rowDetail()
 
         // Assert
         XCTAssertEqual(detail, "3 photos · Made by the youth of Behia.")
@@ -71,7 +47,7 @@ final class StoryRowsTests: XCTestCase {
 
         // Assert
         XCTAssertNil(label)
-        XCTAssertEqual(single.rowDetail(isOnline: true), "Made by the youth of Behia.")
+        XCTAssertEqual(single.rowDetail(), "Made by the youth of Behia.")
     }
 
     func testVisible_WhenCollapsed_ShouldKeepOnlyTheFirstParagraph() {
@@ -94,10 +70,10 @@ final class StoryRowsTests: XCTestCase {
         film.summary = ""
 
         // Act
-        let details = [photos.rowDetail(isOnline: true), film.rowDetail(isOnline: true)]
+        let details = [photos.rowDetail(), film.rowDetail()]
 
         // Assert
-        XCTAssertEqual(details, ["2 photos", "Video · Opens in Safari."])
+        XCTAssertEqual(details, ["2 photos", "Video"])
     }
 
     func testAsSentence_WhenTheTextHasNoFullStop_ShouldAddOne() {
@@ -120,5 +96,28 @@ final class StoryRowsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(grids, [false, false, true, true])
+    }
+
+    func testTiles_WhenManyPhotos_ShouldShowFiveAndTheRestAsACount() {
+        // Arrange
+        let counts = [1, 6, 7, 12]
+
+        // Act
+        let tiles = counts.map { StoryPhotoGrid.tiles(photoCount: $0) }
+
+        // Assert
+        XCTAssertEqual(tiles.map(\.photos), [1, 6, 5, 5])
+        XCTAssertEqual(tiles.map(\.more), [0, 0, 2, 7])
+    }
+
+    func testShows_WhenNoPhotos_ShouldHideTheSection() {
+        // Arrange
+        let counts = [0, 1]
+
+        // Act
+        let shown = counts.map { StoryPhotoGrid.shows(photoCount: $0) }
+
+        // Assert
+        XCTAssertEqual(shown, [false, true])
     }
 }

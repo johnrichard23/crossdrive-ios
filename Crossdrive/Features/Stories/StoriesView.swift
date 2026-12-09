@@ -6,8 +6,6 @@ import SwiftUI
 /// the rest are rows that say whether they hold a film or photos.
 struct StoriesView: View {
     @State private var viewModel: StoriesViewModel
-    /// A story whose only content is a film, open in Safari.
-    @State private var film: Story?
     @State private var containerWidth: CGFloat = 0
     private let onSeeNextTrip: () -> Void
 
@@ -37,11 +35,6 @@ struct StoriesView: View {
             .onChange(of: isOnline) { _, isOnline in
                 if isOnline {
                     Task { await viewModel.connectionRestored(heroPixels: heroPixels) }
-                }
-            }
-            .sheet(item: $film) { story in
-                if let url = story.film?.url {
-                    SafariView(url: url).ignoresSafeArea()
                 }
             }
     }
@@ -93,15 +86,11 @@ struct StoriesView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let first = stories.first {
                     opener(first) {
-                        StoryFeatureCard(
-                            story: first,
-                            photo: viewModel.heroImage,
-                            isOnline: isOnline
-                        )
+                        StoryFeatureCard(story: first, photo: viewModel.heroImage)
                     }
                 }
                 ForEach(stories.dropFirst()) { story in
-                    opener(story) { StoryRow(story: story, isOnline: isOnline) }
+                    opener(story) { StoryRow(story: story) }
                 }
                 footer
             }
@@ -124,19 +113,10 @@ struct StoriesView: View {
         }
     }
 
-    /// A story with a page pushes it (photos alone show there as the photo
-    /// viewer); a film alone opens in Safari.
-    @ViewBuilder
+    /// Every story opens its page.
     private func opener(_ story: Story, @ViewBuilder label: () -> some View) -> some View {
-        switch story.opening {
-        case .page, .photos:
-            NavigationLink(value: EventsRoute.story(story.id), label: label)
-                .buttonStyle(.plain)
-        case .film:
-            Button(action: { film = story }, label: label)
-                .buttonStyle(.undimmed)
-                .disabled(!isOnline)
-        }
+        NavigationLink(value: EventsRoute.story(story.id), label: label)
+            .buttonStyle(.plain)
     }
 }
 

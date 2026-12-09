@@ -8,7 +8,8 @@ final class StoryMapperTests: XCTestCase {
         paragraphs: [String] = ["We left before sunrise."],
         photos: Int = 0,
         film: String? = nil,
-        consent: Bool = true
+        consent: Bool = true,
+        kind: String = "trip"
     ) -> StoryDTO {
         var media = (0 ..< photos).map { index in
             StoryDTO.MediaDTO(
@@ -20,7 +21,7 @@ final class StoryMapperTests: XCTestCase {
             media.append(.init(id: "f", kind: "video", url: film, hasConsent: consent))
         }
         return StoryDTO(
-            id: "s1", kind: "trip", title: "Kwento ng Behia",
+            id: "s1", kind: kind, title: "Kwento ng Behia",
             publishedAt: "2026-11-20T08:00:00Z", paragraphs: paragraphs, media: media
         )
     }
@@ -93,22 +94,13 @@ final class StoryMapperTests: XCTestCase {
         XCTAssertEqual(stories.map(\.id), ["s1"])
     }
 
-    func testOpening_WhenFilmAndNoText_ShouldOpenTheFilm() throws {
+    func testKind_WhenWorkshopOrSponsorship_ShouldBeKept() throws {
         // Act
-        let story = try XCTUnwrap(mapper.model(from: dto(
-            paragraphs: [],
-            film: "https://youtu.be/x"
-        )))
+        let kinds = try ["workshop", "sponsorship"].map {
+            try XCTUnwrap(mapper.model(from: dto(kind: $0))).kind
+        }
 
         // Assert
-        XCTAssertEqual(story.opening, try .film(XCTUnwrap(URL(string: "https://youtu.be/x"))))
-    }
-
-    func testOpening_WhenPhotosAndNoText_ShouldOpenThePhotos() throws {
-        // Act
-        let story = try XCTUnwrap(mapper.model(from: dto(paragraphs: [], photos: 4)))
-
-        // Assert
-        XCTAssertEqual(story.opening, .photos)
+        XCTAssertEqual(kinds, [.workshop, .sponsorship])
     }
 }

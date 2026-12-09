@@ -38,7 +38,7 @@ struct StoriesSkeleton: View {
         VStack(alignment: .leading, spacing: 0) {
             let stories = Story.placeholders
             StoryFeatureCard(story: stories[0], photo: nil)
-            ForEach(stories.dropFirst()) { StoryRow(story: $0, isOnline: true) }
+            ForEach(stories.dropFirst()) { StoryRow(story: $0) }
         }
         // Grey and faint, like the other skeletons.
         .saturation(0)
