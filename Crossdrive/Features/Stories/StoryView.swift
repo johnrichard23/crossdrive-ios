@@ -28,7 +28,12 @@ struct StoryView: View {
                     StatusBackdrop(rowHeight: dynamicTypeSize.isAccessibilitySize ? 96 : 60)
                 }
             }
-            .overlay(alignment: .top) { backButton }
+            .overlay(alignment: .top) {
+                // The photo viewer brings its own close button.
+                if viewModel.state.value?.opening != .photos {
+                    backButton
+                }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
             .dsToast($viewModel.toast)
@@ -67,6 +72,9 @@ struct StoryView: View {
         switch viewModel.state {
         case .loading:
             StorySkeleton()
+        case let .loaded(story) where story.opening == .photos:
+            // Photos alone have no page to show, wherever the story was opened from.
+            PhotoViewer(story: story).offlineNote()
         case let .loaded(story):
             page(story).offlineNote()
         case .failed where viewModel.isUnavailable:
