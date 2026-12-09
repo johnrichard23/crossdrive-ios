@@ -1,26 +1,19 @@
 import Foundation
 
-/// A switch for one feature. Define each as a `static let` below, with the
-/// value it has when nothing says otherwise.
+/// A switch for one feature. Define each as a `static let` in an extension of
+/// this type, with the value it has when nothing says otherwise. The debug menu
+/// has no flag toggles right now: add them back with the first flag.
 struct FeatureFlag: Hashable, Sendable {
     let key: String
     let defaultValue: Bool
-}
-
-extension FeatureFlag {
-    /// The sample's favourite button and swipe action.
-    static let favorites = FeatureFlag(key: "favorites", defaultValue: true)
-
-    /// Every flag, for the debug menu.
-    static let all: [FeatureFlag] = [.favorites]
 }
 
 protocol FeatureFlags: Sendable {
     func isEnabled(_ flag: FeatureFlag) -> Bool
 }
 
-/// Flags from the code's defaults. In Debug and Staging builds the debug menu
-/// can override one (stored in `UserDefaults`); a Release build never reads
+/// Flags from the code's defaults. In Debug and Staging builds `setOverride`
+/// can change one (stored in `UserDefaults`); a Release build never reads
 /// an override.
 ///
 /// A remote-config vendor replaces this with its own `FeatureFlags`.

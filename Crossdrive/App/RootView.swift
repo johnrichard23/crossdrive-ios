@@ -42,7 +42,6 @@ struct RootView: View {
             }
             .sheet(item: splashGone ? $coordinator.presentedLink : .constant(nil)) { presented in
                 switch presented.link {
-                case let .item(id): ItemSheetView(itemID: id, container: coordinator.container)
                 case let .trip(id): MyTripSheet(tripID: id, container: coordinator.container)
                 }
             }

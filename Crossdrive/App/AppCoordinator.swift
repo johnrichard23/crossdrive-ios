@@ -46,7 +46,6 @@ final class AppCoordinator {
     /// The "Your account is deleted" screen, shown over Home after a delete.
     var showsAccountDeleted = false
     var selectedTab = MainTab.home
-    var itemsPath: [SampleRoute] = []
     var homePath: [EventsRoute] = []
     var eventsPath: [EventsRoute] = []
     var ministriesPath: [MinistriesRoute] = []
@@ -299,7 +298,6 @@ final class AppCoordinator {
             loginGate = nil
             presentedLink = nil
             selectedTab = .home
-            itemsPath = []
             homePath = []
             eventsPath = []
             ministriesPath = []
@@ -367,9 +365,6 @@ final class AppCoordinator {
         switch pending.presentation {
         case .navigate:
             switch pending.link {
-            case let .item(id):
-                selectedTab = .events
-                itemsPath = [.detail(id)]
             case let .trip(id):
                 openMyTrip(id)
             }

@@ -2,7 +2,7 @@ import DataLayer
 import DesignSystem
 import Observation
 
-/// The Events list's view model, shaped like `SampleListViewModel`.
+/// The Events list's view model.
 @Observable @MainActor
 final class EventsViewModel {
     /// Which list is showing.

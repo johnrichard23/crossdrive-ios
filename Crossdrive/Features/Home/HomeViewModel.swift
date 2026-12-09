@@ -3,8 +3,8 @@ import DesignSystem
 import Observation
 import UIKit
 
-/// Home's view model, shaped like `SampleListViewModel`: stale-response guard,
-/// load-once guard, and a refresh that keeps the content on screen.
+/// Home's view model. It ignores stale replies, loads once unless forced, and
+/// keeps the content on screen while it refreshes.
 @Observable @MainActor
 final class HomeViewModel {
     private(set) var state: LoadState<HomeSummary> = .loading
