@@ -48,6 +48,8 @@ struct ProfileView: View {
             switch route {
             case .notifications:
                 NotificationSettingsView(push: container.services.push)
+            case .about:
+                AboutView()
             #if DEBUG || STAGING
                 case .debugMenu:
                     DebugMenuView(coordinator: coordinator)
@@ -221,6 +223,11 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens Messenger")
             }
+            Divider().overlay(theme.surfacePressed).padding(.leading, 46)
+            NavigationLink(value: ProfileRoute.about) {
+                row(icon: .info, title: "About CrossDrive", trailing: .chevronRight)
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -289,6 +296,7 @@ struct ProfileView: View {
 /// Where the Profile stack can go, besides a trip.
 enum ProfileRoute: Hashable {
     case notifications
+    case about
     #if DEBUG || STAGING
         case debugMenu
     #endif

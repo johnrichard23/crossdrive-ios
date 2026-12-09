@@ -5,6 +5,13 @@ import Foundation
 enum TripLinks {
     /// CrossDrive's Facebook page on Messenger.
     static let messenger = URL(string: "https://m.me/61555548324105")
+    /// CrossDrive's Facebook page.
+    static let facebook = URL(string: "https://www.facebook.com/profile.php?id=61555548324105")
+    // shortcut: dummy team address and web pages until the real ones exist (the web
+    // domain waits for v1.1); replace these three values, nothing else changes.
+    static let contactEmail: String? = "hello@crossdrive.example"
+    static let terms = URL(string: "https://crossdrive.example/terms")
+    static let privacyPolicy = URL(string: "https://crossdrive.example/privacy")
     /// Joshua Project, credited wherever its people group data shows.
     static let joshuaProject = URL(string: "https://joshuaproject.net")
 
