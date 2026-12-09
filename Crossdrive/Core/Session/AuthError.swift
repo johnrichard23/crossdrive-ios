@@ -7,4 +7,6 @@ enum AuthError: Error, Equatable, Sendable {
     case accountLocked
     /// This app has no accounts (`AppFeatures.Authentication.none`).
     case notSupported
+    /// The action needs an account, and nobody is signed in.
+    case notSignedIn
 }

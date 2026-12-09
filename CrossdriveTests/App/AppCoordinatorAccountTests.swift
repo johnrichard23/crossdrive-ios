@@ -1,4 +1,5 @@
 @testable import Crossdrive
+import DataLayer
 import XCTest
 
 /// Sign-in, sign-out and the login gate. Launch routing is in `AppCoordinatorTests`.
@@ -226,6 +227,57 @@ final class AppCoordinatorAccountTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(coordinator.flow, .auth)
+    }
+
+    // MARK: - Delete account
+
+    func testDeleteAccount_WhenTheServerAccepts_ShouldSignOutAndStayOnMainAsGuest(
+    ) async throws {
+        // Arrange
+        let session = FakeAuthSession(state: .signedIn(dana))
+        let coordinator = await startedCoordinator(
+            AppFeatures(authentication: .optional),
+            session: session
+        )
+
+        // Act
+        try await coordinator.deleteAccount()
+
+        // Assert
+        XCTAssertEqual(coordinator.flow, .main)
+        XCTAssertEqual(coordinator.session, .signedOut)
+        let deleteCalls = await session.deleteAccountCalls
+        let signOutCalls = await session.signOutCalls
+        XCTAssertEqual(deleteCalls, 1)
+        XCTAssertEqual(signOutCalls, 1)
+        XCTAssertTrue(coordinator.showsAccountDeleted)
+    }
+
+    func testDeleteAccount_WhenTheServerRefuses_ShouldThrowAndStaySignedIn() async {
+        // Arrange
+        let session = FakeAuthSession(
+            state: .signedIn(dana),
+            deleteAccountError: NetworkError.server(status: 500, message: nil)
+        )
+        let coordinator = await startedCoordinator(
+            AppFeatures(authentication: .optional),
+            session: session
+        )
+
+        // Act
+        var thrown: (any Error)?
+        do {
+            try await coordinator.deleteAccount()
+        } catch {
+            thrown = error
+        }
+
+        // Assert
+        XCTAssertNotNil(thrown)
+        XCTAssertEqual(coordinator.session, .signedIn(dana))
+        XCTAssertFalse(coordinator.showsAccountDeleted)
+        let signOutCalls = await session.signOutCalls
+        XCTAssertEqual(signOutCalls, 0)
     }
 
     func testSession_WhenItEndsByItself_ShouldReturnToTheAuthFlow() async {

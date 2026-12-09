@@ -1,6 +1,6 @@
 import DesignSystem
 
-/// CrossDrive's own icon set (35 icons, 24-pt grid, 1.75-pt stroke), named once so screens never
+/// CrossDrive's own icon set (36 icons, 24-pt grid, 1.75-pt stroke), named once so screens never
 /// type asset strings. Draw with `DSIcon(.mission, role: .body)`; they take the surrounding text
 /// colour.
 extension DSIcon.Source {
@@ -20,6 +20,7 @@ extension DSIcon.Source {
     static let globe = Self.asset("Icons/globe")
     static let health = Self.asset("Icons/health")
     static let home = Self.asset("Icons/home")
+    static let info = Self.asset("Icons/info")
     static let mail = Self.asset("Icons/mail")
     static let mapPin = Self.asset("Icons/map-pin")
     static let menu = Self.asset("Icons/menu")

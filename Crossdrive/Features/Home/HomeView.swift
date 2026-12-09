@@ -118,12 +118,18 @@ struct HomeView: View {
 
     private var header: some View {
         HStack {
-            Image("Logo/Lockup")
-                .resizable()
-                .scaledToFit()
-                .frame(height: 32)
-                .frame(minHeight: DesignSystem.minTapTarget)
-                .accessibilityLabel(Text("CrossDrive Missions"))
+            NavigationLink {
+                AboutView()
+            } label: {
+                Image("Logo/Lockup")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 32)
+                    .frame(minHeight: DesignSystem.minTapTarget)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("CrossDrive Missions"))
+            .accessibilityHint(Text("Opens About"))
             Spacer()
         }
         .screenMargins()
