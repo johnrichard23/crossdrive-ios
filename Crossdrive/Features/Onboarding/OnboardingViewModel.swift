@@ -9,15 +9,21 @@ final class OnboardingViewModel {
     var index = 0
     private(set) var isFinished = false
 
-    private let onFinish: @MainActor () -> Void
+    /// Called once, with `true` when the last page's button asked to see the trips.
+    private let onFinish: @MainActor (_ showingTrips: Bool) -> Void
 
-    init(pages: [OnboardingPage], onFinish: @escaping @MainActor () -> Void) {
+    init(pages: [OnboardingPage], onFinish: @escaping @MainActor (_ showingTrips: Bool) -> Void) {
         self.pages = pages
         self.onFinish = onFinish
     }
 
     var isLastPage: Bool {
         index >= pages.count - 1
+    }
+
+    /// The last page has no Skip: its button is the way out.
+    var showsSkip: Bool {
+        !isLastPage
     }
 
     /// With no pages there is nothing to show: finish at once instead of
@@ -28,19 +34,24 @@ final class OnboardingViewModel {
         }
     }
 
-    /// Continue to the next page, or finish from the last one.
+    /// Continue to the next page, or leave from the last one towards the trips.
     func advance() {
         if isLastPage {
-            finish()
+            end(showingTrips: true)
         } else {
             index += 1
         }
     }
 
-    /// Skip and Get started both end here. Safe to call twice (a double tap).
+    /// Skip: leave without going anywhere in particular.
     func finish() {
+        end(showingTrips: false)
+    }
+
+    /// Safe to call twice (a double tap).
+    private func end(showingTrips: Bool) {
         guard !isFinished else { return }
         isFinished = true
-        onFinish()
+        onFinish(showingTrips)
     }
 }

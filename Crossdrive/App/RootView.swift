@@ -71,7 +71,7 @@ private extension RootView {
             case .onboarding:
                 OnboardingFlowView(
                     viewModel: OnboardingViewModel(
-                        pages: OnboardingPage.sample,
+                        pages: OnboardingPage.canvas,
                         onFinish: coordinator.finishOnboarding
                     )
                 )

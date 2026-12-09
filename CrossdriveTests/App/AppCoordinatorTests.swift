@@ -84,6 +84,32 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertTrue(coordinator.container.onboarding.isDone(for: .signedOut))
     }
 
+    func testFinishOnboarding_WhenShowingTheTrips_ShouldLandOnTheEventsTab() async {
+        // Arrange
+        let coordinator = makeCoordinator(AppFeatures(onboarding: true))
+        await coordinator.start()
+
+        // Act
+        coordinator.finishOnboarding(showingTrips: true)
+
+        // Assert
+        XCTAssertEqual(coordinator.flow, .main)
+        XCTAssertEqual(coordinator.selectedTab, .events)
+        XCTAssertTrue(coordinator.container.onboarding.isDone(for: .signedOut))
+    }
+
+    func testFinishOnboarding_WhenSkipped_ShouldLandOnHome() async {
+        // Arrange
+        let coordinator = makeCoordinator(AppFeatures(onboarding: true))
+        await coordinator.start()
+
+        // Act
+        coordinator.finishOnboarding()
+
+        // Assert
+        XCTAssertEqual(coordinator.selectedTab, .home)
+    }
+
     func testFinishOnboarding_WhenSignInRequired_ShouldContinueToAuth() async {
         // Arrange: onboarding before sign-in, nobody signed in yet.
         let features = AppFeatures(
@@ -99,6 +125,26 @@ final class AppCoordinatorTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(coordinator.flow, .auth)
+    }
+
+    func testFinishOnboarding_WhenTripsAndSignInFirst_ShouldLandOnEventsAfterSignIn() async throws {
+        // Arrange: onboarding before sign-in; the trips button is tapped, then the person signs in.
+        let features = AppFeatures(
+            authentication: .required,
+            onboarding: true,
+            onboardingPlacement: .beforeSignIn
+        )
+        let coordinator = makeCoordinator(features, session: FakeAuthSession())
+        await coordinator.start()
+        coordinator.finishOnboarding(showingTrips: true)
+        XCTAssertEqual(coordinator.flow, .auth)
+
+        // Act
+        try await coordinator.signIn(Credentials(email: "dana@example.com", password: "secret"))
+
+        // Assert
+        XCTAssertEqual(coordinator.flow, .main)
+        XCTAssertEqual(coordinator.selectedTab, .events)
     }
 
     func testStart_WhenCalledAgainAfterFinishing_ShouldNotRouteAgain() async {

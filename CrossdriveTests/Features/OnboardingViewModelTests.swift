@@ -15,7 +15,7 @@ final class OnboardingViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isFinished)
     }
 
-    func testAdvance_WhenOnTheLastPage_ShouldFinish() {
+    func testAdvance_WhenOnTheLastPage_ShouldFinishAndShowTheTrips() {
         // Arrange
         let (viewModel, finished) = makeViewModel(pageCount: 3)
         viewModel.index = 2
@@ -25,7 +25,19 @@ final class OnboardingViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertTrue(viewModel.isLastPage)
-        XCTAssertEqual(finished.values.count, 1)
+        XCTAssertEqual(finished.values, [true])
+    }
+
+    func testShowsSkip_WhenBeforeTheLastPage_ShouldBeTrueAndFalseOnTheLast() {
+        // Arrange
+        let (viewModel, _) = makeViewModel(pageCount: 3)
+
+        // Act / Assert
+        XCTAssertTrue(viewModel.showsSkip)
+        viewModel.index = 1
+        XCTAssertTrue(viewModel.showsSkip)
+        viewModel.index = 2
+        XCTAssertFalse(viewModel.showsSkip)
     }
 
     func testIsLastPage_WhenOnTheFirstOfSeveral_ShouldBeFalse() {
@@ -44,7 +56,7 @@ final class OnboardingViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.isLastPage)
     }
 
-    func testFinish_WhenSkippedFromTheFirstPage_ShouldFinish() {
+    func testFinish_WhenSkippedFromTheFirstPage_ShouldFinishWithoutShowingTheTrips() {
         // Arrange
         let (viewModel, finished) = makeViewModel(pageCount: 3)
 
@@ -52,7 +64,7 @@ final class OnboardingViewModelTests: XCTestCase {
         viewModel.finish()
 
         // Assert
-        XCTAssertEqual(finished.values.count, 1)
+        XCTAssertEqual(finished.values, [false])
     }
 
     func testFinish_WhenCalledTwice_ShouldReportOnlyOnce() {
@@ -65,7 +77,7 @@ final class OnboardingViewModelTests: XCTestCase {
         viewModel.advance()
 
         // Assert
-        XCTAssertEqual(finished.values.count, 1)
+        XCTAssertEqual(finished.values, [true])
     }
 
     func testStart_WhenThereAreNoPages_ShouldFinishAtOnce() {
@@ -76,7 +88,7 @@ final class OnboardingViewModelTests: XCTestCase {
         viewModel.start()
 
         // Assert
-        XCTAssertEqual(finished.values.count, 1)
+        XCTAssertEqual(finished.values, [false])
     }
 
     func testStart_WhenThereArePages_ShouldStayOnTheFirstPage() {
@@ -92,10 +104,15 @@ final class OnboardingViewModelTests: XCTestCase {
     }
 
     private func makeViewModel(pageCount: Int) -> (OnboardingViewModel, Recorder<Bool>) {
-        let finished = Recorder<Bool>()
+        let finished = Recorder<Bool>() // the "show the trips" flag
         let pages = (0 ..< pageCount).map {
-            OnboardingPage(id: "\($0)", systemImage: "circle", title: "Page", message: "Text")
+            OnboardingPage(
+                id: "\($0)",
+                hero: .truck,
+                title: .init(top: "Page", bottom: "One", loudIsTop: false),
+                message: "Text"
+            )
         }
-        return (OnboardingViewModel(pages: pages) { finished.add(true) }, finished)
+        return (OnboardingViewModel(pages: pages) { finished.add($0) }, finished)
     }
 }

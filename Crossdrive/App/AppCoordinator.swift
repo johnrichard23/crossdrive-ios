@@ -55,6 +55,8 @@ final class AppCoordinator {
     private let router: DeepLinkRouter
     private var pendingAction: (@MainActor () -> Void)?
     private var pendingLink: PendingLink?
+    /// Set when onboarding asked for the trips; used once the main screen is up.
+    private var opensTripsOnMain = false
     private var sessionObservation: Task<Void, Never>?
     private var connectivityObservation: Task<Void, Never>?
 
@@ -83,10 +85,13 @@ final class AppCoordinator {
         route()
     }
 
-    /// Onboarding is over: remember it and move on.
-    func finishOnboarding() {
+    /// Onboarding is over: remember it and move on. Skip lands on Home; the last
+    /// page's button asks for the trips, so it lands on the Events tab, even when
+    /// sign-in comes first.
+    func finishOnboarding(showingTrips: Bool = false) {
         container.onboarding.markDone(for: session)
         services.analytics.track(.onboardingFinished)
+        opensTripsOnMain = showingTrips
         route()
     }
 
@@ -272,6 +277,7 @@ final class AppCoordinator {
             // Nothing of the last user's place in the app carries over.
             pendingAction = nil
             pendingLink = nil
+            opensTripsOnMain = false
             loginGate = nil
             presentedLink = nil
             selectedTab = .home
@@ -293,6 +299,10 @@ final class AppCoordinator {
         )
         flow = next
         AppLog.navigation.info("Flow: \(String(describing: next), privacy: .public)")
+        if next == .main, opensTripsOnMain {
+            opensTripsOnMain = false
+            openEventsTab()
+        }
         openPendingLinkIfPossible()
     }
 
