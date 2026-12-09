@@ -124,11 +124,11 @@ struct StoriesView: View {
         }
     }
 
-    /// A story with a page pushes it; a film alone opens in Safari.
+    /// A story with a page pushes it (photos alone show there as the photo
+    /// viewer); a film alone opens in Safari.
     @ViewBuilder
     private func opener(_ story: Story, @ViewBuilder label: () -> some View) -> some View {
         switch story.opening {
-        // shortcut: photos alone open the page with the first photo; switch to the photo viewer once it is built.
         case .page, .photos:
             NavigationLink(value: EventsRoute.story(story.id), label: label)
                 .buttonStyle(.plain)
