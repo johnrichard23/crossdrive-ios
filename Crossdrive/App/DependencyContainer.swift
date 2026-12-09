@@ -13,7 +13,6 @@ final class DependencyContainer: Sendable {
     let secrets: any SecretStore
     let session: any AuthSession
     let client: any HTTPClient
-    let sampleAPI: SampleAPI
     let homeAPI: HomeAPI
     let eventsAPI: EventsAPI
     let ministriesAPI: MinistriesAPI
@@ -59,7 +58,6 @@ final class DependencyContainer: Sendable {
         self.imageLoader = imageLoader
         self.mapSnapshotter = mapSnapshotter
         self.clearHTTPSession = clearHTTPSession
-        sampleAPI = SampleAPI(client: client)
         homeAPI = HomeAPI(client: client)
         eventsAPI = EventsAPI(client: client)
         ministriesAPI = MinistriesAPI(client: client)

@@ -3,7 +3,7 @@ import UserNotifications
 /// Passes the `link` in a tapped notification's payload to the app, and shows
 /// notifications that arrive while the app is open.
 ///
-/// Payload: `{"link": "<scheme>://items/<id>"}` next to `aps`. The system keeps
+/// Payload: `{"link": "<scheme>://trips/<id>"}` next to `aps`. The system keeps
 /// only a weak reference to its delegate, so whoever creates this holds it.
 final class NotificationTapHandler: NSObject, UNUserNotificationCenterDelegate {
     private let onTap: @MainActor @Sendable (String) -> Void

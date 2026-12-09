@@ -8,10 +8,10 @@ final class DeepLinkRouterTests: XCTestCase {
 
     func testParse_WhenItIsAnItemLink_ShouldReturnTheItem() {
         // Act
-        let link = router.parse(url("myapp://items/42"))
+        let link = router.parse(url("myapp://trips/42"))
 
         // Assert
-        XCTAssertEqual(link, .item("42"))
+        XCTAssertEqual(link, .trip("42"))
     }
 
     func testParse_WhenTripsLink_ShouldReturnTrip() {
@@ -32,31 +32,31 @@ final class DeepLinkRouterTests: XCTestCase {
 
     func testParse_WhenTheSchemeIsUpperCase_ShouldStillMatch() {
         // Act
-        let link = router.parse(url("MyApp://items/42"))
+        let link = router.parse(url("MyApp://trips/42"))
 
         // Assert
-        XCTAssertEqual(link, .item("42"))
+        XCTAssertEqual(link, .trip("42"))
     }
 
     func testParse_WhenTheLinkHasAQueryAndFragment_ShouldIgnoreThem() {
         // Act
-        let link = router.parse(url("myapp://items/42?utm_source=mail#top"))
+        let link = router.parse(url("myapp://trips/42?utm_source=mail#top"))
 
         // Assert
-        XCTAssertEqual(link, .item("42"))
+        XCTAssertEqual(link, .trip("42"))
     }
 
     func testParse_WhenTheIDIsPercentEncoded_ShouldDecodeIt() {
         // Act
-        let link = router.parse(url("myapp://items/a%20b"))
+        let link = router.parse(url("myapp://trips/a%20b"))
 
         // Assert
-        XCTAssertEqual(link, .item("a b"))
+        XCTAssertEqual(link, .trip("a b"))
     }
 
     func testParse_WhenAnotherAppsSchemeIsUsed_ShouldReturnNil() {
         // Act and Assert
-        XCTAssertNil(router.parse(url("otherapp://items/42")))
+        XCTAssertNil(router.parse(url("otherapp://trips/42")))
     }
 
     func testParse_WhenThePathIsUnknown_ShouldReturnNil() {
@@ -67,7 +67,7 @@ final class DeepLinkRouterTests: XCTestCase {
 
     func testParse_WhenThereAreExtraSegments_ShouldReturnNil() {
         // Act and Assert
-        XCTAssertNil(router.parse(url("myapp://items/42/reviews")))
+        XCTAssertNil(router.parse(url("myapp://trips/42/reviews")))
     }
 
     func testParse_WhenTheIDIsTooLong_ShouldReturnNil() {
@@ -75,12 +75,12 @@ final class DeepLinkRouterTests: XCTestCase {
         let longID = String(repeating: "a", count: 201)
 
         // Act and Assert
-        XCTAssertNil(router.parse(url("myapp://items/\(longID)")))
+        XCTAssertNil(router.parse(url("myapp://trips/\(longID)")))
     }
 
     func testParse_WhenTheIDHasAControlCharacter_ShouldReturnNil() {
         // Act and Assert
-        XCTAssertNil(router.parse(url("myapp://items/a%00b")))
+        XCTAssertNil(router.parse(url("myapp://trips/a%00b")))
     }
 
     func testParse_WhenAnEmptySchemeIsConfigured_ShouldMatchNothing() {
@@ -88,22 +88,22 @@ final class DeepLinkRouterTests: XCTestCase {
         let router = DeepLinkRouter(scheme: "")
 
         // Act and Assert
-        XCTAssertNil(router.parse(url("://items/42")))
+        XCTAssertNil(router.parse(url("://trips/42")))
     }
 
     // MARK: - Universal links
 
     func testParse_WhenAListedHostIsUsed_ShouldReturnTheItem() {
         // Act
-        let link = router.parse(url("https://links.example.com/items/42"))
+        let link = router.parse(url("https://links.example.com/trips/42"))
 
         // Assert
-        XCTAssertEqual(link, .item("42"))
+        XCTAssertEqual(link, .trip("42"))
     }
 
     func testParse_WhenTheHostIsNotListed_ShouldReturnNil() {
         // Act and Assert
-        XCTAssertNil(router.parse(url("https://evil.example.org/items/42")))
+        XCTAssertNil(router.parse(url("https://evil.example.org/trips/42")))
     }
 
     func testParse_WhenNoHostsAreListed_ShouldIgnoreEveryWebLink() {
@@ -111,19 +111,19 @@ final class DeepLinkRouterTests: XCTestCase {
         let router = DeepLinkRouter(scheme: "myapp")
 
         // Act and Assert
-        XCTAssertNil(router.parse(url("https://links.example.com/items/42")))
+        XCTAssertNil(router.parse(url("https://links.example.com/trips/42")))
     }
 
     func testParse_WhenAListedHostUsesPlainHTTP_ShouldReturnNil() {
         // Act and Assert
-        XCTAssertNil(router.parse(url("http://links.example.com/items/42")))
+        XCTAssertNil(router.parse(url("http://links.example.com/trips/42")))
     }
 
     // MARK: - From text
 
     func testParse_WhenTextIsALink_ShouldReturnTheItem() {
         // Act and Assert
-        XCTAssertEqual(router.parse("myapp://items/7"), .item("7"))
+        XCTAssertEqual(router.parse("myapp://trips/7"), .trip("7"))
     }
 
     func testParse_WhenTextIsNotAURL_ShouldReturnNil() {
@@ -140,7 +140,7 @@ final class DeepLinkRouterTests: XCTestCase {
 
         // Assert: the one place the scheme is written is the .xcconfig.
         XCTAssertFalse(router.scheme.isEmpty)
-        XCTAssertEqual(router.parse(url("\(router.scheme)://items/1")), .item("1"))
+        XCTAssertEqual(router.parse(url("\(router.scheme)://trips/1")), .trip("1"))
     }
 
     private func url(_ text: String) -> URL {

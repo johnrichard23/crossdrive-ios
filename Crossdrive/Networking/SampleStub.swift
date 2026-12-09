@@ -7,16 +7,6 @@ import Foundation
 /// Sign in with any email and password, except the password `wrong`, which
 /// is rejected, so the error state can be seen.
 enum SampleStub {
-    static let itemsJSON = """
-    [
-      {"id": "1", "title": "Coffee beans", "summary": "Whole bean, medium roast", "isFavorite": true},
-      {"id": "2", "title": "Notebook", "summary": "Dot grid, A5"},
-      {"id": "3", "title": "Desk lamp", "summary": "Warm light, dimmable"},
-      {"id": "4", "title": "Water bottle", "summary": "Insulated, 750 ml"},
-      {"id": "5", "title": "Headphones", "summary": "Over-ear, wired"}
-    ]
-    """
-
     /// The Home reply; `-stub-home-going` shows the same trip for a person who is
     /// going, `-stub-home-cancelled` for one whose trip was cancelled.
     static func homeJSON(going: Bool = false, cancelled: Bool = false) -> String {
@@ -264,8 +254,6 @@ enum SampleStub {
     @Sendable
     static func handle(_ endpoint: Endpoint) async throws -> HTTPResponse {
         switch (endpoint.method, endpoint.path) {
-        case (.get, "items"):
-            .json(itemsJSON)
         case (.get, _) where endpoint.path.hasPrefix("events/"):
             .json(eventDetailJSON(for: String(endpoint.path.dropFirst("events/".count))))
         case (.get, _) where endpoint.path.hasPrefix("ministries/"):

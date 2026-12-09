@@ -59,11 +59,6 @@ final class FeatureFlagsTests: XCTestCase {
         XCTAssertTrue(flags.isEnabled(onFlag))
     }
 
-    func testAll_WhenListed_ShouldIncludeTheFavoritesFlag() {
-        // Act and Assert
-        XCTAssertTrue(FeatureFlag.all.contains(.favorites))
-    }
-
     private func defaults() -> UserDefaults {
         UserDefaults(suiteName: suiteName) ?? .standard
     }

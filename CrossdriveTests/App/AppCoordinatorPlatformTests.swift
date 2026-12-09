@@ -9,6 +9,9 @@ final class AppCoordinatorPlatformTests: XCTestCase {
     private let dana = AppUser(id: "dana", name: "Dana")
     private let credentials = Credentials(email: "dana@example.com", password: "secret")
     private let scheme = DeepLinkRouter().scheme
+    private var signedIn: FakeAuthSession {
+        FakeAuthSession(state: .signedIn(dana))
+    }
 
     override func setUp() {
         super.setUp()
@@ -22,45 +25,45 @@ final class AppCoordinatorPlatformTests: XCTestCase {
 
     // MARK: - Links
 
-    func testHandleURL_WhenTheAppIsOnMain_ShouldOpenTheItemWithTheListBehindIt() async {
+    func testHandleURL_WhenTheAppIsOnMain_ShouldOpenTheTripWithTheListBehindIt() async {
         // Arrange
-        let coordinator = await started(AppFeatures())
+        let coordinator = await started(AppFeatures(), session: signedIn)
         coordinator.selectedTab = .profile
 
         // Act
-        coordinator.handle(url: link("items/2"))
+        coordinator.handle(url: link("trips/behia-going"))
 
         // Assert
         XCTAssertEqual(coordinator.selectedTab, .events)
-        XCTAssertEqual(coordinator.itemsPath, [.detail("2")])
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia-going")])
     }
 
     func testHandleURL_WhenItArrivesDuringLaunch_ShouldOpenOnceLaunchFinishes() async {
         // Arrange: a cold start from a link.
-        let coordinator = makeCoordinator(AppFeatures())
+        let coordinator = makeCoordinator(AppFeatures(), session: signedIn)
 
         // Act
-        coordinator.handle(url: link("items/2"))
-        let duringLaunch = coordinator.itemsPath
+        coordinator.handle(url: link("trips/behia-going"))
+        let duringLaunch = coordinator.eventsPath
         await coordinator.start()
 
         // Assert
         XCTAssertEqual(duringLaunch, [])
-        XCTAssertEqual(coordinator.itemsPath, [.detail("2")])
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia-going")])
     }
 
     func testHandleURL_WhenOnboardingIsShowing_ShouldWaitUntilItIsFinished() async {
         // Arrange
-        let coordinator = await started(AppFeatures(onboarding: true))
-        coordinator.handle(url: link("items/2"))
-        let duringOnboarding = coordinator.itemsPath
+        let coordinator = await started(AppFeatures(onboarding: true), session: signedIn)
+        coordinator.handle(url: link("trips/behia-going"))
+        let duringOnboarding = coordinator.eventsPath
 
         // Act
         coordinator.finishOnboarding()
 
         // Assert
         XCTAssertEqual(duringOnboarding, [])
-        XCTAssertEqual(coordinator.itemsPath, [.detail("2")])
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia-going")])
     }
 
     func testHandleURL_WhenSignInIsRequiredAndNobodyIsSignedIn_ShouldWaitUntilTheyHaveSignedIn(
@@ -70,15 +73,15 @@ final class AppCoordinatorPlatformTests: XCTestCase {
             AppFeatures(authentication: .required),
             session: FakeAuthSession(signInResult: .success(dana))
         )
-        coordinator.handle(url: link("items/2"))
-        let beforeSignIn = coordinator.itemsPath
+        coordinator.handle(url: link("trips/behia-going"))
+        let beforeSignIn = coordinator.eventsPath
 
         // Act
         try await coordinator.signIn(credentials)
 
         // Assert
         XCTAssertEqual(beforeSignIn, [])
-        XCTAssertEqual(coordinator.itemsPath, [.detail("2")])
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia-going")])
     }
 
     func testHandleURL_WhenItIsNotOneOfOurs_ShouldChangeNothing() async {
@@ -91,21 +94,21 @@ final class AppCoordinatorPlatformTests: XCTestCase {
         coordinator.handle(url: link("settings/1"))
 
         // Assert
-        XCTAssertEqual(coordinator.itemsPath, [])
+        XCTAssertEqual(coordinator.eventsPath, [])
         XCTAssertFalse(analytics.events.contains(.deepLinkOpened))
     }
 
     func testHandleURL_WhenASecondLinkArrivesBeforeTheFirstOpened_ShouldOpenOnlyTheLastOne() async {
         // Arrange
-        let coordinator = makeCoordinator(AppFeatures())
-        coordinator.handle(url: link("items/1"))
-        coordinator.handle(url: link("items/2"))
+        let coordinator = makeCoordinator(AppFeatures(), session: signedIn)
+        coordinator.handle(url: link("trips/behia"))
+        coordinator.handle(url: link("trips/behia-going"))
 
         // Act
         await coordinator.start()
 
         // Assert
-        XCTAssertEqual(coordinator.itemsPath, [.detail("2")])
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia-going")])
     }
 
     func testSignOut_WhenALinkIsOpen_ShouldLeaveTheTabsAtTheirRoots() async {
@@ -114,14 +117,14 @@ final class AppCoordinatorPlatformTests: XCTestCase {
             AppFeatures(authentication: .optional),
             session: FakeAuthSession(state: .signedIn(dana))
         )
-        coordinator.handle(url: link("items/2"))
-        coordinator.handlePushTap(link: "\(scheme)://items/3")
+        coordinator.handle(url: link("trips/behia-going"))
+        coordinator.handlePushTap(link: "\(scheme)://trips/sorsogon")
 
         // Act
         await coordinator.signOut()
 
         // Assert
-        XCTAssertEqual(coordinator.itemsPath, [])
+        XCTAssertEqual(coordinator.eventsPath, [])
         XCTAssertEqual(coordinator.selectedTab, .home)
         XCTAssertNil(coordinator.presentedLink)
     }
@@ -134,7 +137,7 @@ final class AppCoordinatorPlatformTests: XCTestCase {
             session: session
         )
         XCTAssertEqual(coordinator.flow, .onboarding)
-        coordinator.handle(url: link("items/2"))
+        coordinator.handle(url: link("trips/behia-going"))
 
         // Act: the session ends by itself, and someone signs in again.
         await session.send(.signedOut)
@@ -144,22 +147,22 @@ final class AppCoordinatorPlatformTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(coordinator.flow, .main)
-        XCTAssertEqual(coordinator.itemsPath, [])
+        XCTAssertEqual(coordinator.eventsPath, [])
     }
 
     // MARK: - Notification taps
 
-    func testHandlePushTap_WhenTheAppIsOnMain_ShouldPresentTheItemInASheetAndKeepThePlace() async {
+    func testHandlePushTap_WhenTheAppIsOnMain_ShouldPresentTheTripInASheetAndKeepThePlace() async {
         // Arrange
-        let coordinator = await started(AppFeatures())
-        coordinator.handle(url: link("items/1"))
+        let coordinator = await started(AppFeatures(), session: signedIn)
+        coordinator.handle(url: link("trips/behia"))
 
         // Act
-        coordinator.handlePushTap(link: "\(scheme)://items/2")
+        coordinator.handlePushTap(link: "\(scheme)://trips/behia-going")
 
         // Assert
-        XCTAssertEqual(coordinator.presentedLink?.link, .item("2"))
-        XCTAssertEqual(coordinator.itemsPath, [.detail("1")])
+        XCTAssertEqual(coordinator.presentedLink?.link, .trip("behia-going"))
+        XCTAssertEqual(coordinator.eventsPath, [.myTrip("behia")])
     }
 
     func testHandlePushTap_WhenTripLink_ShouldPresentMyTripSheet() async {
@@ -213,8 +216,8 @@ final class AppCoordinatorPlatformTests: XCTestCase {
 
     func testHandlePushTap_WhenItStartedTheApp_ShouldPresentAfterLaunch() async {
         // Arrange
-        let coordinator = makeCoordinator(AppFeatures())
-        coordinator.handlePushTap(link: "\(scheme)://items/2")
+        let coordinator = makeCoordinator(AppFeatures(), session: signedIn)
+        coordinator.handlePushTap(link: "\(scheme)://trips/behia-going")
         let duringLaunch = coordinator.presentedLink
 
         // Act
@@ -222,7 +225,7 @@ final class AppCoordinatorPlatformTests: XCTestCase {
 
         // Assert
         XCTAssertNil(duringLaunch)
-        XCTAssertEqual(coordinator.presentedLink?.link, .item("2"))
+        XCTAssertEqual(coordinator.presentedLink?.link, .trip("behia-going"))
     }
 
     func testHandlePushTap_WhenThePayloadLinkIsNotOneOfOurs_ShouldDoNothing() async {
@@ -231,7 +234,7 @@ final class AppCoordinatorPlatformTests: XCTestCase {
         let coordinator = await started(AppFeatures(), services: .testing(analytics: analytics))
 
         // Act
-        coordinator.handlePushTap(link: "https://evil.example.org/items/2")
+        coordinator.handlePushTap(link: "https://evil.example.org/trips/behia-going")
         coordinator.handlePushTap(link: "garbage")
 
         // Assert
@@ -252,8 +255,8 @@ final class AppCoordinatorPlatformTests: XCTestCase {
 
         // Act
         coordinator.finishOnboarding()
-        coordinator.handle(url: link("items/1"))
-        coordinator.handlePushTap(link: "\(scheme)://items/2")
+        coordinator.handle(url: link("trips/behia"))
+        coordinator.handlePushTap(link: "\(scheme)://trips/behia-going")
         try await coordinator.signIn(credentials)
         await coordinator.signOut()
 

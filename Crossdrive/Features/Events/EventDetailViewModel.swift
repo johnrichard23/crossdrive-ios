@@ -2,7 +2,7 @@ import DataLayer
 import Observation
 import UIKit
 
-/// The event detail screen's view model, shaped like `SampleListViewModel`.
+/// The event detail screen's view model.
 @Observable @MainActor
 final class EventDetailViewModel {
     private(set) var state: LoadState<EventDetail> = .loading
