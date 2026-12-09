@@ -1,7 +1,8 @@
 import DataLayer
 import Foundation
 
-/// The account endpoints the sign-in sheet needs besides signing in itself.
+/// The account endpoints besides signing in itself: the sign-in sheet's, and
+/// the person's own details for Edit profile.
 struct AccountAPI: Sendable {
     let client: any HTTPClient
 
@@ -43,6 +44,47 @@ struct AccountAPI: Sendable {
     /// `POST /auth/send-verification` (public): sends the verification link again.
     func sendVerificationLink(toEmail email: String) async throws {
         _ = try await client.send(.post("auth/send-verification", body: EmailBody(email: email)))
+    }
+
+    /// `GET /me` (signed in): the person's own details, for Edit profile.
+    func profile() async throws -> MemberProfile {
+        let reply: ProfileReply = try await client.send(.get("me"))
+        return MemberProfile(
+            name: reply.name ?? "",
+            mobile: reply.mobile ?? "",
+            email: reply.email ?? "",
+            emergencyName: reply.emergencyContact?.name ?? "",
+            emergencyMobile: reply.emergencyContact?.mobile ?? ""
+        )
+    }
+
+    /// `PATCH /me` (signed in): saves the editable details. Mobiles go as
+    /// "09…"; an empty string clears a field. The email is not sent.
+    func updateProfile(_ profile: MemberProfile) async throws {
+        let profile = profile.normalized
+        _ = try await client.send(.patch("me", body: ProfileBody(
+            name: profile.name,
+            mobile: profile.mobile,
+            emergencyContact: .init(name: profile.emergencyName, mobile: profile.emergencyMobile)
+        )))
+    }
+
+    private struct ProfileReply: Decodable {
+        var name: String?
+        var mobile: String?
+        var email: String?
+        var emergencyContact: ProfileContact?
+    }
+
+    private struct ProfileBody: Encodable {
+        var name: String
+        var mobile: String
+        var emergencyContact: ProfileContact
+    }
+
+    private struct ProfileContact: Codable {
+        var name: String?
+        var mobile: String?
     }
 
     private struct EmailBody: Encodable {
