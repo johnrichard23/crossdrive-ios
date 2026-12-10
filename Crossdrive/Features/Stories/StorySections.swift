@@ -5,6 +5,8 @@ import SwiftUI
 /// fade. Shaped like `EventHero`, but grows when large text needs the room.
 struct StoryHero: View {
     static let height: CGFloat = 430
+    /// How far the page's rounded top covers the photo's bottom edge.
+    static let sheetRadius: CGFloat = 36
 
     let story: Story
     /// Loaded with the page when it came in time, else the remote one shows.
@@ -19,6 +21,10 @@ struct StoryHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let kind = story.kind {
+                StoryKindTag(kind: kind, onDark: true)
+                    .padding(.bottom, 4)
+            }
             Text(story.title)
                 .csDisplay(size: 34, lineHeight: 38, tracking: -0.68)
                 .foregroundStyle(CDColor.onPine)
@@ -33,7 +39,7 @@ struct StoryHero: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .screenMargins()
         .padding(.top, Self.titleInset(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
-        .padding(.bottom, 18)
+        .padding(.bottom, 18 + Self.sheetRadius)
         .background {
             LinearGradient(
                 stops: [
@@ -194,9 +200,9 @@ struct StoryPhotoGrid: View {
 
     private static let spacing: CGFloat = 4
 
-    /// A story with no photos has no section, not an empty one.
+    /// One photo is already the hero, so the section needs at least two.
     static func shows(photoCount: Int) -> Bool {
-        photoCount > 0
+        photoCount > 1
     }
 
     /// How many photo tiles show, and how many more the last tile counts.
@@ -322,7 +328,7 @@ struct StorySkeleton: View {
                             block(width: 220, height: 14, radius: 6, fill: theme.surface)
                         }
                         .screenMargins()
-                        .padding(.bottom, 18)
+                        .padding(.bottom, 18 + StoryHero.sheetRadius)
                     }
                 VStack(alignment: .leading, spacing: 14) {
                     block(height: 17, radius: 6)
@@ -341,6 +347,16 @@ struct StorySkeleton: View {
                 }
                 .screenMargins()
                 .padding(.top, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    theme.background,
+                    in: UnevenRoundedRectangle(
+                        topLeadingRadius: StoryHero.sheetRadius,
+                        topTrailingRadius: StoryHero.sheetRadius,
+                        style: .continuous
+                    )
+                )
+                .padding(.top, -StoryHero.sheetRadius)
             }
             .dsLoading(true)
         }

@@ -110,14 +110,14 @@ final class StoryRowsTests: XCTestCase {
         XCTAssertEqual(tiles.map(\.more), [0, 0, 2, 7])
     }
 
-    func testShows_WhenNoPhotos_ShouldHideTheSection() {
+    func testShows_WhenFewerThanTwoPhotos_ShouldHideTheSection() {
         // Arrange
-        let counts = [0, 1]
+        let counts = [0, 1, 2]
 
         // Act
         let shown = counts.map { StoryPhotoGrid.shows(photoCount: $0) }
 
         // Assert
-        XCTAssertEqual(shown, [false, true])
+        XCTAssertEqual(shown, [false, false, true])
     }
 }

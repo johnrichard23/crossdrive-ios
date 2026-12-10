@@ -144,6 +144,16 @@ struct StoryView: View {
                 .screenMargins()
                 .padding(.top, 20)
                 .padding(.bottom, theme.spacing.groupGap)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    theme.background,
+                    in: UnevenRoundedRectangle(
+                        topLeadingRadius: StoryHero.sheetRadius,
+                        topTrailingRadius: StoryHero.sheetRadius,
+                        style: .continuous
+                    )
+                )
+                .padding(.top, -StoryHero.sheetRadius)
             }
         }
         .ignoresSafeArea(edges: .top)

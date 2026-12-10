@@ -47,9 +47,11 @@ extension ButtonStyle where Self == UndimmedButtonStyle {
 }
 
 /// The story's kind as a pill: a trip in soft purple, a camp outlined, a
-/// conference in solid dark.
+/// conference in solid dark. On a dark photo the outline and the solid swap
+/// to light.
 struct StoryKindTag: View {
     let kind: Story.Kind
+    var onDark = false
 
     @Environment(\.theme) private var theme
 
@@ -65,17 +67,20 @@ struct StoryKindTag: View {
         case .camp, .workshop:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(theme.labelPrimary)
+                .foregroundStyle(onDark ? CDColor.onPine : theme.labelPrimary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 2)
-                .overlay(Capsule().stroke(theme.labelPrimary, lineWidth: 1.5))
+                .overlay(Capsule().stroke(
+                    onDark ? CDColor.onPine : theme.labelPrimary,
+                    lineWidth: 1.5
+                ))
         case .conference:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(theme.background)
+                .foregroundStyle(onDark ? CDColor.pineGround : theme.background)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(theme.labelPrimary, in: Capsule())
+                .background(onDark ? CDColor.onPine : theme.labelPrimary, in: Capsule())
         }
     }
 }
