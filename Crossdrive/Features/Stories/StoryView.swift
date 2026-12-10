@@ -7,6 +7,7 @@ import SwiftUI
 struct StoryView: View {
     @State private var viewModel: StoryViewModel
     @State private var isWatching = false
+    @State private var viewing: PhotoSelection?
     @State private var containerWidth: CGFloat = 0
     @State private var showsStatusBackdrop = false
 
@@ -28,12 +29,7 @@ struct StoryView: View {
                     StatusBackdrop(rowHeight: dynamicTypeSize.isAccessibilitySize ? 96 : 60)
                 }
             }
-            .overlay(alignment: .top) {
-                // The photo viewer brings its own close button.
-                if viewModel.state.value?.opening != .photos {
-                    backButton
-                }
-            }
+            .overlay(alignment: .top) { backButton }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
             .dsToast($viewModel.toast)
@@ -45,6 +41,11 @@ struct StoryView: View {
             .onChange(of: isOnline) { _, isOnline in
                 if isOnline {
                     Task { await viewModel.connectionRestored(heroPixels: heroPixels) }
+                }
+            }
+            .fullScreenCover(item: $viewing) { selection in
+                if let story = viewModel.state.value {
+                    PhotoViewer(story: story, startIndex: selection.index).offlineNote()
                 }
             }
             .sheet(isPresented: $isWatching) {
@@ -72,9 +73,6 @@ struct StoryView: View {
         switch viewModel.state {
         case .loading:
             StorySkeleton()
-        case let .loaded(story) where story.opening == .photos:
-            // Photos alone have no page to show, wherever the story was opened from.
-            PhotoViewer(story: story).offlineNote()
         case let .loaded(story):
             page(story).offlineNote()
         case .failed where viewModel.isUnavailable:
@@ -135,6 +133,9 @@ struct StoryView: View {
                             isWatching = true
                         }
                     }
+                    if StoryPhotoGrid.shows(photoCount: story.photos.count) {
+                        StoryPhotoGrid(photos: story.photos) { viewing = PhotoSelection(index: $0) }
+                    }
                     if let trip = story.nextTrip {
                         StoryNextTripCard(trip: trip)
                     }
@@ -143,6 +144,16 @@ struct StoryView: View {
                 .screenMargins()
                 .padding(.top, 20)
                 .padding(.bottom, theme.spacing.groupGap)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    theme.background,
+                    in: UnevenRoundedRectangle(
+                        topLeadingRadius: StoryHero.sheetRadius,
+                        topTrailingRadius: StoryHero.sheetRadius,
+                        style: .continuous
+                    )
+                )
+                .padding(.top, -StoryHero.sheetRadius)
             }
         }
         .ignoresSafeArea(edges: .top)

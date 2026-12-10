@@ -19,7 +19,7 @@ final class StoriesRepositoryTests: XCTestCase {
         let page = try await repository.firstPage()
 
         // Assert
-        XCTAssertEqual(page.stories.map(\.mark), [.video, .video, .photos(4), .none])
+        XCTAssertEqual(page.stories.map(\.mark), [.video, .video, .photos(4), .photos(3)])
         XCTAssertEqual(page.nextCursor, "page-2")
     }
 

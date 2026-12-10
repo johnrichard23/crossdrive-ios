@@ -1,12 +1,14 @@
 import Foundation
 
-/// A story from a trip, camp or conference: words, photos and maybe a film.
+/// A story from a trip, camp, conference, workshop or sponsorship: words, photos and maybe a film.
 /// Saved on the phone, so a story read once opens offline.
 struct Story: Identifiable, Codable, Hashable, Sendable {
     enum Kind: String, Codable, Hashable, Sendable {
         case trip
         case camp
         case conference
+        case workshop
+        case sponsorship
 
         /// The tag on the story.
         var tagLabel: String {
@@ -14,6 +16,8 @@ struct Story: Identifiable, Codable, Hashable, Sendable {
             case .trip: String(localized: "Mission trip")
             case .camp: String(localized: "Camp")
             case .conference: String(localized: "Conference")
+            case .workshop: String(localized: "Workshop")
+            case .sponsorship: String(localized: "Sponsorship")
             }
         }
     }
@@ -23,16 +27,6 @@ struct Story: Identifiable, Codable, Hashable, Sendable {
         case none
         case video
         case photos(Int)
-    }
-
-    /// What tapping the story opens.
-    enum Opening: Hashable, Sendable {
-        /// The story page.
-        case page
-        /// A film with no words around it: the film itself.
-        case film(URL)
-        /// Photos with no words around them: the photo viewer.
-        case photos
     }
 
     let id: String
@@ -73,14 +67,6 @@ struct Story: Identifiable, Codable, Hashable, Sendable {
             return .video
         }
         return photos.count > 1 ? .photos(photos.count) : .none
-    }
-
-    var opening: Opening {
-        guard paragraphs.isEmpty else { return .page }
-        if let film {
-            return .film(film.url)
-        }
-        return photos.isEmpty ? .page : .photos
     }
 
     /// "November 2026", for the tiles on Home.

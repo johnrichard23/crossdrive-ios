@@ -12,36 +12,14 @@ extension Story {
     }
 
     /// The grey line under a row's title: what it is, then the summary.
-    /// A film that opens straight in Safari says so, or that it needs a
-    /// connection when there is none.
-    func rowDetail(isOnline: Bool) -> String {
+    func rowDetail() -> String {
         // A story with no summary drops it and its separator.
-        switch (mark, opening) {
-        case (.video, .film) where !isOnline:
-            String(localized: "Video · Needs a connection.")
-        case (.video, .film) where summary.isEmpty:
-            String(localized: "Video · Opens in Safari.")
-        case (.video, .film):
-            String(localized: "Video · \(summary.asSentence) Opens in Safari.")
-        case (.video, _) where summary.isEmpty:
-            String(localized: "Video")
-        case (.video, _):
-            String(localized: "Video · \(summary)")
-        case let (.photos(count), _) where summary.isEmpty:
-            String(localized: "\(count) photos")
-        case let (.photos(count), _):
-            String(localized: "\(count) photos · \(summary)")
-        case (.none, _):
-            summary
-        }
-    }
-
-    /// A film that opens straight in Safari can't open offline.
-    func isDimmed(isOnline: Bool) -> Bool {
-        if case .film = opening {
-            !isOnline
-        } else {
-            false
+        switch mark {
+        case .video where summary.isEmpty: String(localized: "Video")
+        case .video: String(localized: "Video · \(summary)")
+        case let .photos(count) where summary.isEmpty: String(localized: "\(count) photos")
+        case let .photos(count): String(localized: "\(count) photos · \(summary)")
+        case .none: summary
         }
     }
 }
@@ -69,35 +47,40 @@ extension ButtonStyle where Self == UndimmedButtonStyle {
 }
 
 /// The story's kind as a pill: a trip in soft purple, a camp outlined, a
-/// conference in solid dark.
+/// conference in solid dark. On a dark photo the outline and the solid swap
+/// to light.
 struct StoryKindTag: View {
     let kind: Story.Kind
+    var onDark = false
 
     @Environment(\.theme) private var theme
 
     var body: some View {
         switch kind {
-        case .trip:
+        case .trip, .sponsorship:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
                 .foregroundStyle(CDColor.onBrandSoft)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
                 .background(CDColor.brandSoft, in: Capsule())
-        case .camp:
+        case .camp, .workshop:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(theme.labelPrimary)
+                .foregroundStyle(onDark ? CDColor.onPine : theme.labelPrimary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 2)
-                .overlay(Capsule().stroke(theme.labelPrimary, lineWidth: 1.5))
+                .overlay(Capsule().stroke(
+                    onDark ? CDColor.onPine : theme.labelPrimary,
+                    lineWidth: 1.5
+                ))
         case .conference:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(theme.background)
+                .foregroundStyle(onDark ? CDColor.pineGround : theme.background)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(theme.labelPrimary, in: Capsule())
+                .background(onDark ? CDColor.onPine : theme.labelPrimary, in: Capsule())
         }
     }
 }
@@ -109,15 +92,12 @@ struct StoryFeatureCard: View {
     let story: Story
     /// Ready before the list shows; the remote image is the fallback.
     let photo: UIImage?
-    var isOnline = true
 
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let isDimmed = story.isDimmed(isOnline: isOnline)
         VStack(alignment: .leading, spacing: 10) {
-            // Faded like an offline row; the reason below stays readable.
             VStack(alignment: .leading, spacing: 10) {
                 picture
                 kindLayout {
@@ -136,13 +116,6 @@ struct StoryFeatureCard: View {
                     .foregroundStyle(theme.labelPrimary)
                 Text(story.summary)
                     .textRole(.callout)
-                    .foregroundStyle(theme.labelSecondary)
-            }
-            .opacity(isDimmed ? 0.55 : 1)
-            // A film alone opens in Safari, so offline the card says why it can't open.
-            if isDimmed {
-                Text("Needs a connection.")
-                    .textRole(.subheadline, emphasized: true)
                     .foregroundStyle(theme.labelSecondary)
             }
         }
@@ -193,7 +166,6 @@ struct StoryRow: View {
     static let thumbnailSize: CGFloat = 72
 
     let story: Story
-    let isOnline: Bool
 
     @Environment(\.theme) private var theme
 
@@ -207,7 +179,7 @@ struct StoryRow: View {
                 Text(story.title)
                     .textRole(.headline)
                     .foregroundStyle(theme.labelPrimary)
-                Text(story.rowDetail(isOnline: isOnline))
+                Text(story.rowDetail())
                     .textRole(.subheadline)
                     .foregroundStyle(theme.labelSecondary)
             }
@@ -216,7 +188,6 @@ struct StoryRow: View {
         .multilineTextAlignment(.leading)
         .padding(.vertical, 14)
         .overlay(alignment: .top) { theme.separator.frame(height: 1) }
-        .opacity(story.isDimmed(isOnline: isOnline) ? 0.55 : 1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

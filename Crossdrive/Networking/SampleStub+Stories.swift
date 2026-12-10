@@ -55,21 +55,31 @@ extension SampleStub {
              "media": [\(film)]}
             """,
             """
-            {"id": "behia-photos", "kind": "trip", "title": "Photos from Behia",
+            {"id": "behia-photos", "kind": "trip", "title": "A day with the kids of Bagatao",
              "summary": "Shared with the families' consent", "publishedAt": "2026-11-18T08:00:00Z",
+             "paragraphs": ["Placeholder: the kids met us at the shore and walked us to the chapel. \
+            They sang the songs they learned last year and taught us two new ones.",
+              "Placeholder: in the afternoon we played games and read Bible stories under the trees. \
+            The parents asked us to come back before the school year starts."],
              "media": [\(behiaPhotos)]}
             """,
             """
             {"id": "conference", "kind": "conference", "title": "Crossdrive Missions Conference",
              "summary": "What we heard and brought back.", "publishedAt": "2026-10-02T08:00:00Z",
-             "paragraphs": ["What we heard and brought back."],
-             "media": [\(photo("c1", 16_934_870))]}
+             "paragraphs": ["Placeholder: two days of talks from missionaries who serve in the \
+            islands. We heard how the churches there started and what they need most this year.",
+              "Placeholder: on the last day each team shared one thing to bring home. Most chose \
+            to pray every week for one island and to visit it before the year ends."],
+             "media": [\(photo("c1", 16_934_870)), \(photo("c2", 38_186_695)), \(photo("c3", 13_011_294))]}
             """,
         ], [
             """
             {"id": "camp-story", "kind": "camp", "title": "Young Missionaries Camp",
              "summary": "Three days of worship, teaching and games.", "publishedAt": "2026-03-01T08:00:00Z",
-             "paragraphs": ["Three days of worship, teaching and games."],
+             "paragraphs": ["Placeholder: three days of worship, teaching and games for the youth \
+            of four churches. Every morning started with songs, then a short talk and small groups.",
+              "Placeholder: in the afternoons the campers played games by the beach and helped \
+            cook dinner. On the last night many of them shared what God had shown them."],
              "media": [\(photo("y1", 33_714_873))]}
             """,
         ]]
@@ -79,7 +89,7 @@ extension SampleStub {
     static var homeEarlierStoriesJSON: String {
         """
         [
-          {"id": "behia-photos", "kind": "trip", "title": "Photos from Behia",
+          {"id": "behia-photos", "kind": "trip", "title": "A day with the kids of Bagatao",
            "imageURL": "\(pexels(1_739_842, width: 400))", "hasConsent": true},
           {"id": "conference", "kind": "conference", "title": "Crossdrive Missions Conference",
            "imageURL": "\(pexels(16_934_870, width: 400))", "hasConsent": true},
