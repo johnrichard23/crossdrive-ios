@@ -126,6 +126,8 @@ struct HomeView: View {
                     .scaledToFit()
                     .frame(height: 32)
                     .frame(minHeight: DesignSystem.minTapTarget)
+                    // `.plain` hit-tests only drawn pixels; this makes all 44 pt tappable.
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("CrossDrive Missions"))

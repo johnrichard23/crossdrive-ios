@@ -71,10 +71,10 @@ struct EventHero: View {
             CDDateStamp(text: event.dateRangeLabel)
             Text(event.kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(CDColor.onBrandSoft)
+                .foregroundStyle(CDColor.onBrandSoftOnPhoto)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(CDColor.brandSoft, in: Capsule())
+                .background(CDColor.brandSoftOnPhoto, in: Capsule())
         }
     }
 
