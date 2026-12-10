@@ -60,10 +60,10 @@ struct StoryKindTag: View {
         case .trip, .sponsorship:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
-                .foregroundStyle(CDColor.onBrandSoft)
+                .foregroundStyle(onDark ? CDColor.onBrandSoftOnPhoto : CDColor.onBrandSoft)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(CDColor.brandSoft, in: Capsule())
+                .background(onDark ? CDColor.brandSoftOnPhoto : CDColor.brandSoft, in: Capsule())
         case .camp, .workshop:
             Text(kind.tagLabel)
                 .textRole(.footnote, emphasized: true)
