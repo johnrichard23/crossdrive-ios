@@ -86,7 +86,8 @@ final class AppEnvironmentTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(environment.kind, .debug)
-        XCTAssertEqual(environment.apiBaseURL.scheme, "https")
+        // Debug may point at a local server over plain http.
+        XCTAssertTrue(["https", "http"].contains(environment.apiBaseURL.scheme))
     }
 
     private func configurationError(
