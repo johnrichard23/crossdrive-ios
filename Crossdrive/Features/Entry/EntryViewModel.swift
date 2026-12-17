@@ -37,8 +37,15 @@ final class EntryViewModel {
     private(set) var isSubmitting = false
     /// Sign-in is paused after too many wrong tries.
     private(set) var isLocked = false
-    /// Shown on the reset step once the link has been asked for.
-    private(set) var resetNotice: String?
+    /// The reset step shows "Check your email" once the link has been asked for.
+    private(set) var resetSent = false
+    /// What "Check your email" says. It never tells whether the account exists.
+    var resetSentMessage: String {
+        String(
+            localized: "If \(trimmedEmail) has an account, we sent a link to set a new password. It works for 1 hour."
+        )
+    }
+
     /// Goes up on every failed attempt; the view plays the error haptic on change.
     private(set) var failureCount = 0
     /// The small picture in the trip reminder.
@@ -271,14 +278,12 @@ final class EntryViewModel {
         }
         do {
             try await accountAPI.sendResetLink(toEmail: trimmedEmail)
-            resetNotice =
-                String(localized: "If \(trimmedEmail) has an account, a link is on its way.")
+            resetSent = true
             formError = nil
             return nil
         } catch is CancellationError {
             return nil
         } catch {
-            resetNotice = nil
             formError = error.userMessage
             return fail(nil)
         }
@@ -327,7 +332,7 @@ final class EntryViewModel {
         agreementError = nil
         formError = nil
         isLocked = false
-        resetNotice = nil
+        resetSent = false
         path.append(step)
     }
 

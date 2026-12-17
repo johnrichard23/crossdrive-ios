@@ -180,8 +180,7 @@ final class EntryViewModelTests: XCTestCase {
 
     // MARK: Reset and photos
 
-    func testSendResetLinkTapped_WhenEmailIsGood_ShouldTellThemWithoutSayingIfTheAccountExists(
-    ) async {
+    func testSendResetLinkTapped_WhenEmailIsGood_ShouldShowTheSentStep() async {
         // Arrange
         let rig = makeEntryRig()
         rig.viewModel.email = "joy@example.com"
@@ -191,10 +190,54 @@ final class EntryViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(rig.requests.values, ["auth/forgot-password"])
-        XCTAssertEqual(
-            rig.viewModel.resetNotice,
-            "If joy@example.com has an account, a link is on its way."
-        )
+        XCTAssertTrue(rig.viewModel.resetSent)
+    }
+
+    func testSendResetLinkTapped_WhenAskedAgainAndItFails_ShouldStayOnTheSentStepWithTheError(
+    ) async {
+        // Arrange: the first ask works, the second one fails.
+        let calls = Recorder<String>()
+        let rig = makeEntryRig(handler: { _ in
+            calls.add("call")
+            if calls.values.count > 1 {
+                throw NetworkError.server(status: 500, message: nil)
+            }
+            return .json("{}")
+        })
+        rig.viewModel.email = "joy@example.com"
+        await rig.viewModel.sendResetLinkTapped()
+
+        // Act
+        await rig.viewModel.sendResetLinkTapped()
+
+        // Assert
+        XCTAssertTrue(rig.viewModel.resetSent)
+        XCTAssertNotNil(rig.viewModel.formError)
+    }
+
+    func testResetSentMessage_WhenEmailIsGood_ShouldNotSayTheAccountExists() {
+        // Arrange
+        let rig = makeEntryRig()
+        rig.viewModel.email = "joy@example.com"
+
+        // Act
+        let message = rig.viewModel.resetSentMessage
+
+        // Assert
+        XCTAssertTrue(message.hasPrefix("If joy@example.com has an account"))
+    }
+
+    func testShowReset_AfterALinkWasSent_ShouldAskForTheEmailAgain() async {
+        // Arrange
+        let rig = makeEntryRig()
+        rig.viewModel.email = "joy@example.com"
+        await rig.viewModel.sendResetLinkTapped()
+
+        // Act
+        rig.viewModel.showReset()
+
+        // Assert
+        XCTAssertFalse(rig.viewModel.resetSent)
     }
 
     func testLoadTripImage_WhenTheTripHasAPicture_ShouldLoadIt() async {
