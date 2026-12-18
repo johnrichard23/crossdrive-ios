@@ -64,6 +64,35 @@ final class HomeTripTests: XCTestCase {
         }
     }
 
+    func testTicketFacts_WhenNothingElseIsSet_ShouldShowOnlyTheDates() {
+        // Arrange
+        var trip = homeTrip(registration: EventRegistration(status: .going, isPaid: true))
+        trip.event.place = ""
+
+        // Act
+        let labels = trip.ticketFacts.map(\.label)
+
+        // Assert
+        XCTAssertEqual(labels, ["Dates"])
+    }
+
+    func testTicketFacts_WhenEverythingIsSet_ShouldShowEachFactInOrder() {
+        // Arrange
+        var trip = homeTrip(registration: EventRegistration(status: .going, isPaid: false))
+        trip.event.place = "Bagatao Island"
+        trip.meetup = EventMeetup(point: "Magallanes port", time: "5:00 AM")
+
+        // Act
+        let facts = trip.ticketFacts
+
+        // Assert
+        XCTAssertEqual(
+            facts.map(\.label),
+            ["Dates", "Meet time", "Meet at", "Going to", "Before you go"]
+        )
+        XCTAssertEqual(facts.last?.value, "1 thing left")
+    }
+
     private func homeTrip(registration: EventRegistration?) -> HomeTrip {
         let event = Event(
             id: "e",

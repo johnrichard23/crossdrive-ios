@@ -4,7 +4,8 @@ import SwiftUI
 /// The "Next event" card: the first day as a gold tile with the trip's name and
 /// route, a row of fact chips, and the trip's photo with a frosted Details button.
 /// Registering starts on Trip detail, so the card has no register button. For
-/// someone going it is a short ticket into My trip instead.
+/// someone going it is a ticket instead: photo, name, the trip's facts, and the
+/// way into My trip below a tear line.
 struct HomeTripCard: View {
     let trip: HomeTrip
     let photo: UIImage?
@@ -18,8 +19,8 @@ struct HomeTripCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     static let photoHeight: CGFloat = 236
-    /// Shorter than the guest photo: the going card leads with the meet time.
-    static let goingPhotoHeight: CGFloat = 180
+    /// Shorter than the guest photo: the going card leads with the facts.
+    static let goingPhotoHeight: CGFloat = 196
 
     private var isLargeText: Bool {
         dynamicTypeSize.isAccessibilitySize
@@ -41,7 +42,7 @@ struct HomeTripCard: View {
                 going(onOpenMyTrip)
                     .background {
                         // On the shape only: the ticket notches must not cast a shadow.
-                        DesignSystem.Radius.shape(28).fill(CDColor.pineGround)
+                        DesignSystem.Radius.shape(28).fill(theme.surface)
                             .modifier(CardShadow())
                     }
             } else {
@@ -61,14 +62,21 @@ struct HomeTripCard: View {
 
     // MARK: - Going
 
-    /// For someone going, a ticket: the trip's photo and name, then a tear line,
-    /// then when and where to meet, what is left, and the way into My trip.
+    /// For someone going, a ticket: the trip's photo and name, the facts in two
+    /// columns, then a tear line and the way into My trip.
     private func going(_ onOpenMyTrip: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpenTrip) { goingPhoto }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("Details"))
                 .accessibilityHint(Text("Opens \(trip.event.title)"))
-            // At the largest sizes the words don't fit on the photo, so they sit under it.
+                // Over the button, not in it: its "Details" label would hide the status.
+                .overlay(alignment: .topLeading) {
+                    if !isLargeText {
+                        goingPill.padding(12).allowsHitTesting(false)
+                    }
+                }
+            // At the largest sizes the pill doesn't fit on the photo, so it sits under it.
             if isLargeText {
                 VStack(alignment: .leading, spacing: 8) {
                     MyTripStatusTag(status: .going, compact: true)
@@ -76,62 +84,56 @@ struct HomeTripCard: View {
                         if let countdown = trip.countdown(now: context.date) {
                             Text(countdown)
                                 .textRole(.subheadline)
-                                .foregroundStyle(CDColor.onPineMuted)
+                                .foregroundStyle(theme.labelSecondary)
                         }
                     }
-                    titleAndDates
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 4)
                 .padding(.top, 14)
             }
-            TicketEdge()
+            Text(trip.event.title)
+                .textRole(.title3, emphasized: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 4)
                 .padding(.vertical, 14)
-            ticketStub(onOpenMyTrip)
+            Rectangle().fill(theme.separator).frame(height: 1)
+            factGrid
+            TicketEdge(inset: 12, line: theme.separator)
+                .padding(.vertical, 18)
+            Button("Open my trip", action: onOpenMyTrip)
+                .buttonStyle(.ds(.primary))
         }
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Below the tear line: when and where to meet, what is left, and the way in.
-    private func ticketStub(_ onOpenMyTrip: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let meetup = trip.meetup {
+    private var factGrid: some View {
+        LazyVGrid(columns: factColumns, alignment: .leading, spacing: 16) {
+            ForEach(trip.ticketFacts, id: \.label) { fact in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Meet at \(meetup.point)")
+                    Text(fact.label)
                         .textRole(.footnote)
-                        .foregroundStyle(CDColor.onPineMuted)
-                    Text(meetup.time)
-                        .csDisplay(size: 44, lineHeight: 48, tracking: -1.2)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .foregroundStyle(theme.labelSecondary)
+                    Text(fact.value)
+                        .textRole(.callout, emphasized: true)
+                        .foregroundStyle(fact.isToDo ? CDColor.onHarvestSoft : theme
+                            .labelPrimary)
                 }
                 .accessibilityElement(children: .combine)
             }
-            if trip.toDoCount > 0 {
-                Button(action: onOpenMyTrip) {
-                    Text(MyTripView.bannerTitle(count: trip.toDoCount))
-                        .textRole(.footnote, emphasized: true)
-                        .foregroundStyle(CDColor.onHarvestSoft)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(CDColor.harvestSoft, in: Capsule())
-                        .frame(minHeight: DesignSystem.minTapTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Opens My trip"))
-                .padding(.top, 4)
-            }
-            Button("Open my trip", action: onOpenMyTrip)
-                .buttonStyle(.ds(.primary))
-                .padding(.top, 14)
         }
-        .padding(.horizontal, 18)
-        .padding(.bottom, 18)
+        .padding(.horizontal, 4)
+        .padding(.top, 16)
     }
 
-    /// The trip's photo, with where you stand at the top and the trip's name
-    /// on a fade into the ticket at the bottom.
+    private var factColumns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading),
+            count: isLargeText ? 1 : 2
+        )
+    }
+
+    /// The trip's photo, inset in the card.
     private var goingPhoto: some View {
         CDColor.pineGround
             .frame(height: Self.goingPhotoHeight)
@@ -143,42 +145,9 @@ struct HomeTripCard: View {
                         .transition(.opacity)
                 }
             }
-            .overlay(alignment: .bottom) {
-                if !isLargeText {
-                    LinearGradient(
-                        colors: [CDColor.pineGround.opacity(0), CDColor.pineGround],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 96)
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                if !isLargeText {
-                    titleAndDates
-                        .padding(.horizontal, 18)
-                        .padding(.bottom, 2)
-                }
-            }
-            .overlay(alignment: .topLeading) {
-                if !isLargeText {
-                    goingPill.padding(12)
-                }
-            }
-            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+            .clipShape(DesignSystem.Radius.shape(20))
+            .contentShape(DesignSystem.Radius.shape(20))
             .animation(DesignSystem.Motion.enter, value: photo != nil)
-    }
-
-    private var titleAndDates: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(trip.event.title)
-                .textRole(.title3, emphasized: true)
-                .foregroundStyle(.white)
-                .accessibilityAddTraits(.isHeader)
-            Text(datesAndPlace)
-                .textRole(.subheadline)
-                .foregroundStyle(CDColor.onPine)
-        }
     }
 
     /// "✓ Going · Starts in 16 days", frosted so it reads on any photo.
@@ -203,12 +172,6 @@ struct HomeTripCard: View {
         .padding(.vertical, 6)
         .background(.regularMaterial, in: Capsule())
         .accessibilityElement(children: .combine)
-    }
-
-    /// "Dec 12 to 14 · Bagatao Island".
-    private var datesAndPlace: String {
-        guard let place = trip.event.place, !place.isEmpty else { return trip.event.dateRangeLabel }
-        return String(localized: "\(trip.event.dateRangeLabel) · \(place)")
     }
 
     // MARK: - Header
@@ -328,11 +291,57 @@ struct HomeNoTripCard: View {
     }
 }
 
-/// The card's lift off the page.
+/// One label and value on the going ticket; a to-do shows in Harvest.
+struct TicketFact {
+    let label: String
+    let value: String
+    var isToDo = false
+}
+
+extension HomeTrip {
+    /// Dates and meet time, meet point and destination, then what is left to do.
+    /// A fact the team hasn't set yet is left out.
+    var ticketFacts: [TicketFact] {
+        var facts = [TicketFact(
+            label: String(localized: "Dates"),
+            value: event.dateRangeLabel
+        )]
+        if let meetup {
+            facts.append(TicketFact(label: String(localized: "Meet time"), value: meetup.time))
+            facts.append(TicketFact(label: String(localized: "Meet at"), value: meetup.point))
+        }
+        if let place = event.place, !place.isEmpty {
+            facts.append(TicketFact(label: String(localized: "Going to"), value: place))
+        }
+        if toDoCount > 0 {
+            let left = toDoCount == 1
+                ? String(localized: "1 thing left")
+                : String(localized: "\(toDoCount) things left")
+            facts.append(TicketFact(
+                label: String(localized: "Before you go"),
+                value: left,
+                isToDo: true
+            ))
+        }
+        return facts
+    }
+}
+
+/// The card's lift off the page: three soft layers in light. In dark a shadow
+/// barely shows, so a faint edge keeps the card apart from the page.
 private struct CardShadow: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
     func body(content: Content) -> some View {
-        content
-            .shadow(color: .black.opacity(0.05), radius: 1, y: 1)
-            .shadow(color: .black.opacity(0.08), radius: 14, y: 8)
+        if colorScheme == .dark {
+            content
+                .overlay(DesignSystem.Radius.shape(28).stroke(.white.opacity(0.06), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 18, y: 18)
+        } else {
+            content
+                .shadow(color: .black.opacity(0.06), radius: 1, y: 1)
+                .shadow(color: .black.opacity(0.06), radius: 6, y: 6)
+                .shadow(color: .black.opacity(0.10), radius: 18, y: 18)
+        }
     }
 }
