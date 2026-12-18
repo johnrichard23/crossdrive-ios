@@ -297,6 +297,37 @@ final class RegistrationViewModelTests: XCTestCase {
         }
     }
 
+    func testDoneFacts_WhenATripSlotIsSaved_ShouldShowTheTicketAndAskToPay() async throws {
+        // Arrange
+        let (viewModel, _) = await makeViewModel()
+
+        // Act
+        try await fillAndRegister(viewModel)
+
+        // Assert
+        XCTAssertEqual(viewModel.doneTitle, "Your slot is saved")
+        XCTAssertTrue(viewModel.asksToPay)
+        XCTAssertEqual(viewModel.doneFacts.map(\.label), ["Dates", "Going to", "Your team", "Fee"])
+        XCTAssertEqual(viewModel.stubFacts.map(\.label), ["Pay by", "Payment code"])
+        XCTAssertEqual(viewModel.stubFacts.last?.value, "CD-0187")
+    }
+
+    func testStubFacts_WhenWaitlisted_ShouldNotAskToPay() async {
+        // Arrange
+        let (viewModel, _) = await makeViewModel(id: "behia-full")
+        viewModel.choose(.team("film"))
+        await viewModel.continueTapped()
+        fillDetails(viewModel)
+
+        // Act
+        await viewModel.continueTapped()
+
+        // Assert
+        XCTAssertEqual(viewModel.doneTitle, "You're on the waiting list")
+        XCTAssertFalse(viewModel.asksToPay)
+        XCTAssertEqual(viewModel.stubFacts.map(\.label), ["Status", "If a slot opens"])
+    }
+
     private func dismiss(_ presenter: UIViewController) async {
         await withCheckedContinuation { done in
             presenter.dismiss(animated: false) { done.resume() }
