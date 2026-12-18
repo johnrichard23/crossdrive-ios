@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Add your receipt" : {
+      "comment" : "The title of the choice for adding a payment receipt."
+    },
+    "Choose a screenshot" : {
+      "comment" : "Picks a payment receipt from Photos."
+    },
+    "Choose a PDF" : {
+      "comment" : "Picks a payment receipt PDF from Files."
+    },
+    "Receipt" : {
+      "comment" : "The label of the payment receipt row."
+    },
+    "Needed before you send it" : {
+      "comment" : "Says a receipt is needed before marking the payment sent."
+    },
+    "Added" : {
+      "comment" : "Says a screenshot receipt is added."
+    },
+    "Add" : {
+      "comment" : "A button that adds a payment receipt."
+    },
+    "Add a receipt" : {
+      "comment" : "VoiceOver label for the button that adds a payment receipt."
+    },
+    "Change the receipt" : {
+      "comment" : "VoiceOver label for the button that replaces the payment receipt."
+    },
+    "That picture didn't work. Choose another screenshot." : {
+      "comment" : "Shown when a chosen receipt picture cannot be read."
+    },
+    "Choose a PDF smaller than 10 MB." : {
+      "comment" : "Shown when a chosen receipt file is not a PDF or is too large."
+    },
+    "That file didn't open. Try another one." : {
+      "comment" : "Shown when a chosen receipt file cannot be opened."
+    },
     "Your ticket for %@" : {
       "comment" : "VoiceOver label for the Done ticket; the argument is the trip's name."
     },

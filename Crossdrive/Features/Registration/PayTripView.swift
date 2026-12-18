@@ -1,7 +1,9 @@
 import DataLayer
 import DesignSystem
 import Photos
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// "Pay for the trip". The app never takes the payment:
 /// it shows CrossDrive's own QR code, the amount and the message to write,
@@ -11,6 +13,10 @@ struct PayTripView: View {
     private let onDone: () -> Void
 
     @State private var showsGCash = false
+    @State private var asksForReceipt = false
+    @State private var picksPhoto = false
+    @State private var picksPDF = false
+    @State private var photoItem: PhotosPickerItem?
 
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -56,6 +62,20 @@ struct PayTripView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.loadQR(maxPixels: Int(Self.qrSide * displayScale)) }
         .dsToast($viewModel.toast)
+        .confirmationDialog(
+            "Add your receipt",
+            isPresented: $asksForReceipt,
+            titleVisibility: .visible
+        ) {
+            Button("Choose a screenshot") { picksPhoto = true }
+            Button("Choose a PDF") { picksPDF = true }
+        }
+        .photosPicker(isPresented: $picksPhoto, selection: $photoItem, matching: .images)
+        .fileImporter(isPresented: $picksPDF, allowedContentTypes: [.pdf]) { result in
+            guard case let .success(url) = result else { return viewModel.receiptFailed() }
+            Task { await viewModel.attachPDF(at: url) }
+        }
+        .task(id: photoItem) { await addPhoto() }
         .sensoryFeedback(.success, trigger: viewModel.progress) { _, progress in progress == .sent }
     }
 
@@ -144,6 +164,10 @@ struct PayTripView: View {
                 Divider().overlay(theme.separator)
                 copyRow(label: "GCash number", value: gcash)
             }
+            if viewModel.progress == .toPay {
+                Divider().overlay(theme.separator)
+                PaymentReceiptRow(viewModel: viewModel) { asksForReceipt = true }
+            }
         }
         .background(theme.surface, in: DesignSystem.Radius.shape(18))
         .overlay { DesignSystem.Radius.shape(18).strokeBorder(theme.border, lineWidth: 1) }
@@ -217,6 +241,18 @@ struct PayTripView: View {
         .padding(.vertical, 10)
     }
 
+    // MARK: - Receipt
+
+    private func addPhoto() async {
+        guard let item = photoItem else { return }
+        defer { photoItem = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self) else {
+            viewModel.receiptFailed()
+            return
+        }
+        await viewModel.attachPhoto(data)
+    }
+
     // MARK: - Buttons
 
     private var buttons: some View {
@@ -232,6 +268,7 @@ struct PayTripView: View {
                 }
                 Button("I've sent it") { Task { await viewModel.markSent() } }
                     .buttonStyle(.ds(.primary, isLoading: viewModel.isSending))
+                    .disabled(viewModel.receipt == nil || viewModel.isAddingReceipt)
                 Button("Pay later") { dismiss() }
                     .buttonStyle(.ds(.plain))
             } else {
