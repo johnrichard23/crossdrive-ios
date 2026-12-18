@@ -95,9 +95,7 @@ struct RegistrationView: View {
         case .details:
             RegistrationDetailsStep(viewModel: viewModel)
         case .done:
-            RegistrationDoneStep(viewModel: viewModel) {
-                payViewModel = viewModel.payViewModel()
-            }
+            RegistrationDoneStep(viewModel: viewModel)
         }
     }
 
@@ -167,11 +165,20 @@ struct RegistrationView: View {
             .padding(.vertical, 12)
             .background(.regularMaterial)
         } else if viewModel.isDone {
-            Button("Go to My trip") { onClose(true) }
-                .buttonStyle(.ds(.primary))
-                .screenMargins()
-                .padding(.vertical, 12)
-                .background(.regularMaterial)
+            VStack(spacing: 4) {
+                if viewModel.asksToPay {
+                    Button("See how to pay") { payViewModel = viewModel.payViewModel() }
+                        .buttonStyle(.ds(.primary))
+                    Button("Done") { onClose(true) }
+                        .buttonStyle(.ds(.plain))
+                } else {
+                    Button("Done") { onClose(true) }
+                        .buttonStyle(.ds(.primary))
+                }
+            }
+            .screenMargins()
+            .padding(.vertical, 12)
+            .background(.regularMaterial)
         }
     }
 }
