@@ -13,8 +13,6 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
     /// Something left to do before the trip, in the order it is shown.
     enum ToDo: Hashable, Sendable {
         case fee(Money, payBy: Date?)
-        case permit(name: String)
-        case waiver
     }
 
     struct TripSummary: Codable, Hashable, Sendable {
@@ -43,11 +41,6 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
     struct Team: Codable, Hashable, Sendable {
         var id: String
         var name: String
-    }
-
-    struct Permit: Codable, Hashable, Sendable {
-        var name: String
-        var signed: Bool
     }
 
     struct BringItem: Identifiable, Codable, Hashable, Sendable {
@@ -81,9 +74,7 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
     let id: Event.ID
     let registrationID: String
     var status: Status
-    var waiverSigned: Bool
     var paid: Bool
-    var permit: Permit?
     var event: TripSummary
     var meetup: Meetup?
     var lead: Lead?
@@ -105,12 +96,6 @@ struct MyTrip: Identifiable, Codable, Hashable, Sendable {
         var toDos: [ToDo] = []
         if !paid, let fee = event.fee {
             toDos.append(.fee(fee, payBy: event.payBy))
-        }
-        if let permit, !permit.signed {
-            toDos.append(.permit(name: permit.name))
-        }
-        if !waiverSigned {
-            toDos.append(.waiver)
         }
         return toDos
     }

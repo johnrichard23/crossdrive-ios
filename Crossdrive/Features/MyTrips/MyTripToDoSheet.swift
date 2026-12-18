@@ -3,8 +3,7 @@ import DesignSystem
 import SwiftUI
 
 /// "Before you go": what is still open for this trip. The fee row hands over
-/// to the Pay screen on My trip; the permit and waiver rows only say where
-/// things stand.
+/// to the Pay screen on My trip.
 struct MyTripToDoSheet: View {
     let trip: MyTrip
     /// The fee row was tapped. My trip closes the sheet and opens Pay.
@@ -37,12 +36,6 @@ struct MyTripToDoSheet: View {
                 }
                 .background(theme.surface, in: DesignSystem.Radius.shape(16))
                 .overlay(DesignSystem.Radius.shape(16).stroke(theme.separator, lineWidth: 1))
-
-                if trip.waiverSigned {
-                    Label { Text("Waiver signed") } icon: { DSIcon(.check, role: .subheadline) }
-                        .textRole(.subheadline)
-                        .foregroundStyle(theme.success)
-                }
             }
             .screenMargins()
             .padding(.top, 12)
@@ -58,10 +51,6 @@ struct MyTripToDoSheet: View {
                 content(toDo, icon: .peso, showsChevron: true)
             }
             .buttonStyle(.plain)
-        case .permit:
-            content(toDo, icon: .people, showsChevron: false)
-        case .waiver:
-            content(toDo, icon: .bible, showsChevron: false)
         }
     }
 
@@ -140,8 +129,7 @@ struct MyTripPayLoader: View {
         RegistrationResult(
             id: trip.registrationID,
             status: trip.status == .waitlisted ? .waitlisted : .pending,
-            reference: nil,
-            isPermitWaiting: trip.permit.map { !$0.signed } ?? false
+            reference: nil
         )
     }
 }

@@ -109,8 +109,6 @@ extension MyTrip.ToDo {
     var title: String {
         switch self {
         case .fee: String(localized: "Trip fee not paid yet")
-        case .permit: String(localized: "Guardian permit waiting")
-        case .waiver: String(localized: "Waiver not signed yet")
         }
     }
 
@@ -123,19 +121,13 @@ extension MyTrip.ToDo {
             } else {
                 money.formatted
             }
-        case let .permit(name):
-            String(localized: "\(name) hasn't signed yet.")
-        case .waiver:
-            String(localized: "Sign it before you board. It takes a minute.")
         }
     }
 
-    /// The banner's second line names each open item: "Trip fee and guardian permit".
+    /// The banner's second line names each open item: "Trip fee".
     var shortName: String {
         switch self {
         case .fee: String(localized: "Trip fee")
-        case .permit: String(localized: "guardian permit")
-        case .waiver: String(localized: "waiver")
         }
     }
 }

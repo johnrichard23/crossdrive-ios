@@ -79,7 +79,7 @@ struct CDStepRow: View {
 }
 
 #Preview {
-    CDStepRow(titles: ["Role", "Details", "Waiver", "Done"], current: 1)
+    CDStepRow(titles: ["Role", "Details", "Done"], current: 1)
         .padding()
         .theme(.crossdrive)
 }

@@ -40,6 +40,12 @@ struct RegistrationView: View {
                 }
                 // Each step starts at its top, not where the last one was scrolled to.
                 .onChange(of: viewModel.stepIndex) { scroller.scrollTo(Self.top, anchor: .top) }
+                // A failed send's reason sits under the last field: show it and read it out.
+                .onChange(of: viewModel.sendState) { _, state in
+                    guard case let .failed(message) = state else { return }
+                    scroller.scrollTo(Self.sendError, anchor: .bottom)
+                    AccessibilityNotification.Announcement(message).post()
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .background(theme.background)
@@ -69,6 +75,8 @@ struct RegistrationView: View {
     }
 
     private static let top = "top"
+    /// Marks the send error on Details, so the view can scroll to it.
+    static let sendError = "sendError"
 
     private var title: String {
         viewModel.detail.event.kind == .camp
@@ -82,10 +90,10 @@ struct RegistrationView: View {
         switch viewModel.step {
         case .role:
             RegistrationRoleStep(viewModel: viewModel)
+        case .details where viewModel.sendState == .lastSlotTaken:
+            RegistrationLastSlotStep(viewModel: viewModel)
         case .details:
             RegistrationDetailsStep(viewModel: viewModel)
-        case .waiver:
-            RegistrationWaiverStep(viewModel: viewModel)
         case .done:
             RegistrationDoneStep(viewModel: viewModel) {
                 payViewModel = viewModel.payViewModel()
@@ -125,11 +133,13 @@ struct RegistrationView: View {
     }
 
     private var buttonTitle: LocalizedStringKey {
-        guard viewModel.step == .waiver else { return "Continue" }
+        guard viewModel.isLastFormStep else { return "Continue" }
         if case .failed = viewModel.sendState {
             return "Try again"
         }
-        return "Sign and continue"
+        return viewModel.joinsWaitlist
+            ? "Join the waiting list"
+            : "Register for \(viewModel.detail.event.title)"
     }
 
     @ViewBuilder private var bottomButton: some View {

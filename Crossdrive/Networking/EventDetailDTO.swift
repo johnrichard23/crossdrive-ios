@@ -11,12 +11,11 @@ struct EventDetailDTO: Codable, Sendable {
     var bringList: [String]?
     var registration: MeDTO?
     var meetup: MeetupDTO?
-    var waiver: WaiverDTO?
     var pay: PayDTO?
 
     enum CodingKeys: String, CodingKey {
         case event, summary, background, photos, roles, people, location, covers
-        case notCovered, bringList, meetup, waiver, pay
+        case notCovered, bringList, meetup, pay
         case registration = "me"
     }
 
@@ -26,11 +25,6 @@ struct EventDetailDTO: Codable, Sendable {
         var summary: String?
         var icon: String?
         var slotsLeft: Int?
-    }
-
-    struct WaiverDTO: Codable, Sendable {
-        var text: String?
-        var pdfUrl: String?
     }
 
     struct PayDTO: Codable, Sendable {
@@ -53,7 +47,6 @@ struct EventDetailDTO: Codable, Sendable {
 
     struct MeDTO: Codable, Sendable {
         var status: String?
-        var waiverSigned: Bool?
         var paid: Bool?
         var cancelNote: String?
     }

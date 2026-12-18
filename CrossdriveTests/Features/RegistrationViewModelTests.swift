@@ -33,7 +33,7 @@ final class RegistrationViewModelTests: XCTestCase {
         let (viewModel, client) = await makeViewModel()
 
         // Act
-        try await fillAndSign(viewModel)
+        try await fillAndRegister(viewModel)
 
         // Assert
         XCTAssertEqual(viewModel.step, .done)
@@ -56,7 +56,7 @@ final class RegistrationViewModelTests: XCTestCase {
             }
             return try await SampleStub.handle(endpoint)
         }
-        try await fillToWaiver(viewModel)
+        try await fillToDetails(viewModel)
 
         // Act
         let first = Task { await viewModel.continueTapped() }
@@ -81,7 +81,7 @@ final class RegistrationViewModelTests: XCTestCase {
             }
             return try await SampleStub.handle(endpoint)
         }
-        try await fillToWaiver(viewModel)
+        try await fillToDetails(viewModel)
         let typed = viewModel.form
 
         // Act
@@ -103,7 +103,7 @@ final class RegistrationViewModelTests: XCTestCase {
     func testRegister_WhenTheLastSlotIsTaken_ShouldOfferTheWaitingListAndJoinIt() async throws {
         // Arrange
         let (viewModel, client) = await makeViewModel(id: "behia-lastslot")
-        try await fillToWaiver(viewModel)
+        try await fillToDetails(viewModel)
 
         // Act
         await viewModel.continueTapped()
@@ -121,13 +121,38 @@ final class RegistrationViewModelTests: XCTestCase {
     func testBack_WhenTheLastSlotWasTaken_ShouldClearItSoTheStepCanContinue() async throws {
         // Arrange
         let (viewModel, _) = await makeViewModel(id: "behia-lastslot")
-        try await fillToWaiver(viewModel)
+        try await fillToDetails(viewModel)
         await viewModel.continueTapped()
 
         // Act
         viewModel.back()
 
         // Assert
+        XCTAssertEqual(
+            viewModel.step,
+            .details,
+            "back from the last-slot screen shows the form again"
+        )
+        XCTAssertEqual(viewModel.sendState, .idle)
+    }
+
+    func testBack_WhenTheLastSlotWasTakenOnACamp_ShouldReturnToDetails() async {
+        // Arrange
+        let (viewModel, _) = await makeViewModel(id: "camp-feb") { endpoint in
+            if endpoint.method == .post {
+                return .json(#"{"message": "Full"}"#, status: 409)
+            }
+            return try await SampleStub.handle(endpoint)
+        }
+        fillDetails(viewModel)
+        await viewModel.continueTapped()
+        let previous = viewModel.previousStep
+
+        // Act
+        viewModel.back()
+
+        // Assert
+        XCTAssertEqual(previous, .details)
         XCTAssertEqual(viewModel.step, .details)
         XCTAssertEqual(viewModel.sendState, .idle)
     }
@@ -135,7 +160,7 @@ final class RegistrationViewModelTests: XCTestCase {
     func testPayViewModel_WhenAskedTwice_ShouldBeTheSameOneSoSentIsKept() async throws {
         // Arrange
         let (viewModel, _) = await makeViewModel()
-        try await fillAndSign(viewModel)
+        try await fillAndRegister(viewModel)
 
         // Act
         let first = viewModel.payViewModel()
@@ -155,7 +180,7 @@ final class RegistrationViewModelTests: XCTestCase {
         // Act: present the sheet at its Done step, push Pay on top, then dismiss it.
         do {
             let (viewModel, _) = await makeViewModel()
-            try await fillAndSign(viewModel)
+            try await fillAndRegister(viewModel)
             let pay = try XCTUnwrap(viewModel.payViewModel())
             let sheet = UIHostingController(rootView: RegistrationView(viewModel: viewModel) { _ in
             }
@@ -189,16 +214,55 @@ final class RegistrationViewModelTests: XCTestCase {
         // Act
         fillDetails(viewModel)
         await viewModel.continueTapped()
-        viewModel.form.signature = "Joy Bañares"
-        await viewModel.continueTapped()
 
         // Assert
-        XCTAssertEqual(viewModel.steps, [.details, .waiver, .done])
+        XCTAssertEqual(viewModel.steps, [.details, .done])
         XCTAssertEqual(viewModel.step, .done)
         let body = try XCTUnwrap(client.requests.last?.body.flatMap {
             try JSONSerialization.jsonObject(with: $0) as? [String: Any]
         })
         XCTAssertNil(body["role"])
+    }
+
+    func testRegister_WhenAlreadyRegistered_ShouldShowTheServersWords() async throws {
+        // Arrange
+        let (viewModel, _) = await makeViewModel { endpoint in
+            if endpoint.method == .post {
+                return .json(
+                    #"{"message": "You're already registered for this trip."}"#,
+                    status: 400
+                )
+            }
+            return try await SampleStub.handle(endpoint)
+        }
+        try await fillToDetails(viewModel)
+
+        // Act
+        await viewModel.continueTapped()
+
+        // Assert
+        guard case let .failed(message) = viewModel.sendState
+        else { return XCTFail("expected a failed send, got \(viewModel.sendState)") }
+        XCTAssertTrue(message.hasPrefix("You're already registered for this trip."))
+        XCTAssertEqual(viewModel.step, .details)
+    }
+
+    func testRegister_WhenSent_ShouldNotSendWaiverOrGuardianFields() async throws {
+        // Arrange
+        let (viewModel, client) = await makeViewModel()
+        try await fillToDetails(viewModel)
+
+        // Act
+        await viewModel.continueTapped()
+
+        // Assert
+        let body = try XCTUnwrap(client.requests.last?.body.flatMap {
+            try JSONSerialization.jsonObject(with: $0) as? [String: Any]
+        })
+        for dropped in ["signature", "isMinor", "guardianName", "guardianPhone"] {
+            XCTAssertNil(body[dropped], dropped)
+        }
+        XCTAssertEqual(viewModel.step, .done)
     }
 
     func testHasUnsavedChanges_WhenSomethingIsTypedAndBeforeRegistering_ShouldBeTrue() async {
@@ -265,17 +329,15 @@ final class RegistrationViewModelTests: XCTestCase {
         viewModel.form.emergencyMobile = "0917 555 0199"
     }
 
-    private func fillToWaiver(_ viewModel: RegistrationViewModel) async throws {
+    private func fillToDetails(_ viewModel: RegistrationViewModel) async throws {
         viewModel.choose(.team("film"))
         await viewModel.continueTapped()
         fillDetails(viewModel)
-        await viewModel.continueTapped()
-        viewModel.form.signature = "Joy Bañares"
-        XCTAssertEqual(viewModel.step, .waiver)
+        XCTAssertEqual(viewModel.step, .details)
     }
 
-    private func fillAndSign(_ viewModel: RegistrationViewModel) async throws {
-        try await fillToWaiver(viewModel)
+    private func fillAndRegister(_ viewModel: RegistrationViewModel) async throws {
+        try await fillToDetails(viewModel)
         await viewModel.continueTapped()
     }
 }

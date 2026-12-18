@@ -25,9 +25,7 @@ struct MyTripMapper: Sendable {
             id: id,
             registrationID: registrationID,
             status: status,
-            waiverSigned: registration.waiverSigned ?? false,
             paid: registration.paid ?? false,
-            permit: registration.permit.flatMap(permit),
             event: event,
             meetup: isGoing ? dto.meetup.flatMap(meetup) : nil,
             lead: dto.lead.flatMap(person),
@@ -77,11 +75,6 @@ struct MyTripMapper: Sendable {
     private func team(_ dto: MyTripDTO.TeamDTO) -> MyTrip.Team? {
         guard let id = nonEmpty(dto.id), let name = nonEmpty(dto.name) else { return nil }
         return MyTrip.Team(id: id, name: name)
-    }
-
-    private func permit(_ dto: MyTripDTO.PermitDTO) -> MyTrip.Permit? {
-        guard let name = nonEmpty(dto.name) else { return nil }
-        return MyTrip.Permit(name: name, signed: dto.signed ?? false)
     }
 
     private func bringItem(_ dto: MyTripDTO.BringDTO) -> MyTrip.BringItem? {

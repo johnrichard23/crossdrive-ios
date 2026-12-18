@@ -148,7 +148,6 @@ final class EventTests: XCTestCase {
         let full = event(capacity: 10, registered: 10)
         let registration = EventRegistration(
             status: .cancelled,
-            waiverSigned: true,
             isPaid: true,
             cancelNote: "Refunded by Dec 20."
         )
@@ -163,7 +162,7 @@ final class EventTests: XCTestCase {
     func testBar_WhenPendingOnAFullTrip_ShouldBePending() {
         // Arrange
         let full = event(capacity: 10, registered: 10)
-        let registration = EventRegistration(status: .pending, waiverSigned: false, isPaid: false)
+        let registration = EventRegistration(status: .pending, isPaid: false)
 
         // Act
         let bar = full.bar(registration: registration)

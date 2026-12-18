@@ -62,9 +62,18 @@ final class RegistrationViewModel {
         step == .done
     }
 
+    /// The step whose button registers: Details, the one before Done.
+    var isLastFormStep: Bool {
+        stepIndex == steps.count - 2
+    }
+
     /// The step to go back to, named on the Back button. `nil` on the first
     /// step and once registered: there is no going back from Done.
     var previousStep: RegistrationStep? {
+        // The last-slot screen covers Details, so Back returns to the form, on a camp too.
+        if sendState == .lastSlotTaken {
+            return .details
+        }
         guard stepIndex > 0, !isDone else { return nil }
         return steps[stepIndex - 1]
     }
@@ -77,7 +86,7 @@ final class RegistrationViewModel {
     /// The errors to show on the current step.
     var errors: [RegistrationForm.Field: String] {
         guard checkedSteps.contains(step) else { return [:] }
-        return form.errors(on: step, kind: detail.event.kind)
+        return form.errors(on: step)
     }
 
     var selectedTeam: EventRole? {
@@ -93,11 +102,11 @@ final class RegistrationViewModel {
         form.role = role
     }
 
-    /// Continue on any step but the waiver; Sign and continue on the waiver.
+    /// Continue on every step but the last before Done, which registers.
     func continueTapped() async {
         checkedSteps.insert(step)
-        guard form.errors(on: step, kind: detail.event.kind).isEmpty else { return }
-        if step == .waiver {
+        guard form.errors(on: step).isEmpty else { return }
+        if isLastFormStep {
             await send()
         } else {
             stepIndex = min(stepIndex + 1, steps.count - 1)
@@ -106,9 +115,12 @@ final class RegistrationViewModel {
 
     func back() {
         guard previousStep != nil, sendState != .sending else { return }
-        stepIndex -= 1
         // A failed send or a taken slot belongs to the step they left.
-        sendState = .idle
+        defer { sendState = .idle }
+        if sendState == .lastSlotTaken {
+            return
+        }
+        stepIndex -= 1
     }
 
     /// The last slot went while they were filling in: join the waiting list
@@ -146,7 +158,6 @@ final class RegistrationViewModel {
             let made = try await api.register(
                 eventID: detail.event.id,
                 form: form,
-                kind: detail.event.kind,
                 waitlist: joinsWaitlist,
                 idempotencyKey: idempotencyKey
             )

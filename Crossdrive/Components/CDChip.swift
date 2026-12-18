@@ -9,7 +9,7 @@ struct CDChip: View {
         case plain
         /// Where the person stands with the trip ("You're going"): the soft purple.
         case status
-        /// Something to do ("Waiver not signed yet").
+        /// Something to do ("Trip fee not paid yet").
         case warning
         /// Waiting on someone else ("Waiting for a coordinator to confirm").
         case pending
@@ -53,7 +53,7 @@ struct CDChip: View {
     VStack(alignment: .leading, spacing: 8) {
         CDChip(text: "3 days, 2 nights")
         CDChip(text: "You're going", tone: .status)
-        CDChip(text: "Waiver not signed yet", tone: .warning)
+        CDChip(text: "Trip fee not paid yet", tone: .warning)
     }
     .padding()
 }

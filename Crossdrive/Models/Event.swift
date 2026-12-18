@@ -57,10 +57,7 @@ struct Event: Identifiable, Codable, Hashable, Sendable {
         switch registration?.status {
         case .cancelled: return .cancelled(note: registration?.cancelNote)
         case .going:
-            return .going(
-                paid: registration?.isPaid ?? false,
-                waiverSigned: registration?.waiverSigned ?? false
-            )
+            return .going(paid: registration?.isPaid ?? false)
         case .pending: return .pending
         case .waitlisted: return .waitlisted
         case nil: break

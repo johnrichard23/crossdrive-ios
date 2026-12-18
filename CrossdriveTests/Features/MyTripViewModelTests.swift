@@ -14,7 +14,7 @@ final class MyTripViewModelTests: XCTestCase {
         // Assert
         let trip = try XCTUnwrap(viewModel.state.value)
         XCTAssertEqual(trip.event.name, "Behia Mission Trip")
-        XCTAssertEqual(trip.toDos.count, 2)
+        XCTAssertEqual(trip.toDos.count, 1, "only the fee: no waiver or permit any more")
     }
 
     func testCountdown_WhenCancelled_ShouldBeNil() async {

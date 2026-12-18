@@ -10,7 +10,7 @@ final class EventDetailTests: XCTestCase {
         XCTAssertEqual(detail(status: .waitlisted, full: true).bar, .waitlisted)
         XCTAssertEqual(
             detail(status: .going, full: true).bar,
-            .going(paid: false, waiverSigned: false)
+            .going(paid: false)
         )
     }
 
@@ -182,7 +182,7 @@ final class EventDetailTests: XCTestCase {
             covers: (0 ..< covers).map { EventCover(id: "\($0)", name: "Item", iconKey: nil) },
             notCovered: nil, bringList: [],
             registration: status.map {
-                EventRegistration(status: $0, waiverSigned: false, isPaid: false)
+                EventRegistration(status: $0, isPaid: false)
             },
             meetup: nil
         )

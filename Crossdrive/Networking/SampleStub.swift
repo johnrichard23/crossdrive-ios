@@ -11,7 +11,7 @@ enum SampleStub {
     /// going, `-stub-home-cancelled` for one whose trip was cancelled.
     static func homeJSON(going: Bool = false, cancelled: Bool = false) -> String {
         let registration = cancelled ? cancelledMe
-            : going ? #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
+            : going ? #""me": {"status": "going", "paid": false},"#
             : ""
         let meetup = going || cancelled ? behiaMeetup : ""
         // The going and cancelled trips have the ids My trips and Trip detail use for them.
@@ -83,11 +83,7 @@ enum SampleStub {
         }
     }
 
-    /// Placeholder waiver words until CrossDrive sends the real text.
-    private static let waiverAndPay = #"""
-    "waiver": {"text": "[The waiver text from CrossDrive Missions goes here: travel by boat, activities \#
-    with children, medical care on the island, photos and consent, and who to contact. We still need this \#
-    from CrossDrive Missions.]"},
+    private static let pay = #"""
     "pay": {"qrUrl": "https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=CrossDrive%20sample%20QR", \#
     "gcash": "0917 000 0000"},
     """#
@@ -106,7 +102,7 @@ enum SampleStub {
       "covers": [{"id": "meals", "name": "Meals", "icon": "meals"},
                  {"id": "stay", "name": "Stay", "icon": "stay"}],
       "bringList": ["Bible and notebook", "Water bottle", "Clothes for three days"],
-      \(waiverAndPay)
+      \(pay)
       "photos": []
     }
     """
@@ -120,20 +116,19 @@ enum SampleStub {
         if endpoint.path.hasPrefix("events/behia-lastslot/"), !waitlist {
             return .json(#"{"message": "The last slot was just taken."}"#, status: 409)
         }
-        let permit = (fields?["guardianPhone"] as? String) == nil ? "null" : #""waiting""#
         let status = waitlist ? "waitlisted" : "pending"
         return .json(
-            #"{"id": "reg-1", "status": "\#(status)", "reference": "CD-0187", "permit": \#(permit)}"#,
+            #"{"id": "reg-1", "status": "\#(status)", "reference": "CD-0187"}"#,
             status: 201
         )
     }
 
-    private static let goingMe = #""me": {"status": "going", "waiverSigned": false, "paid": false},"#
+    private static let goingMe = #""me": {"status": "going", "paid": false},"#
     /// Pending: the meetup the stub still sends must not reach the screen.
-    private static let pendingMe = #""me": {"status": "pending", "waiverSigned": true, "paid": false},"#
+    private static let pendingMe = #""me": {"status": "pending", "paid": false},"#
     /// Cancelled: the meetup the stub still sends must not reach the screen.
     private static let cancelledMe =
-        #""me": {"status": "cancelled", "waiverSigned": true, "paid": true, "#
+        #""me": {"status": "cancelled", "paid": true, "#
             + #""cancelNote": "The boat permit was refused. Your ₱1,500 is returned to your GCash by Mar 20."},"#
     private static let behiaMeetup = #""meetup": {"point": "Magallanes port", "time": "5:30 AM"},"#
 
@@ -175,7 +170,7 @@ enum SampleStub {
              "icon": "logistics", "slotsLeft": 0}
           ],
           "bringList": ["Bible and notebook", "Water bottle", "Towel and slippers", "Light rain jacket"],
-          \(waiverAndPay)
+          \(pay)
           \(registration)
           \(meetup)
           "photos": []

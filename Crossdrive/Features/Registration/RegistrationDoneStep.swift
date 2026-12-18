@@ -1,8 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// "You're registered": the trip and its status, the
-/// guardian's permit, the trip chat, and how to pay.
+/// "You're registered": the trip and its status, the trip chat, and how to pay.
 struct RegistrationDoneStep: View {
     let viewModel: RegistrationViewModel
     let onSeeHowToPay: () -> Void
@@ -31,9 +30,6 @@ struct RegistrationDoneStep: View {
                 }
             }
             tripCard
-            if viewModel.result?.isPermitWaiting == true {
-                permit
-            }
             if !isWaitlisted {
                 chat
                 if let fee = event.fee {
@@ -80,15 +76,6 @@ struct RegistrationDoneStep: View {
         .clipShape(DesignSystem.Radius.shape(20))
         .overlay { DesignSystem.Radius.shape(20).strokeBorder(theme.border, lineWidth: 1) }
         .accessibilityElement(children: .combine)
-    }
-
-    private var permit: some View {
-        card {
-            Text("Permit waiting").textRole(.headline, emphasized: true)
-            Text(String(localized: "\(viewModel.form.guardianName) hasn't signed yet."))
-                .textRole(.subheadline)
-                .foregroundStyle(theme.labelSecondary)
-        }
     }
 
     private var chat: some View {

@@ -81,7 +81,7 @@ struct EventPinnedBar: View {
             )
         case .closed:
             return Content(title: "Registration closed", note: nil, action: nil)
-        case let .going(paid, _):
+        case let .going(paid):
             return Content(
                 title: price,
                 note: paid ? "Paid" : "Not paid yet",
