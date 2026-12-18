@@ -64,21 +64,32 @@ struct MyTripMeetCard: View {
 /// `inset` is the card's side padding, so the line and notches reach its edges.
 struct TicketEdge: View {
     var inset: CGFloat = 0
+    var line: Color = CDColor.pineDivider
 
     @Environment(\.theme) private var theme
 
     var body: some View {
         Line()
-            .stroke(CDColor.pineDivider, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+            .stroke(line, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             .frame(height: 1.5)
             .padding(.horizontal, -inset)
-            .overlay(alignment: .leading) { notch.offset(x: -inset - 9) }
-            .overlay(alignment: .trailing) { notch.offset(x: inset + 9) }
+            // Only the half on the card is drawn, so the card's shadow stays whole.
+            .overlay(alignment: .leading) {
+                notch.mask(alignment: .trailing) { Rectangle().frame(width: 9) }
+                    .offset(x: -inset - 9)
+            }
+            .overlay(alignment: .trailing) {
+                notch.mask(alignment: .leading) { Rectangle().frame(width: 9) }
+                    .offset(x: inset + 9)
+            }
             .accessibilityHidden(true)
     }
 
     private var notch: some View {
-        Circle().fill(theme.background).frame(width: 18, height: 18)
+        // The inner shadow makes the notch read as cut out of the card, not drawn on it.
+        Circle()
+            .fill(theme.background.shadow(.inner(color: .black.opacity(0.10), radius: 1.5, y: 1)))
+            .frame(width: 18, height: 18)
     }
 }
 
