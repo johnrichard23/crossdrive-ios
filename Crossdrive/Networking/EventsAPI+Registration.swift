@@ -8,14 +8,13 @@ extension EventsAPI {
     func register(
         eventID: Event.ID,
         form: RegistrationForm,
-        kind: EventKind,
         waitlist: Bool,
         idempotencyKey: String
     ) async throws -> RegistrationResult {
         let reply: RegistrationReplyDTO = try await client.send(
             .post(
                 "events/\(Self.pathSegment(eventID))/registrations",
-                body: RegistrationBody(form: form, kind: kind, waitlist: waitlist),
+                body: RegistrationBody(form: form, waitlist: waitlist),
                 headers: ["Idempotency-Key": idempotencyKey]
             )
         )
@@ -23,8 +22,7 @@ extension EventsAPI {
         return RegistrationResult(
             id: id,
             status: reply.status == "waitlisted" ? .waitlisted : .pending,
-            reference: reply.reference.flatMap { $0.isEmpty ? nil : $0 },
-            isPermitWaiting: reply.permit == "waiting"
+            reference: reply.reference.flatMap { $0.isEmpty ? nil : $0 }
         )
     }
 
@@ -47,7 +45,6 @@ private struct RegistrationReplyDTO: Decodable {
     var id: String?
     var status: String?
     var reference: String?
-    var permit: String?
 }
 
 /// Numbers go up as "09…" whatever the person typed; empty optional text is left out.
@@ -55,16 +52,12 @@ private struct RegistrationBody: Encodable {
     var role: String?
     var phone: String
     var messenger: String?
-    var isMinor: Bool
     var emergencyName: String
     var emergencyPhone: String
     var notes: String?
-    var signature: String
-    var guardianName: String?
-    var guardianPhone: String?
     var waitlist: Bool
 
-    init(form: RegistrationForm, kind: EventKind, waitlist: Bool) {
+    init(form: RegistrationForm, waitlist: Bool) {
         switch form.role {
         case .anywhere: role = "anywhere"
         case let .team(id): role = id
@@ -72,13 +65,9 @@ private struct RegistrationBody: Encodable {
         }
         phone = PhilippineMobile.normalized(form.mobile) ?? form.mobile
         messenger = form.messengerName.nonEmpty
-        isMinor = kind == .trip && form.isMinor
         emergencyName = form.emergencyName.trimmingCharacters(in: .whitespacesAndNewlines)
         emergencyPhone = PhilippineMobile.normalized(form.emergencyMobile) ?? form.emergencyMobile
         notes = form.notes.nonEmpty
-        signature = form.signature.trimmingCharacters(in: .whitespacesAndNewlines)
-        guardianName = form.guardianName.nonEmpty
-        guardianPhone = form.guardianMobile.nonEmpty.map { PhilippineMobile.normalized($0) ?? $0 }
         self.waitlist = waitlist
     }
 }

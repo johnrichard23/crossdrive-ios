@@ -20,7 +20,6 @@ final class MyTripMapperTests: XCTestCase {
         XCTAssertEqual(trip.meetup?.point, "Magallanes port")
         XCTAssertEqual(trip.lead, MyTrip.Lead(name: "Mark", phone: "09171234567"))
         XCTAssertEqual(trip.team, MyTrip.Team(id: "film", name: "Film crew"))
-        XCTAssertEqual(trip.permit, MyTrip.Permit(name: "Maria Bañares", signed: false))
         XCTAssertEqual(trip.bring.map(\.title), ["Water bottle", "Hat and sunscreen", "Valid ID"])
         XCTAssertEqual(trip.packed, ["water"])
         XCTAssertEqual(trip.packedCount, 1)
@@ -179,7 +178,7 @@ final class MyTripMapperTests: XCTestCase {
         XCTAssertEqual(trip.toDos, [])
     }
 
-    func testToDos_WhenUnpaidAndPermitWaiting_ShouldListFeeThenPermit() throws {
+    func testToDos_WhenUnpaid_ShouldListOnlyTheFee() throws {
         // Arrange
         let trip = try XCTUnwrap(mapper.trips(from: decode("[\(Self.behia)]")).first)
 
@@ -189,7 +188,6 @@ final class MyTripMapperTests: XCTestCase {
         // Assert
         XCTAssertEqual(toDos, [
             .fee(Money(amountMinor: 150_000, currency: "PHP"), payBy: trip.event.payBy),
-            .permit(name: "Maria Bañares"),
         ])
     }
 
@@ -222,8 +220,7 @@ final class MyTripMapperTests: XCTestCase {
     }
 
     static let behia = #"""
-    {"registration": {"id": "reg-1", "status": "going", "waiverSigned": true, "paid": false,
-                      "permit": {"name": "Maria Bañares", "signed": false}},
+    {"registration": {"id": "reg-1", "status": "going", "paid": false},
      "event": {"id": "behia", "kind": "trip", "name": "Behia Mission Trip",
                "startsAt": "2026-12-12T05:30:00+08:00", "endsAt": "2026-12-14T18:00:00+08:00",
                "fee": {"amountMinor": 150000, "currency": "PHP"}, "payBy": "2026-12-12T00:00:00+08:00"},

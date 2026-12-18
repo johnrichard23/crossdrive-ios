@@ -5,13 +5,12 @@ import Foundation
 enum RegistrationStep: Hashable, Sendable {
     case role
     case details
-    case waiver
     case done
 
     static func steps(for kind: EventKind) -> [RegistrationStep] {
         switch kind {
-        case .trip: [.role, .details, .waiver, .done]
-        case .camp: [.details, .waiver, .done]
+        case .trip: [.role, .details, .done]
+        case .camp: [.details, .done]
         }
     }
 
@@ -20,7 +19,6 @@ enum RegistrationStep: Hashable, Sendable {
         switch self {
         case .role: String(localized: "Role")
         case .details: String(localized: "Details")
-        case .waiver: String(localized: "Waiver")
         case .done: String(localized: "Done")
         }
     }
@@ -36,34 +34,18 @@ struct RegistrationForm: Equatable, Sendable {
     }
 
     enum Field: Hashable, Sendable {
-        case role, mobile, emergencyName, emergencyMobile, signature, guardianName, guardianMobile
+        case role, mobile, emergencyName, emergencyMobile
     }
 
     var role: Role?
     var mobile = ""
     var messengerName = ""
-    var isMinor = false
     var emergencyName = ""
     var emergencyMobile = ""
     var notes = ""
-    var signature = ""
-    var guardianName = ""
-    var guardianMobile = ""
-
-    /// "Signed today, Nov 25, 2026." under the signature line.
-    static func signedLabel(on date: Date) -> String {
-        let day = date.formatted(.dateTime.month(.abbreviated).day().year())
-        return String(localized: "Signed today, \(day).")
-    }
-
-    /// A minor on a trip needs a parent or guardian; on a camp the permit is
-    /// optional (camps are for adults).
-    func needsGuardian(for kind: EventKind) -> Bool {
-        kind == .trip && isMinor
-    }
 
     /// The problems on one step, by field. Empty means the step can go on.
-    func errors(on step: RegistrationStep, kind: EventKind) -> [Field: String] {
+    func errors(on step: RegistrationStep) -> [Field: String] {
         var errors: [Field: String] = [:]
         switch step {
         case .role:
@@ -76,18 +58,6 @@ struct RegistrationForm: Equatable, Sendable {
                 errors[.emergencyName] = String(localized: "Enter who we should call.")
             }
             errors[.emergencyMobile] = PhilippineMobile.problem(with: emergencyMobile)
-        case .waiver:
-            if signature.trimmed.isEmpty {
-                errors[.signature] = String(localized: "Type your full name to sign the waiver.")
-            }
-            let hasGuardian = !guardianName.trimmed.isEmpty || !guardianMobile.trimmed.isEmpty
-            if needsGuardian(for: kind) || hasGuardian {
-                if guardianName.trimmed.isEmpty {
-                    errors[.guardianName] =
-                        String(localized: "Enter your parent or guardian's name.")
-                }
-                errors[.guardianMobile] = PhilippineMobile.problem(with: guardianMobile)
-            }
         case .done:
             break
         }
@@ -107,8 +77,6 @@ struct RegistrationResult: Equatable, Sendable {
     var status: Status
     /// The code a person writes in the payment message ("CD-0187").
     var reference: String?
-    /// A parent or guardian was texted a permit and hasn't signed yet.
-    var isPermitWaiting: Bool
 }
 
 /// A Philippine mobile number: 11 digits starting with 09. "+63 917…" and

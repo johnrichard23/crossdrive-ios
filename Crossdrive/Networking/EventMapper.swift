@@ -48,7 +48,6 @@ struct EventMapper: Sendable {
             registration: registration,
             // The meeting point is for people who are going, whatever the server sent.
             meetup: registration?.status == .going ? dto.meetup.flatMap(meetup) : nil,
-            waiver: dto.waiver.flatMap(waiver),
             pay: dto.pay.flatMap(pay)
         )
     }
@@ -62,11 +61,6 @@ struct EventMapper: Sendable {
             iconKey: dto.icon,
             slotsLeft: dto.slotsLeft.map { max($0, 0) }
         )
-    }
-
-    private func waiver(_ dto: EventDetailDTO.WaiverDTO) -> EventWaiver? {
-        guard let text = dto.text, !text.isEmpty else { return nil }
-        return EventWaiver(text: text, pdfURL: dto.pdfUrl.flatMap(Self.httpsURL))
     }
 
     /// The QR code must come over HTTPS; anything else is dropped rather than shown.
@@ -111,7 +105,6 @@ struct EventMapper: Sendable {
         }
         return EventRegistration(
             status: status,
-            waiverSigned: dto.waiverSigned ?? false,
             isPaid: dto.paid ?? false,
             cancelNote: status == .cancelled ? dto.cancelNote
                 .flatMap { $0.isEmpty ? nil : $0 } : nil

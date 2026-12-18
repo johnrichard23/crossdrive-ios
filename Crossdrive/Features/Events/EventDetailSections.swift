@@ -308,16 +308,14 @@ struct EventBringSection: View {
 
 // MARK: - Going
 
-/// The card for a person who is going: where they stand, where and when to
-/// meet, and what is left. The way into My trip is the pinned bar's button.
+/// The card for a person who is going: where they stand, and where and when to
+/// meet. The way into My trip is the pinned bar's button.
 struct EventGoingCard: View {
     let meetup: EventMeetup?
     /// "Saturday, Dec 12".
     let day: String
     /// "Starts in 16 days".
     let countdown: String?
-    let waiverSigned: Bool
-    let onOpenTrip: () -> Void
 
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -356,34 +354,6 @@ struct EventGoingCard: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text("Meet at \(meetup.point), \(day), \(meetup.time)"))
             }
-
-            if !waiverSigned {
-                divider
-                Button(action: onOpenTrip) {
-                    HStack(spacing: 12) {
-                        tile(
-                            .system("doc.text"),
-                            foreground: CDColor.onHarvestSoft,
-                            fill: CDColor.harvestSoft
-                        )
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Waiver not signed yet").textRole(.body, emphasized: true)
-                            Text("Sign it before you board. It takes a minute.")
-                                .textRole(.subheadline)
-                                .foregroundStyle(theme.labelSecondary)
-                        }
-                        Spacer(minLength: 0)
-                        DSIcon(.chevronRight, role: .subheadline)
-                            .foregroundStyle(theme.labelTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("Opens My trip"))
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.surface, in: DesignSystem.Radius.shape(16))
@@ -411,9 +381,7 @@ struct EventGoingCard: View {
     EventGoingCard(
         meetup: EventMeetup(point: "Magallanes port", time: "5:30 AM"),
         day: "Saturday, Dec 12",
-        countdown: "Starts in 16 days",
-        waiverSigned: false,
-        onOpenTrip: {}
+        countdown: "Starts in 16 days"
     )
     .padding()
     .theme(.crossdrive)

@@ -20,7 +20,7 @@ final class EventMapperTests: XCTestCase {
     func testDetail_WhenPersonIsGoing_ShouldKeepTheMeetup() throws {
         // Arrange
         let json = #"""
-        {"event": \#(event), "me": {"status": "going", "waiverSigned": true, "paid": false},
+        {"event": \#(event), "me": {"status": "going", "paid": false},
          "meetup": {"point": "Magallanes port", "time": "5:30 AM"}}
         """#
 
@@ -29,7 +29,7 @@ final class EventMapperTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(detail.meetup, EventMeetup(point: "Magallanes port", time: "5:30 AM"))
-        XCTAssertEqual(detail.bar, .going(paid: false, waiverSigned: true))
+        XCTAssertEqual(detail.bar, .going(paid: false))
     }
 
     func testDetail_WhenPartsAreUnreadable_ShouldDropThemAndKeepTheRest() throws {
@@ -117,13 +117,12 @@ final class EventMapperTests: XCTestCase {
 
     private let event = #"{"id": "e", "title": "T", "startsAt": "2026-12-11T22:00:00Z"}"#
 
-    func testDetail_WhenItHasTeamSlotsWaiverAndPay_ShouldKeepThemAndDropAnInsecureQR() throws {
+    func testDetail_WhenItHasTeamSlotsAndPay_ShouldKeepThemAndDropAnInsecureQR() throws {
         // Arrange
         let json = #"""
         {"event": \#(event),
          "roles": [{"id": "film", "name": "Film crew", "slotsLeft": 2},
                    {"id": "logistics", "name": "Logistics", "slotsLeft": -1}],
-         "waiver": {"text": "Waiver words", "pdfUrl": "https://example.com/waiver.pdf"},
          "pay": {"qrUrl": "http://example.com/qr.png", "gcash": "0917 000 0000"}}
         """#
 
@@ -132,8 +131,6 @@ final class EventMapperTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(detail.roles.map(\.slotsLabel), ["2 slots left", "Full"])
-        XCTAssertEqual(detail.waiver?.text, "Waiver words")
-        XCTAssertEqual(detail.waiver?.pdfURL?.absoluteString, "https://example.com/waiver.pdf")
         XCTAssertNil(detail.pay?.qrURL, "a QR code over plain HTTP could be swapped on the way")
         XCTAssertEqual(detail.pay?.gcashNumber, "0917 000 0000")
     }

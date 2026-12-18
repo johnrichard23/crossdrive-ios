@@ -14,6 +14,7 @@ struct RegistrationRoleStep: View {
                 "How will you help?",
                 subtitle: "Pick a team, or let the coordinators place you on the day."
             )
+            DSBanner(String(localized: "Mission trips are for ages 18 and up."))
             card(RegistrationChoice(
                 role: .anywhere,
                 icon: .globe,
@@ -177,10 +178,6 @@ struct RegistrationDetailsStep: View {
                 autocapitalization: .words,
                 autocorrectionDisabled: true
             )
-            if viewModel.detail.event.kind == .trip {
-                Toggle("I'm under 18", isOn: $viewModel.form.isMinor)
-                    .textRole(.body)
-            }
             VStack(alignment: .leading, spacing: 12) {
                 Text("If something happens").textRole(.headline, emphasized: true)
                 DSTextField(
@@ -212,150 +209,20 @@ struct RegistrationDetailsStep: View {
                 helperMessage: String(localized: "Only the trip coordinators see this."),
                 autocorrectionDisabled: true
             )
+            if case let .failed(message) = viewModel.sendState {
+                RegistrationError(message)
+                    .id(RegistrationView.sendError)
+            }
         }
     }
 }
 
-// MARK: - Waiver, and the last slot taken
+// MARK: - The last slot taken
 
-struct RegistrationWaiverStep: View {
-    @Bindable var viewModel: RegistrationViewModel
-
-    @FocusState private var signatureFocused: Bool
-    @FocusState private var guardianNameFocused: Bool
-    @FocusState private var guardianMobileFocused: Bool
-
-    @Environment(\.theme) private var theme
-    @Environment(\.openURL) private var openURL
-
-    private var event: Event {
-        viewModel.detail.event
-    }
+struct RegistrationLastSlotStep: View {
+    let viewModel: RegistrationViewModel
 
     var body: some View {
-        if viewModel.sendState == .lastSlotTaken {
-            lastSlotTaken
-        } else {
-            VStack(alignment: .leading, spacing: 16) {
-                RegistrationHeading(
-                    event.kind == .camp
-                        ? LocalizedStringKey("Sign the waiver, add a permit")
-                        : LocalizedStringKey("Read and sign the waiver")
-                )
-                waiverText
-                if let pdf = viewModel.detail.waiver?.pdfURL {
-                    Button("Download the waiver (PDF)") { openURL(pdf) }
-                        .registrationLink()
-                }
-                signature
-                if event.kind == .camp || viewModel.form.needsGuardian(for: event.kind) {
-                    guardian
-                }
-                if case let .failed(message) = viewModel.sendState {
-                    RegistrationError(message)
-                }
-            }
-        }
-    }
-
-    private var waiverText: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("\(event.title) · \(event.dateRangeLabel)").textRole(
-                    .callout,
-                    emphasized: true
-                )
-                Text(viewModel.detail.waiver?.text
-                    ?? String(localized: "The coordinators will share the waiver before the trip."))
-                    .textRole(.callout)
-                    .foregroundStyle(theme.labelSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-        }
-        .frame(height: 220)
-        .background(theme.surface, in: DesignSystem.Radius.shape(16))
-        .overlay { DesignSystem.Radius.shape(16).strokeBorder(theme.border, lineWidth: 1) }
-        .accessibilityLabel(Text("Waiver text"))
-    }
-
-    private var signature: some View {
-        let error = viewModel.errors[.signature]
-        return VStack(alignment: .leading, spacing: 6) {
-            Text("Sign with your full name").textRole(.subheadline, emphasized: true)
-            TextField("", text: $viewModel.form.signature)
-                .textRole(.title2)
-                .textContentType(.name)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .focused($signatureFocused)
-                .frame(minHeight: 56)
-                .accessibilityLabel(Text("Sign with your full name"))
-                .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .fill(error == nil ? theme.labelPrimary : theme.destructive)
-                        .frame(height: 2)
-                }
-            if let error {
-                RegistrationError(error)
-            } else {
-                Text(signedHelp)
-                    .textRole(.footnote)
-                    .foregroundStyle(theme.labelSecondary)
-            }
-        }
-    }
-
-    private var signedHelp: String {
-        let signed = RegistrationForm.signedLabel(on: .now)
-        guard event.kind == .trip else { return signed }
-        return signed + " " +
-            String(localized: "Under 18? We'll text your parent or guardian to sign too.")
-    }
-
-    private var guardian: some View {
-        let isCamp = event.kind == .camp
-        return VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(isCamp
-                    ? LocalizedStringKey("A parent or guardian will sign a permit")
-                    : LocalizedStringKey("Your parent or guardian signs too"))
-                    .textRole(.headline, emphasized: true)
-                Text(isCamp
-                    ? LocalizedStringKey(
-                        "Camps are for adults. We'll text them a link to sign. You can finish registering now."
-                    )
-                    :
-                    LocalizedStringKey(
-                        "We'll text them a link to sign. You can finish registering now."
-                    ))
-                    .textRole(.footnote)
-                    .foregroundStyle(theme.labelSecondary)
-            }
-            DSTextField(
-                isCamp
-                    ? String(localized: "Parent or guardian's name (optional)")
-                    : String(localized: "Parent or guardian's name"),
-                text: $viewModel.form.guardianName,
-                isFocused: $guardianNameFocused,
-                errorMessage: viewModel.errors[.guardianName],
-                autocapitalization: .words
-            )
-            DSTextField(
-                String(localized: "Their mobile number"),
-                placeholder: "0917 123 4567",
-                text: $viewModel.form.guardianMobile,
-                isFocused: $guardianMobileFocused,
-                errorMessage: viewModel.errors[.guardianMobile],
-                keyboardType: .phonePad
-            )
-        }
-        .padding(14)
-        .background(theme.surface, in: DesignSystem.Radius.shape(16))
-        .overlay { DesignSystem.Radius.shape(16).strokeBorder(theme.border, lineWidth: 1) }
-    }
-
-    private var lastSlotTaken: some View {
         VStack(alignment: .leading, spacing: 16) {
             RegistrationHeading(
                 "Sorry, the last slot was just taken",

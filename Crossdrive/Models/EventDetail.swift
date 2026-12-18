@@ -20,8 +20,6 @@ struct EventDetail: Hashable, Sendable {
     var registration: EventRegistration?
     /// Only present when the person is going.
     var meetup: EventMeetup?
-    /// What a person signs to register. `nil` when the trip has not published one yet.
-    var waiver: EventWaiver?
     /// How to pay the fee: CrossDrive's own QR code and GCash number, from the server.
     var pay: EventPay?
 
@@ -116,7 +114,7 @@ enum EventBar: Hashable, Sendable {
     case full
     case waitlisted
     case closed
-    case going(paid: Bool, waiverSigned: Bool)
+    case going(paid: Bool)
     /// Registered and waiting for a coordinator to confirm.
     case pending
     case cancelled(note: String?)
@@ -182,7 +180,6 @@ struct EventRegistration: Hashable, Sendable {
     }
 
     var status: Status
-    var waiverSigned: Bool
     var isPaid: Bool
     /// Only for a cancelled trip: why, and how the fee comes back.
     var cancelNote: String?
@@ -191,11 +188,6 @@ struct EventRegistration: Hashable, Sendable {
 struct EventMeetup: Hashable, Sendable {
     var point: String
     var time: String
-}
-
-struct EventWaiver: Hashable, Sendable {
-    var text: String
-    var pdfURL: URL?
 }
 
 /// Where a trip's fee goes. Both come from the server and only an admin

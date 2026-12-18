@@ -32,7 +32,7 @@ final class MyTripLabelsTests: XCTestCase {
         XCTAssertEqual(firstToDo.detail, "₱1,500, before Dec 12")
     }
 
-    func testBannerDetail_WhenFeeAndPermitAreOpen_ShouldJoinThemInOneLine() async throws {
+    func testBannerDetail_WhenOnlyTheFeeIsOpen_ShouldNameIt() async throws {
         // Arrange
         let trip = try await behia()
 
@@ -40,7 +40,7 @@ final class MyTripLabelsTests: XCTestCase {
         let detail = MyTripView.bannerDetail(trip.toDos)
 
         // Assert
-        XCTAssertEqual(detail, "Trip fee and guardian permit")
+        XCTAssertEqual(detail, "Trip fee")
         XCTAssertEqual(MyTripView.bannerTitle(count: 2), "2 things to do before you go")
     }
 

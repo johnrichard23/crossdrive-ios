@@ -294,9 +294,7 @@ struct EventDetailView: View {
             EventGoingCard(
                 meetup: detail.meetup,
                 day: detail.event.startDayLabel,
-                countdown: detail.event.countdown(now: context.date),
-                waiverSigned: detail.registration?.waiverSigned ?? false,
-                onOpenTrip: onOpenTrip
+                countdown: detail.event.countdown(now: context.date)
             )
         }
     }

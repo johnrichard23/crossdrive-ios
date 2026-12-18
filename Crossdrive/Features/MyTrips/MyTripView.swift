@@ -303,7 +303,7 @@ struct MyTripView: View {
             : String(localized: "\(count) things to do before you go")
     }
 
-    /// "Trip fee and guardian permit".
+    /// "Trip fee".
     static func bannerDetail(_ toDos: [MyTrip.ToDo]) -> String {
         let names = toDos.map(\.shortName)
         let text = ListFormatter.localizedString(byJoining: names)

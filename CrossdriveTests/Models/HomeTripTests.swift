@@ -21,16 +21,15 @@ final class HomeTripTests: XCTestCase {
         }
     }
 
-    func testToDoCount_ForEachRegistration_ShouldCountUnpaidFeeAndUnsignedWaiver() {
+    func testToDoCount_ForEachRegistration_ShouldCountTheUnpaidFee() {
         // Arrange
         let cases: [(registration: EventRegistration?, expected: Int)] = [
             (nil, 0),
-            (EventRegistration(status: .waitlisted, waiverSigned: false, isPaid: false), 0),
-            (EventRegistration(status: .going, waiverSigned: false, isPaid: false), 2),
-            (EventRegistration(status: .going, waiverSigned: true, isPaid: false), 1),
-            (EventRegistration(status: .going, waiverSigned: true, isPaid: true), 0),
-            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), 0),
-            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: true), 0),
+            (EventRegistration(status: .waitlisted, isPaid: false), 0),
+            (EventRegistration(status: .going, isPaid: false), 1),
+            (EventRegistration(status: .going, isPaid: true), 0),
+            (EventRegistration(status: .pending, isPaid: false), 0),
+            (EventRegistration(status: .cancelled, isPaid: true), 0),
         ]
 
         for item in cases {
@@ -46,10 +45,10 @@ final class HomeTripTests: XCTestCase {
         // Arrange
         let cases: [(registration: EventRegistration?, expected: Bool)] = [
             (nil, false),
-            (EventRegistration(status: .waitlisted, waiverSigned: false, isPaid: false), false),
-            (EventRegistration(status: .pending, waiverSigned: false, isPaid: false), true),
-            (EventRegistration(status: .going, waiverSigned: false, isPaid: false), true),
-            (EventRegistration(status: .cancelled, waiverSigned: false, isPaid: false), true),
+            (EventRegistration(status: .waitlisted, isPaid: false), false),
+            (EventRegistration(status: .pending, isPaid: false), true),
+            (EventRegistration(status: .going, isPaid: false), true),
+            (EventRegistration(status: .cancelled, isPaid: false), true),
         ]
 
         for item in cases {

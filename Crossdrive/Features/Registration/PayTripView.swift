@@ -283,8 +283,7 @@ struct PayTripView: View {
                 registration: RegistrationResult(
                     id: "r",
                     status: .pending,
-                    reference: "CD-0187",
-                    isPermitWaiting: false
+                    reference: "CD-0187"
                 ),
                 api: EventsAPI(client: StubHTTPClient(SampleStub.handle)),
                 imageLoader: URLSessionImageLoader()

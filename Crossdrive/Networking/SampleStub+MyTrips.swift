@@ -1,7 +1,7 @@
 import Foundation
 
 /// The canned `GET /me/trips` reply: last year's Behia trip (with its story),
-/// going to Behia (fee and permit open, the schedule out), waitlisted for
+/// going to Behia (fee open, the schedule out), waitlisted for
 /// Bulan, waiting for a coordinator on the camp, and a cancelled Sorsogon trip.
 /// `-stub-schedule-unpublished` holds Behia's schedule back.
 extension SampleStub {
@@ -16,15 +16,14 @@ extension SampleStub {
         let published = !CommandLine.arguments.contains("-stub-schedule-unpublished")
         return #"""
         [
-          {"registration": {"id": "reg-behia-2025", "status": "going", "waiverSigned": true, "paid": true},
+          {"registration": {"id": "reg-behia-2025", "status": "going", "paid": true},
            "event": {"id": "behia-2025", "kind": "trip", "name": "Behia Mission Trip", "place": "Behia",
                      "heroImageURL": "\#(behiaPhoto)",
                      "startsAt": "2025-12-12T22:00:00Z", "endsAt": "2025-12-15T10:00:00Z",
                      "fee": {"amountMinor": 150000, "currency": "PHP"}},
            "storyId": "behia-story",
            "bring": []},
-          {"registration": {"id": "reg-behia", "status": "going", "waiverSigned": true, "paid": false,
-                            "permit": {"name": "Maria Bañares", "signed": false}},
+          {"registration": {"id": "reg-behia", "status": "going", "paid": false},
            "event": {"id": "behia-going", "kind": "trip", "name": "Behia Mission Trip", "place": "Bagatao Island",
                      "heroImageURL": "\#(behiaPhoto)",
                      "startsAt": "2026-12-11T22:00:00Z", "endsAt": "2026-12-14T10:00:00Z",
@@ -41,18 +40,18 @@ extension SampleStub {
                      {"id": "id", "title": "Valid ID"}],
            "packed": ["water", "hat"],
            "remindNightBefore": true},
-          {"registration": {"id": "reg-bulan", "status": "waitlisted", "waiverSigned": true, "paid": false},
+          {"registration": {"id": "reg-bulan", "status": "waitlisted", "paid": false},
            "event": {"id": "bulan", "kind": "trip", "name": "Bulan Mission Trip", "place": "Bulan, Sorsogon",
                      "startsAt": "2027-01-15T22:00:00Z", "endsAt": "2027-01-18T10:00:00Z",
                      "fee": {"amountMinor": 150000, "currency": "PHP"}},
            "bring": [{"id": "water", "title": "Water bottle"}]},
-          {"registration": {"id": "reg-camp", "status": "pending", "waiverSigned": true, "paid": false},
+          {"registration": {"id": "reg-camp", "status": "pending", "paid": false},
            "event": {"id": "camp-feb", "kind": "camp", "name": "Young Missionaries Camp",
                      "place": "Venue to be announced",
                      "heroImageURL": "\#(campPhoto)",
                      "startsAt": "2027-02-19T22:00:00Z", "endsAt": "2027-02-22T04:00:00Z"},
            "bring": [{"id": "bible", "title": "Bible and notebook"}]},
-          {"registration": {"id": "reg-sorsogon", "status": "cancelled", "waiverSigned": true, "paid": true,
+          {"registration": {"id": "reg-sorsogon", "status": "cancelled", "paid": true,
                             "cancelNote": "\#(sorsogonNote)"},
            "event": {"id": "sorsogon", "kind": "trip", "name": "Sorsogon Mission Trip", "place": "Sorsogon City",
                      "startsAt": "2027-03-12T22:00:00Z", "endsAt": "2027-03-15T10:00:00Z",

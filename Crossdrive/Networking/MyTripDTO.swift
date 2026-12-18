@@ -14,15 +14,8 @@ struct MyTripDTO: Codable, Sendable {
     struct RegistrationDTO: Codable, Sendable {
         var id: String?
         var status: String?
-        var waiverSigned: Bool?
         var paid: Bool?
-        var permit: PermitDTO?
         var cancelNote: String?
-    }
-
-    struct PermitDTO: Codable, Sendable {
-        var name: String?
-        var signed: Bool?
     }
 
     struct EventDTO: Codable, Sendable {

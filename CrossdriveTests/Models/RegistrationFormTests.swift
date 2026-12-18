@@ -38,8 +38,8 @@ final class RegistrationFormTests: XCTestCase {
         let camp = RegistrationStep.steps(for: .camp)
 
         // Assert
-        XCTAssertEqual(trip, [.role, .details, .waiver, .done])
-        XCTAssertEqual(camp, [.details, .waiver, .done])
+        XCTAssertEqual(trip, [.role, .details, .done])
+        XCTAssertEqual(camp, [.details, .done])
     }
 
     func testErrors_WhenDetailsAreEmpty_ShouldFlagMobileAndEmergencyContact() {
@@ -47,7 +47,7 @@ final class RegistrationFormTests: XCTestCase {
         let form = RegistrationForm()
 
         // Act
-        let errors = form.errors(on: .details, kind: .trip)
+        let errors = form.errors(on: .details)
 
         // Assert
         XCTAssertEqual(Set(errors.keys), [.mobile, .emergencyName, .emergencyMobile])
@@ -58,57 +58,10 @@ final class RegistrationFormTests: XCTestCase {
         let form = Self.filledForm()
 
         // Act
-        let errors = form.errors(on: .details, kind: .trip)
+        let errors = form.errors(on: .details)
 
         // Assert
         XCTAssertTrue(errors.isEmpty)
-    }
-
-    func testErrors_WhenAMinorOnATripHasNoGuardian_ShouldAskForTheGuardian() {
-        // Arrange
-        var form = Self.filledForm()
-        form.isMinor = true
-
-        // Act
-        let errors = form.errors(on: .waiver, kind: .trip)
-
-        // Assert
-        XCTAssertEqual(Set(errors.keys), [.guardianName, .guardianMobile])
-    }
-
-    func testErrors_WhenACampHasNoPermit_ShouldNotAskForOne() {
-        // Arrange
-        let form = Self.filledForm()
-
-        // Act
-        let errors = form.errors(on: .waiver, kind: .camp)
-
-        // Assert
-        XCTAssertTrue(errors.isEmpty, "the camp permit is optional")
-    }
-
-    func testErrors_WhenACampPermitIsHalfFilledIn_ShouldAskForTheRest() {
-        // Arrange
-        var form = Self.filledForm()
-        form.guardianName = "Maria Bañares"
-
-        // Act
-        let errors = form.errors(on: .waiver, kind: .camp)
-
-        // Assert
-        XCTAssertEqual(Set(errors.keys), [.guardianMobile])
-    }
-
-    func testErrors_WhenNotSigned_ShouldAskForTheSignature() {
-        // Arrange
-        var form = Self.filledForm()
-        form.signature = "   "
-
-        // Act
-        let errors = form.errors(on: .waiver, kind: .trip)
-
-        // Assert
-        XCTAssertEqual(errors[.signature], "Type your full name to sign the waiver.")
     }
 
     static func filledForm() -> RegistrationForm {
@@ -117,7 +70,6 @@ final class RegistrationFormTests: XCTestCase {
         form.mobile = "0917 555 0142"
         form.emergencyName = "Liza Bañares"
         form.emergencyMobile = "0917 555 0199"
-        form.signature = "Joy Bañares"
         return form
     }
 }
