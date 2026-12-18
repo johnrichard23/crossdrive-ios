@@ -93,7 +93,50 @@ final class HomeTripTests: XCTestCase {
         XCTAssertEqual(facts.last?.value, "1 thing left")
     }
 
-    private func homeTrip(registration: EventRegistration?) -> HomeTrip {
+    func testToDoCount_WhenTheTripIsFree_ShouldCountNothing() {
+        // Arrange
+        let trip = homeTrip(
+            registration: EventRegistration(status: .going, isPaid: false),
+            fee: nil
+        )
+
+        // Act
+        let count = trip.toDoCount
+
+        // Assert
+        XCTAssertEqual(count, 0)
+    }
+
+    @MainActor
+    func testBarContent_WhenGoingOnAFreeTrip_ShouldNotAskForPayment() {
+        // Arrange
+        let trip = homeTrip(
+            registration: EventRegistration(status: .going, isPaid: false),
+            fee: nil
+        )
+        let detail = EventDetail(
+            event: trip.event,
+            summary: "",
+            background: "",
+            photoURLs: [],
+            roles: [],
+            covers: [],
+            bringList: [],
+            registration: trip.registration
+        )
+
+        // Act
+        let content = EventPinnedBar.content(for: detail)
+
+        // Assert
+        XCTAssertEqual(content.title, "Free")
+        XCTAssertNil(content.note)
+    }
+
+    private func homeTrip(
+        registration: EventRegistration?,
+        fee: Money? = Money(amountMinor: 150_000, currency: "PHP")
+    ) -> HomeTrip {
         let event = Event(
             id: "e",
             kind: .trip,
@@ -102,7 +145,7 @@ final class HomeTripTests: XCTestCase {
             startsAt: date("2026-12-11T22:00:00Z"),
             endsAt: nil,
             travelTime: nil,
-            fee: nil,
+            fee: fee,
             capacity: nil,
             registeredCount: 0,
             isClosed: false,

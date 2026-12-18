@@ -98,10 +98,11 @@ final class EventDetailTests: XCTestCase {
     @MainActor
     func testPinnedBar_WhenPending_ShouldShowThePriceAndOpenMyTrip() {
         // Act
-        let content = EventPinnedBar.content(for: detail(status: .pending))
+        let fee = Money(amountMinor: 150_000, currency: "PHP")
+        let content = EventPinnedBar.content(for: detail(status: .pending, fee: fee))
 
         // Assert
-        XCTAssertEqual(content.title, "Free")
+        XCTAssertEqual(content.title, "₱1,500")
         XCTAssertEqual(content.note, "Not paid yet")
         XCTAssertEqual(content.action?.kind, .openTrip)
         XCTAssertEqual(content.action?.title, "Open my trip")
@@ -167,12 +168,13 @@ final class EventDetailTests: XCTestCase {
         full: Bool = false,
         closed: Bool = false,
         covers: Int = 0,
-        people: Int? = nil
+        people: Int? = nil,
+        fee: Money? = nil
     ) -> EventDetail {
         EventDetail(
             event: Event(
                 id: "e", kind: .trip, title: "Behia", place: nil,
-                startsAt: .distantFuture, endsAt: nil, travelTime: nil, fee: nil,
+                startsAt: .distantFuture, endsAt: nil, travelTime: nil, fee: fee,
                 capacity: capacity, registeredCount: registered, isClosed: closed || full,
                 isFull: full,
                 heroImageURL: nil
