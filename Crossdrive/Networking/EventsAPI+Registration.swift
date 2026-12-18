@@ -27,19 +27,22 @@ extension EventsAPI {
     }
 
     /// `POST /me/registrations/{id}/payment-sent` (signed in): the person says
-    /// they sent the fee. A coordinator marks it paid once it arrives; the app
+    /// they sent the fee, with the receipt as a `multipart/form-data` file in
+    /// the `receipt` field. A coordinator checks it and marks it paid; the app
     /// never takes or checks a payment.
-    func markPaymentSent(registrationID: String) async throws {
+    func markPaymentSent(registrationID: String, receipt: PaymentReceipt) async throws {
+        let boundary = "CrossDrive-\(UUID().uuidString)"
         _ = try await client.send(
-            .post(
-                "me/registrations/\(Self.pathSegment(registrationID))/payment-sent",
-                body: EmptyBody()
+            Endpoint(
+                path: "me/registrations/\(Self.pathSegment(registrationID))/payment-sent",
+                method: .post,
+                headers: ["Content-Type": "multipart/form-data; boundary=\(boundary)"],
+                body: receipt.multipartBody(boundary: boundary),
+                timeout: 60
             )
         )
     }
 }
-
-private struct EmptyBody: Encodable {}
 
 private struct RegistrationReplyDTO: Decodable {
     var id: String?

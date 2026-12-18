@@ -21,6 +21,11 @@ final class PayTripViewModel {
     private(set) var qrImage: UIImage?
     private(set) var isLoadingQR: Bool
     private(set) var isSending = false
+    /// The screenshot or PDF that proves the payment; needed before "I've sent it".
+    private(set) var receipt: PaymentReceipt?
+    /// A small picture of a screenshot receipt, for its row.
+    private(set) var receiptPreview: UIImage?
+    private(set) var isAddingReceipt = false
     var toast: DSToast?
 
     private let api: EventsAPI
@@ -50,13 +55,76 @@ final class PayTripViewModel {
         isLoadingQR = false
     }
 
-    /// "I've sent it". A second tap while the first is out sends nothing more.
+    /// "I've sent it" can be tapped: a receipt is added and nothing is on its way.
+    var canSend: Bool {
+        receipt != nil && !isSending && !isAddingReceipt && progress == .toPay
+    }
+
+    /// A screenshot from Photos, re-saved off the main thread.
+    func attachPhoto(_ data: Data) async {
+        isAddingReceipt = true
+        defer { isAddingReceipt = false }
+        let photo = await Task.detached(priority: .userInitiated) {
+            PaymentReceipt.photo(from: data)
+        }.value
+        guard let photo else {
+            toast =
+                .error(String(localized: "That picture didn't work. Choose another screenshot."))
+            return
+        }
+        receipt = photo
+        receiptPreview = ImageDownsampler.image(from: photo.data, maxPixels: Self.previewPixels)
+    }
+
+    /// A PDF from Files.
+    func attachPDF(_ data: Data, fileName: String) {
+        guard let pdf = PaymentReceipt.pdf(from: data, fileName: fileName) else {
+            toast = .error(String(localized: "Choose a PDF smaller than 10 MB."))
+            return
+        }
+        receipt = pdf
+        receiptPreview = nil
+    }
+
+    /// A PDF chosen in Files. Files from outside the app open only while the
+    /// security scope is held; a file over the limit is not read.
+    func attachPDF(at url: URL) async {
+        isAddingReceipt = true
+        defer { isAddingReceipt = false }
+        let data = await Task.detached(priority: .userInitiated) { Self.readPDF(at: url) }.value
+        attachPDF(data ?? Data(), fileName: url.lastPathComponent)
+    }
+
+    /// The file's bytes, or `nil` when it is too large or its size is unknown.
+    private nonisolated static func readPDF(at url: URL) -> Data? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer {
+            if scoped {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+              size <= PaymentReceipt.maxBytes
+        else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    /// A file that couldn't be read at all.
+    func receiptFailed() {
+        toast = .error(String(localized: "That file didn't open. Try another one."))
+    }
+
+    /// The preview is 46 pt tall at up to 3x.
+    private static let previewPixels = 138
+
+    /// "I've sent it", with the receipt. A second tap while the first is out
+    /// sends nothing more.
     func markSent() async {
-        guard !isSending, progress == .toPay else { return }
+        guard canSend, let receipt else { return }
         isSending = true
         defer { isSending = false }
         do {
-            try await api.markPaymentSent(registrationID: registration.id)
+            try await api.markPaymentSent(registrationID: registration.id, receipt: receipt)
             progress = .sent
         } catch {
             toast = .error(error.userMessage)
