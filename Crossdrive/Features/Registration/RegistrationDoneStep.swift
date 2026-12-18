@@ -69,22 +69,31 @@ struct RegistrationDoneStep: View {
 
     /// Dark, with a faint photo of the team teaching behind the words.
     private var stub: some View {
-        grid(viewModel.stubFacts, spacing: 16) { fact in
+        grid(viewModel.stubFacts, spacing: 16, mirrored: true) { fact in
             Text(fact.label).textRole(.footnote).foregroundStyle(CDColor.onScrimMuted)
             Text(fact.value)
                 .textRole(.title3, emphasized: true)
                 .foregroundStyle(fact.isToDo ? CDColor.harvest : CDColor.onPine)
         }
-        .padding(EdgeInsets(top: 16, leading: 20, bottom: 18, trailing: 20))
+        .padding(EdgeInsets(top: 16, leading: 16, bottom: 18, trailing: 16))
         .background {
             // Sized by the words, not the photo; the photo only fills behind them.
             CDColor.pineGround
                 .overlay {
-                    Image(decorative: "Onboarding/Teaching")
-                        .resizable()
-                        .scaledToFill()
+                    StubPhoto()
                         .saturation(0)
                         .opacity(0.2)
+                }
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: CDColor.pineGround, location: 0),
+                            .init(color: CDColor.pineGround, location: 0.3),
+                            .init(color: CDColor.pineGround.opacity(0), location: 0.6),
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
                 }
                 .clipped()
         }
@@ -93,21 +102,54 @@ struct RegistrationDoneStep: View {
     private func grid(
         _ facts: [TicketFact],
         spacing: CGFloat,
+        mirrored: Bool = false,
         @ViewBuilder cell: @escaping (TicketFact) -> some View
     ) -> some View {
         let columns = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        // Mirrored: the second column hugs the right edge, like a ticket stub.
+        let trailing = { (index: Int) in mirrored && columns == 2 && index % 2 == 1 }
         return LazyVGrid(
-            columns: Array(
-                repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading),
-                count: columns
-            ),
+            columns: (0 ..< columns).map { column in
+                GridItem(
+                    .flexible(),
+                    spacing: 16,
+                    alignment: trailing(column) ? .topTrailing : .topLeading
+                )
+            },
             alignment: .leading,
             spacing: spacing
         ) {
-            ForEach(facts, id: \.label) { fact in
-                VStack(alignment: .leading, spacing: 2) { cell(fact) }
-                    .accessibilityElement(children: .combine)
+            ForEach(Array(facts.enumerated()), id: \.element.label) { index, fact in
+                VStack(alignment: trailing(index) ? .trailing : .leading, spacing: 2) {
+                    cell(fact)
+                }
+                .multilineTextAlignment(trailing(index) ? .trailing : .leading)
+                .accessibilityElement(children: .combine)
             }
+        }
+    }
+}
+
+/// The teaching photo as the stub's backdrop: mirrored so the teacher sits
+/// right of centre, cropped from her hair down, and fading into the stub's
+/// dark green on the left so the words there stay on plain dark.
+private struct StubPhoto: View {
+    /// The photo's width over its height (1400 × 933).
+    private static let aspect: CGFloat = 1400 / 933
+    /// Where the crop starts, as a share of the photo's height: just above her hair.
+    private static let cropTop: CGFloat = 0.2
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let photoHeight = max(size.height, size.width / Self.aspect)
+            let top = min(photoHeight * Self.cropTop, photoHeight - size.height)
+            Image(decorative: "Onboarding/Teaching")
+                .resizable()
+                .scaledToFill()
+                .scaleEffect(x: -1)
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .offset(y: -top)
         }
     }
 }
