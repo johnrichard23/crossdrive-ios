@@ -57,6 +57,12 @@ struct EventPinnedBar: View {
         case seeOtherTrips
     }
 
+    /// Nothing to say about payment on a free trip.
+    private static func paymentNote(isPaid: Bool, event: Event) -> String? {
+        guard event.fee != nil else { return nil }
+        return isPaid ? "Paid" : "Not paid yet"
+    }
+
     static func content(for detail: EventDetail) -> Content {
         let event = detail.event
         let price = event.fee?.formatted ?? "Free"
@@ -84,13 +90,13 @@ struct EventPinnedBar: View {
         case let .going(paid):
             return Content(
                 title: price,
-                note: paid ? "Paid" : "Not paid yet",
+                note: paymentNote(isPaid: paid, event: event),
                 action: ("Open my trip", .openTrip)
             )
         case .pending:
             return Content(
                 title: price,
-                note: detail.registration?.isPaid == true ? "Paid" : "Not paid yet",
+                note: paymentNote(isPaid: detail.registration?.isPaid == true, event: event),
                 action: ("Open my trip", .openTrip)
             )
         case .cancelled:

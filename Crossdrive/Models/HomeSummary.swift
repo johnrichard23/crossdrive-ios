@@ -44,10 +44,10 @@ struct HomeTrip: Hashable, Sendable {
         }
     }
 
-    /// What is still open before the trip: the fee. 0 unless going.
+    /// What is still open before the trip: the fee. 0 unless going, or if the trip is free.
     var toDoCount: Int {
         guard case let .going(paid) = bar else { return 0 }
-        return paid ? 0 : 1
+        return paid || event.fee == nil ? 0 : 1
     }
 
     /// "Starts in 16 days"; `nil` once the trip has started.
