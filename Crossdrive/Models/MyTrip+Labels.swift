@@ -16,7 +16,8 @@ extension MyTrip {
             capacity: nil,
             registeredCount: 0,
             isClosed: false,
-            heroImageURL: event.heroImageURL
+            heroImageURL: event.heroImageURL,
+            payBy: event.payBy
         )
     }
 
@@ -117,7 +118,7 @@ extension MyTrip.ToDo {
         switch self {
         case let .fee(money, payBy):
             if let payBy {
-                String(localized: "\(money.formatted), before \(MyTrip.monthDay.format(payBy))")
+                String(localized: "\(money.formatted), by \(MyTrip.monthDay.format(payBy))")
             } else {
                 money.formatted
             }

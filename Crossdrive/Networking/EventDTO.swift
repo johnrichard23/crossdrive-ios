@@ -15,6 +15,8 @@ struct EventDTO: Codable, Sendable {
     var registeredCount: Int?
     var status: String?
     var heroImageURL: String?
+    /// ISO 8601, UTC. The last day to pay the fee.
+    var payBy: String?
 
     struct MoneyDTO: Codable, Sendable {
         var amountMinor: Int?

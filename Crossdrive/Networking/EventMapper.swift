@@ -21,7 +21,8 @@ struct EventMapper: Sendable {
             registeredCount: dto.registeredCount ?? 0,
             isClosed: dto.status == "full" || dto.status == "closed",
             isFull: dto.status == "full",
-            heroImageURL: dto.heroImageURL.flatMap(URL.init(string:))
+            heroImageURL: dto.heroImageURL.flatMap(URL.init(string:)),
+            payBy: Self.date(dto.payBy)
         )
     }
 
