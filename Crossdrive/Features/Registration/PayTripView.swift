@@ -86,7 +86,7 @@ struct PayTripView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(feeText).textRole(.largeTitle, emphasized: true)
                 Spacer()
-                Text(viewModel.progress == .paid ? "Paid" : "Before \(event.feeDueDateLabel)")
+                Text(viewModel.progress == .paid ? "Paid" : "By \(event.feeDueDateLabel)")
                     .textRole(.footnote, emphasized: true)
                     .foregroundStyle(CDColor.onHarvest)
                     .padding(.horizontal, 8)

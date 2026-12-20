@@ -115,6 +115,23 @@ final class EventMapperTests: XCTestCase {
         XCTAssertTrue(model.isClosed)
     }
 
+    func testModel_WhenItHasAPayByDate_ShouldKeepIt() throws {
+        // Arrange
+        let dto = try JSONDecoder().decode(
+            EventDTO.self,
+            from: Data(
+                #"{"id": "e", "title": "T", "startsAt": "2026-12-11T22:00:00Z", "payBy": "2026-12-01T15:59:00Z"}"#
+                    .utf8
+            )
+        )
+
+        // Act
+        let model = try XCTUnwrap(mapper.model(from: dto))
+
+        // Assert
+        XCTAssertEqual(model.payBy, try Date("2026-12-01T15:59:00Z", strategy: .iso8601))
+    }
+
     private let event = #"{"id": "e", "title": "T", "startsAt": "2026-12-11T22:00:00Z"}"#
 
     func testDetail_WhenItHasTeamSlotsAndPay_ShouldKeepThemAndDropAnInsecureQR() throws {

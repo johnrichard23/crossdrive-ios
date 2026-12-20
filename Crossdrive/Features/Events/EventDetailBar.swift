@@ -70,7 +70,7 @@ struct EventPinnedBar: View {
         case .register:
             return Content(
                 title: price,
-                note: event.payBeforeLabel,
+                note: event.payByLabel,
                 action: ("Register", .register)
             )
         case .full:

@@ -76,6 +76,18 @@ final class EventTests: XCTestCase {
         XCTAssertNil(event().feeLabel)
     }
 
+    func testFeeDueDate_ForEachCase_ShouldUsePayByElseTheFirstDay() {
+        // Arrange: Dec 1 23:59 in Manila is still Dec 1 15:59 in UTC.
+        var withPayBy = event(start: "2026-12-11T22:00:00Z")
+        withPayBy.payBy = date("2026-12-01T15:59:00Z")
+
+        // Act and Assert
+        XCTAssertEqual(withPayBy.feeDueDateLabel, "Dec 1")
+        XCTAssertEqual(withPayBy.payByLabel, "Pay by Dec 1")
+        XCTAssertEqual(event(start: "2026-12-11T22:00:00Z").feeDueDateLabel, "Dec 12")
+        XCTAssertEqual(event(start: "2026-12-11T22:00:00Z").payByLabel, "Pay by Dec 12")
+    }
+
     func testPlaceLine_ForEachCase_ShouldJoinWhatTheTripHas() {
         // Act and Assert
         XCTAssertEqual(

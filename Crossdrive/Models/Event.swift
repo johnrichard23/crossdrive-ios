@@ -40,6 +40,8 @@ struct Event: Identifiable, Codable, Hashable, Sendable {
     /// The server says no slots are left. A full trip can take a waitlist.
     var isFull = false
     var heroImageURL: URL?
+    /// The last day to pay the fee. `nil` when the trip sets none: then it's the first day.
+    var payBy: Date?
 
     /// Every slot is taken, whatever the server's status says.
     var hasNoSlotsLeft: Bool {
@@ -159,14 +161,14 @@ struct Event: Identifiable, Codable, Hashable, Sendable {
         Self.month.format(startsAt)
     }
 
-    /// "Dec 12": the day the fee is due, the first day of the event.
+    /// "Dec 12": the day the fee is due, or the first day when the trip sets none.
     var feeDueDateLabel: String {
-        Self.monthDay.format(startsAt)
+        Self.monthDay.format(payBy ?? startsAt)
     }
 
-    /// "Pay before Dec 12": the fee is due by the first day.
-    var payBeforeLabel: String {
-        "Pay before \(Self.monthDay.format(startsAt))"
+    /// "Pay by Dec 12".
+    var payByLabel: String {
+        "Pay by \(feeDueDateLabel)"
     }
 
     /// The number of calendar days the event spans, in Manila time. `nil` with no end date.

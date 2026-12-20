@@ -29,7 +29,7 @@ final class MyTripLabelsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(fee, "₱1,500 · not paid yet")
-        XCTAssertEqual(firstToDo.detail, "₱1,500, before Dec 12")
+        XCTAssertEqual(firstToDo.detail, "₱1,500, by Dec 12")
     }
 
     func testBannerDetail_WhenOnlyTheFeeIsOpen_ShouldNameIt() async throws {
