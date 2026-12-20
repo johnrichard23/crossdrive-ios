@@ -28,13 +28,9 @@ struct EditProfileView: View {
                 .toolbar { toolbar }
         }
         .interactiveDismissDisabled(viewModel.hasChanges || viewModel.isSaving)
-        .confirmationDialog(
-            "Discard your changes?",
-            isPresented: $confirmsDiscard,
-            titleVisibility: .visible
-        ) {
-            Button("Discard changes", role: .destructive) { dismiss() }
-            Button("Keep editing", role: .cancel) {}
+        .alert("Discard your changes?", isPresented: $confirmsDiscard) {
+            Button("Cancel", role: .cancel) {}
+            Button("Discard", role: .destructive) { dismiss() }
         }
         .task { await viewModel.load() }
     }
