@@ -58,15 +58,11 @@ struct RegistrationView: View {
             }
             .animation(DesignSystem.Motion.enter, value: viewModel.stepIndex)
             .sensoryFeedback(.success, trigger: viewModel.isDone) { _, isDone in isDone }
-            .confirmationDialog(
-                "Leave without registering?",
-                isPresented: $isConfirmingCancel,
-                titleVisibility: .visible
-            ) {
+            .alert("Leave registration?", isPresented: $isConfirmingCancel) {
+                Button("Cancel", role: .cancel) {}
                 Button("Leave", role: .destructive) { onClose(false) }
-                Button("Keep going", role: .cancel) {}
             } message: {
-                Text("What you typed won't be saved.")
+                Text("Your answers won't be saved.")
             }
         }
         .interactiveDismissDisabled(viewModel.hasUnsavedChanges || viewModel.sendState == .sending)

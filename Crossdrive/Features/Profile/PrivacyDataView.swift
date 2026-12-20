@@ -43,15 +43,11 @@ struct PrivacyDataView: View {
         .sheet(item: $policy) { page in
             SafariView(url: page.url).ignoresSafeArea()
         }
-        .confirmationDialog(
-            "Delete your account?",
-            isPresented: $confirmsDelete,
-            titleVisibility: .visible
-        ) {
-            Button("Delete my account", role: .destructive) {
+        .alert("Delete your account?", isPresented: $confirmsDelete) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
                 Task { await viewModel.deleteAccount() }
             }
-            Button("Keep my account", role: .cancel) {}
         } message: {
             Text(
                 "Your registrations and gift notes go with it, and you'll be signed out. This can't be undone."
