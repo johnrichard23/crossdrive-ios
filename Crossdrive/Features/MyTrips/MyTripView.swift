@@ -50,17 +50,25 @@ struct MyTripView: View {
                     Task { await viewModel.connectionRestored() }
                 }
             }
-            .sheet(isPresented: $viewModel.isShowingToDos, onDismiss: {
+            // The floating tab bar would sit over the panel's foot.
+            .toolbar(viewModel.isShowingToDos ? .hidden : .automatic, for: .tabBar)
+            // The bar is drawn above the dim: no Back (or edge swipe) out from under the panel.
+            .navigationBarBackButtonHidden(viewModel.isShowingToDos)
+            .bottomPanel(isPresented: $viewModel.isShowingToDos, onDismiss: {
                 if paysAfterSheet {
                     paysAfterSheet = false
                     showsPay = true
                 }
             }, content: {
                 if let trip = viewModel.state.value {
-                    MyTripToDoSheet(trip: trip) {
-                        paysAfterSheet = true
-                        viewModel.isShowingToDos = false
-                    }
+                    MyTripToDoSheet(
+                        trip: trip,
+                        onPay: {
+                            paysAfterSheet = true
+                            viewModel.isShowingToDos = false
+                        },
+                        onClose: { viewModel.isShowingToDos = false }
+                    )
                 }
             })
             .navigationDestination(isPresented: $showsPay) {

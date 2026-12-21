@@ -34,12 +34,14 @@ struct RootView: View {
             .animation(DesignSystem.Motion.enter, value: coordinator.flow)
             // A link opened at a cold start (and the sign-in it may need) waits
             // for the splash to finish leaving.
-            .sheet(
+            .bottomPanel(
                 item: splashGone ? $coordinator.loginGate : .constant(nil),
-                onDismiss: coordinator.loginGateDidDismiss
-            ) { gate in
-                EntryView(viewModel: gate.viewModel) { coordinator.loginGate = nil }
-            }
+                canClose: { !$0.viewModel.isSubmitting },
+                onDismiss: coordinator.loginGateDidDismiss,
+                content: { gate in
+                    EntryView(viewModel: gate.viewModel) { coordinator.loginGate = nil }
+                }
+            )
             .sheet(item: splashGone ? $coordinator.presentedLink : .constant(nil)) { presented in
                 switch presented.link {
                 case let .trip(id): MyTripSheet(tripID: id, container: coordinator.container)
