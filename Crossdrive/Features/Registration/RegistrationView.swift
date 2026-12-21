@@ -11,6 +11,8 @@ struct RegistrationView: View {
 
     @State private var isConfirmingCancel = false
     @State private var payViewModel: PayTripViewModel?
+    /// The Details field being typed in; the page scrolls it clear of the keyboard and button.
+    @State private var focusedFieldID: String?
 
     @Environment(\.theme) private var theme
     @Environment(\.isOnline) private var isOnline
@@ -46,6 +48,25 @@ struct RegistrationView: View {
                     scroller.scrollTo(Self.sendError, anchor: .bottom)
                     AccessibilityNotification.Announcement(message).post()
                 }
+                // A mistake can sit below the fold: bring the first one into view and read it out.
+                .onChange(of: viewModel.failedAttempts) {
+                    guard let field = viewModel.firstError else { return }
+                    withAnimation(DesignSystem.Motion.enter) {
+                        scroller.scrollTo(Self.id(field), anchor: .center)
+                    }
+                    if let message = viewModel.errors[field] {
+                        AccessibilityNotification.Announcement(message).post()
+                    }
+                }
+                .task(id: focusedFieldID) {
+                    guard let focusedFieldID else { return }
+                    // Let the keyboard finish rising, then bring the field above the button.
+                    // A newer focus cancels this wait; don't scroll to the old field then.
+                    guard await (try? Task.sleep(for: .milliseconds(300))) != nil else { return }
+                    withAnimation(DesignSystem.Motion.enter) {
+                        scroller.scrollTo(focusedFieldID, anchor: .center)
+                    }
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .background(theme.background)
@@ -74,6 +95,11 @@ struct RegistrationView: View {
     /// Marks the send error on Details, so the view can scroll to it.
     static let sendError = "sendError"
 
+    /// The scroll id of a field, shared with the steps that draw it.
+    static func id(_ field: RegistrationForm.Field) -> String {
+        "field-\(field)"
+    }
+
     private var title: String {
         viewModel.detail.event.kind == .camp
             ? String(localized: "Register for the camp")
@@ -89,7 +115,7 @@ struct RegistrationView: View {
         case .details where viewModel.sendState == .lastSlotTaken:
             RegistrationLastSlotStep(viewModel: viewModel)
         case .details:
-            RegistrationDetailsStep(viewModel: viewModel)
+            RegistrationDetailsStep(viewModel: viewModel, focusedFieldID: $focusedFieldID)
         case .done:
             RegistrationDoneStep(viewModel: viewModel)
         }
