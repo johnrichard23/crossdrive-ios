@@ -8,40 +8,47 @@ struct MyTripToDoSheet: View {
     let trip: MyTrip
     /// The fee row was tapped. My trip closes the sheet and opens Pay.
     let onPay: () -> Void
+    /// Done was tapped. The panel is not a system sheet, so `dismiss` would
+    /// close the trip page behind it.
+    let onClose: () -> Void
 
     @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
 
+    /// As tall as the list; scrolls only when a large text size outgrows the screen.
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center) {
-                    Text("Before you go")
-                        .textRole(.title2, emphasized: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    Button("Done") { dismiss() }
-                        .textRole(.body, emphasized: true)
-                        .frame(minHeight: 44)
-                }
-                VStack(spacing: 0) {
-                    ForEach(Array(trip.toDos.enumerated()), id: \.offset) { index, toDo in
-                        row(for: toDo)
-                            .overlay(alignment: .top) {
-                                if index > 0 {
-                                    Rectangle().fill(theme.separator).frame(height: 1)
-                                }
-                            }
-                    }
-                }
-                .background(theme.surface, in: DesignSystem.Radius.shape(16))
-                .overlay(DesignSystem.Radius.shape(16).stroke(theme.separator, lineWidth: 1))
-            }
-            .screenMargins()
-            .padding(.top, 12)
+        ViewThatFits(in: .vertical) {
+            list
+            ScrollView { list }
         }
-        .background(theme.background)
-        .presentationDetents([.medium, .large])
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center) {
+                Text("Before you go")
+                    .textRole(.title2, emphasized: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button("Done", action: onClose)
+                    .textRole(.body, emphasized: true)
+                    .frame(minHeight: 44)
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(trip.toDos.enumerated()), id: \.offset) { index, toDo in
+                    row(for: toDo)
+                        .overlay(alignment: .top) {
+                            if index > 0 {
+                                Rectangle().fill(theme.separator).frame(height: 1)
+                            }
+                        }
+                }
+            }
+            .background(theme.surface, in: DesignSystem.Radius.shape(16))
+            .overlay(DesignSystem.Radius.shape(16).stroke(theme.separator, lineWidth: 1))
+        }
+        .screenMargins()
+        .padding(.top, 12)
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder private func row(for toDo: MyTrip.ToDo) -> some View {

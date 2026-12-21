@@ -9,6 +9,7 @@ struct EntryView: View {
 
     /// Each step's measured height; `nil` is the email step at the root.
     @State private var heights: [EntryViewModel.Step?: CGFloat] = [:]
+    @State private var isMeasured = false
 
     @Environment(\.theme) private var theme
     @Environment(\.displayScale) private var displayScale
@@ -19,6 +20,25 @@ struct EntryView: View {
     }
 
     var body: some View {
+        if viewModel.isGiving {
+            // Inside the giving sheet, sign-in fills it.
+            steps
+                .background(theme.background)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(22)
+        } else {
+            // In a bottom panel, as tall as the step on top.
+            // Nothing shows until the first step is measured, and that first
+            // height lands without an animation, so the card never opens tall.
+            steps
+                .frame(maxHeight: panelHeight ?? 0)
+                .animation(isMeasured ? DesignSystem.Motion.enter : nil, value: panelHeight)
+                .onChange(of: panelHeight) { isMeasured = panelHeight != nil }
+        }
+    }
+
+    private var steps: some View {
         NavigationStack(path: $viewModel.path) {
             EntryEmailStep(viewModel: viewModel, onCancel: onCancel) { heights[nil] = $0 }
                 .navigationDestination(for: EntryViewModel.Step.self) { step in
@@ -45,22 +65,17 @@ struct EntryView: View {
                     }
                 }
         }
-        .background(theme.background)
-        .presentationDetents(detents)
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(22)
-        .interactiveDismissDisabled(viewModel.isSubmitting)
         .task { await viewModel.loadTripImage(scale: displayScale) }
     }
 
-    /// The sheet fits the step on top; sign-in inside the giving sheet stays full
-    /// height. A step not yet measured keeps the email step's height, so the sheet
-    /// does not jump to full height for a frame. iOS caps a height taller than the screen.
-    private var detents: Set<PresentationDetent> {
-        guard !viewModel.isGiving,
-              let height = heights[viewModel.path.last] ?? heights[nil],
-              height > 0 else { return [.large] }
-        return [.height(height)]
+    /// The card fits the step on top. A step not yet measured keeps the email
+    /// step's height, so the card does not jump for a frame. A step taller than
+    /// the room left scrolls.
+    private var panelHeight: CGFloat? {
+        guard let height = heights[viewModel.path.last] ?? heights[nil], height > 0 else {
+            return nil
+        }
+        return height
     }
 }
 
@@ -103,7 +118,8 @@ struct EntryScaffold<Content: View>: View {
             .task(id: focusedID) {
                 guard let focusedID else { return }
                 // Let the keyboard finish rising, then bring the field into the space left.
-                try? await Task.sleep(for: .milliseconds(300))
+                // A newer focus cancels this wait; don't scroll to the old field then.
+                guard await (try? Task.sleep(for: .milliseconds(300))) != nil else { return }
                 withAnimation(DesignSystem.Motion.enter) {
                     proxy.scrollTo(focusedID, anchor: .center)
                 }
@@ -123,7 +139,9 @@ struct EntryScaffold<Content: View>: View {
     @ToolbarContentBuilder private var backItem: some ToolbarContent {
         if let back {
             if #available(iOS 26.0, *) {
-                ToolbarItem(placement: .topBarLeading) { backButton(back) }
+                // With the glass hidden the bar still insets the label; pull it
+                // onto the page's edge.
+                ToolbarItem(placement: .topBarLeading) { backButton(back).padding(.leading, -6) }
                     .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .topBarLeading) { backButton(back) }
@@ -144,8 +162,10 @@ struct EntryScaffold<Content: View>: View {
     /// Plain text on the right, as the sheet draws it; iOS 26 would put it in a glass capsule.
     @ToolbarContentBuilder private var cancelItem: some ToolbarContent {
         if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) { Button("Cancel", action: onCancel) }
-                .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Cancel", action: onCancel).padding(.trailing, -11)
+            }
+            .sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: .topBarTrailing) { Button("Cancel", action: onCancel) }
         }
