@@ -37,6 +37,7 @@ struct RegistrationRoleStep: View {
             .accessibilityLabel(Text("Teams"))
             if let error = viewModel.errors[.role] {
                 RegistrationError(error)
+                    .id(RegistrationView.id(.role))
             }
         }
     }
@@ -144,6 +145,8 @@ struct RegistrationChoiceCard: View {
 
 struct RegistrationDetailsStep: View {
     @Bindable var viewModel: RegistrationViewModel
+    /// The field being typed in, so the sheet can scroll it into view.
+    @Binding var focusedFieldID: String?
 
     @FocusState private var mobileFocused: Bool
     @FocusState private var messengerFocused: Bool
@@ -168,6 +171,7 @@ struct RegistrationDetailsStep: View {
                 keyboardType: .phonePad,
                 textContentType: .telephoneNumber
             )
+            .id(RegistrationView.id(.mobile))
             DSTextField(
                 String(localized: "Your name on Messenger (optional)"),
                 text: $viewModel.form.messengerName,
@@ -178,6 +182,7 @@ struct RegistrationDetailsStep: View {
                 autocapitalization: .words,
                 autocorrectionDisabled: true
             )
+            .id(Self.messengerID)
             VStack(alignment: .leading, spacing: 12) {
                 Text("If something happens").textRole(.headline, emphasized: true)
                 DSTextField(
@@ -188,6 +193,7 @@ struct RegistrationDetailsStep: View {
                     textContentType: .name,
                     autocapitalization: .words
                 )
+                .id(RegistrationView.id(.emergencyName))
                 DSTextField(
                     String(localized: "Their mobile number"),
                     placeholder: "0917 123 4567",
@@ -196,6 +202,7 @@ struct RegistrationDetailsStep: View {
                     errorMessage: viewModel.errors[.emergencyMobile],
                     keyboardType: .phonePad
                 )
+                .id(RegistrationView.id(.emergencyMobile))
             }
             .padding(14)
             .background(theme.surface, in: DesignSystem.Radius.shape(16))
@@ -209,11 +216,33 @@ struct RegistrationDetailsStep: View {
                 helperMessage: String(localized: "Only the trip coordinators see this."),
                 autocorrectionDisabled: true
             )
+            .id(Self.notesID)
             if case let .failed(message) = viewModel.sendState {
                 RegistrationError(message)
                     .id(RegistrationView.sendError)
             }
         }
+        .onChange(of: focusedID) { focusedFieldID = focusedID }
+    }
+
+    private static let messengerID = "field-messenger"
+    private static let notesID = "field-notes"
+
+    /// The scroll id of the field with the keyboard, or `nil` when none has it.
+    private var focusedID: String? {
+        if mobileFocused {
+            return RegistrationView.id(.mobile)
+        }
+        if messengerFocused {
+            return Self.messengerID
+        }
+        if emergencyNameFocused {
+            return RegistrationView.id(.emergencyName)
+        }
+        if emergencyMobileFocused {
+            return RegistrationView.id(.emergencyMobile)
+        }
+        return notesFocused ? Self.notesID : nil
     }
 }
 

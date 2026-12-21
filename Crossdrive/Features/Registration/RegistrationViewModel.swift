@@ -102,10 +102,22 @@ final class RegistrationViewModel {
         form.role = role
     }
 
+    /// Counts taps that found a mistake, so the view can scroll to it every time.
+    private(set) var failedAttempts = 0
+
+    /// The first field on this step with a mistake, top to bottom.
+    var firstError: RegistrationForm.Field? {
+        let order: [RegistrationForm.Field] = [.role, .mobile, .emergencyName, .emergencyMobile]
+        return order.first { errors[$0] != nil }
+    }
+
     /// Continue on every step but the last before Done, which registers.
     func continueTapped() async {
         checkedSteps.insert(step)
-        guard form.errors(on: step).isEmpty else { return }
+        guard form.errors(on: step).isEmpty else {
+            failedAttempts += 1
+            return
+        }
         if isLastFormStep {
             await send()
         } else {

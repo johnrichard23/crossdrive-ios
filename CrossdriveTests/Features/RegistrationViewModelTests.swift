@@ -17,6 +17,19 @@ final class RegistrationViewModelTests: XCTestCase {
         XCTAssertNotNil(viewModel.errors[.role])
     }
 
+    func testContinue_WhenTappedTwiceWithAMistake_ShouldPointAtTheFirstMistakeEachTime() async {
+        // Arrange
+        let (viewModel, _) = await makeViewModel()
+
+        // Act
+        await viewModel.continueTapped()
+        await viewModel.continueTapped()
+
+        // Assert
+        XCTAssertEqual(viewModel.failedAttempts, 2)
+        XCTAssertEqual(viewModel.firstError, .role)
+    }
+
     func testChoose_WhenTheTeamIsFull_ShouldNotPickIt() async {
         // Arrange
         let (viewModel, _) = await makeViewModel()
