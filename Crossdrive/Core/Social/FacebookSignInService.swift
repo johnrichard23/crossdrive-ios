@@ -63,14 +63,19 @@ struct FacebookSignInService: SocialSignInProviding {
                 case let .failed(error):
                     continuation.resume(throwing: error)
                 case let .success(_, _, accessToken):
-                    if let identity = AuthenticationToken.current?.tokenString {
+                    let identity = AuthenticationToken.current?.tokenString
+                    let classic = accessToken ?? AccessToken.current
+                    // The server keeps the session. Left in the Keychain, this person's
+                    // tokens would outlive sign-out and mix with the next person's.
+                    manager.logOut()
+                    if let identity {
                         continuation.resume(returning: SocialCredential(
                             provider: .facebook,
                             token: identity,
                             nonce: nonce,
                             accessToken: nil
                         ))
-                    } else if let classic = accessToken ?? AccessToken.current {
+                    } else if let classic {
                         continuation.resume(returning: SocialCredential(
                             provider: .facebook,
                             token: classic.tokenString,
