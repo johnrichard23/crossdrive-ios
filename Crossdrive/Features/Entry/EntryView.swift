@@ -66,6 +66,7 @@ struct EntryView: View {
                 }
         }
         .task { await viewModel.loadTripImage(scale: displayScale) }
+        .privacyCover()
     }
 
     /// The card fits the step on top. A step not yet measured keeps the email
