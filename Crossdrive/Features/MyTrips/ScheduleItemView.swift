@@ -26,6 +26,7 @@ struct ScheduleItemView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.background)
         .navigationBarTitleDisplayMode(.inline)
+        .privacyCover()
     }
 
     private func details(_ item: MyTrip.ScheduleItem) -> some View {
