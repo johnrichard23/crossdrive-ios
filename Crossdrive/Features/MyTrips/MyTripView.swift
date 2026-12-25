@@ -71,6 +71,8 @@ struct MyTripView: View {
                     )
                 }
             })
+            // After the panel, so it hides the to-do list too.
+            .privacyCover()
             .navigationDestination(isPresented: $showsPay) {
                 if let trip = viewModel.state.value {
                     MyTripPayLoader(

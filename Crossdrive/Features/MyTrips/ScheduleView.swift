@@ -25,6 +25,7 @@ struct ScheduleView: View {
             .navigationTitle("Schedule")
             .navigationBarTitleDisplayMode(.inline)
             .dsToast($viewModel.toast)
+            .privacyCover()
             .task { await viewModel.load() }
             .onChange(of: isOnline) { _, isOnline in
                 if isOnline {
