@@ -21,7 +21,7 @@ struct EventMapper: Sendable {
             registeredCount: dto.registeredCount ?? 0,
             isClosed: dto.status == "full" || dto.status == "closed",
             isFull: dto.status == "full",
-            heroImageURL: dto.heroImageURL.flatMap(URL.init(string:)),
+            heroImageURL: dto.heroImageURL.flatMap(Self.httpsURL),
             payBy: Self.date(dto.payBy)
         )
     }
@@ -39,7 +39,7 @@ struct EventMapper: Sendable {
             event: event,
             summary: dto.summary ?? "",
             background: dto.background ?? "",
-            photoURLs: (dto.photos ?? []).compactMap(URL.init(string:)),
+            photoURLs: (dto.photos ?? []).compactMap(Self.httpsURL),
             roles: (dto.roles ?? []).compactMap(role),
             peopleCount: dto.people,
             location: dto.location.flatMap(location),
@@ -72,7 +72,8 @@ struct EventMapper: Sendable {
         return EventPay(qrURL: qrURL, gcashNumber: gcash)
     }
 
-    private static func httpsURL(_ text: String) -> URL? {
+    /// `nil` for anything but HTTPS: a photo or code over plain HTTP could be swapped on the way.
+    static func httpsURL(_ text: String) -> URL? {
         guard let url = URL(string: text), url.scheme?.lowercased() == "https" else { return nil }
         return url
     }

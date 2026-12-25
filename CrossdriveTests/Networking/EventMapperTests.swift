@@ -152,6 +152,22 @@ final class EventMapperTests: XCTestCase {
         XCTAssertEqual(detail.pay?.gcashNumber, "0917 000 0000")
     }
 
+    func testDetail_WhenAPhotoIsNotHTTPS_ShouldDropIt() throws {
+        // Arrange
+        let json = #"""
+        {"event": {"id": "e", "title": "T", "startsAt": "2026-12-11T22:00:00Z",
+                   "heroImageURL": "http://example.com/hero.jpg"},
+         "photos": ["http://example.com/a.jpg", "file:///b.jpg", "https://example.com/c.jpg"]}
+        """#
+
+        // Act
+        let detail = try XCTUnwrap(mapper.detail(from: decode(json)))
+
+        // Assert
+        XCTAssertNil(detail.event.heroImageURL)
+        XCTAssertEqual(detail.photoURLs.map(\.lastPathComponent), ["c.jpg"])
+    }
+
     private func decode(_ json: String) throws -> EventDetailDTO {
         try JSONDecoder().decode(EventDetailDTO.self, from: Data(json.utf8))
     }
