@@ -33,6 +33,7 @@ struct EditProfileView: View {
             Button("Discard", role: .destructive) { dismiss() }
         }
         .task { await viewModel.load() }
+        .privacyCover()
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {

@@ -114,6 +114,7 @@ struct MyTripPayLoader: View {
             }
         }
         .task { await load() }
+        .privacyCover()
     }
 
     private func load() async {
