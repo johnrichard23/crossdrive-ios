@@ -52,6 +52,8 @@ private struct BottomPanelModifier<Item: Identifiable, Panel: View>: ViewModifie
     @ViewBuilder let panel: (Item) -> Panel
 
     @State private var dragOffset: CGFloat = 0
+    /// The room under the card: the keyboard while it is up, or the home indicator.
+    @State private var bottomInset: CGFloat = 0
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -76,7 +78,12 @@ private struct BottomPanelModifier<Item: Identifiable, Panel: View>: ViewModifie
                             .accessibilityHidden(true)
                             .transition(.opacity)
                         card(item)
-                            .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                proxy.safeAreaInsets.bottom
+                            } action: {
+                                bottomInset = $0
+                            }
+                            .transition(cardTransition)
                     }
                 }
                 .animation(DesignSystem.Motion.enter, value: item?.id)
@@ -87,9 +94,26 @@ private struct BottomPanelModifier<Item: Identifiable, Panel: View>: ViewModifie
                     dragOffset = 0
                 }
                 if old != nil, new == nil {
+                    // A focused field would keep the closed card, and the keyboard, on screen.
+                    // After this update, so the keyboard leaves with the card, not ahead of it.
+                    Task {
+                        UIApplication.shared.sendAction(
+                            #selector(UIResponder.resignFirstResponder),
+                            to: nil, from: nil, for: nil
+                        )
+                    }
                     onDismiss()
                 }
             }
+    }
+
+    /// The keyboard lifts the card, so on its way out it also has to clear the
+    /// keyboard's height, or it stops partway down the screen.
+    private var cardTransition: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: .bottom),
+            removal: .move(edge: .bottom).combined(with: .offset(y: bottomInset))
+        )
     }
 
     private func card(_ item: Item) -> some View {
