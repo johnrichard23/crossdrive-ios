@@ -35,4 +35,28 @@ final class MyTripsRepositoryTests: XCTestCase {
         let saved = try await container.myTripsStore.all()
         XCTAssertEqual(saved.count, 0)
     }
+
+    func testClearSavedData_WhenTripsAreStillLoading_ShouldNotSaveThemAfterwards() async throws {
+        // Arrange: the trips are on their way, and arrive only once `released`.
+        let started = Gate()
+        let released = Gate()
+        let client = StubHTTPClient { endpoint in
+            await started.open()
+            await released.wait()
+            try Task.checkCancellation() // as URLSession does
+            return try await SampleStub.handle(endpoint)
+        }
+        let container = DependencyContainer.preview(client: client)
+        let load = Task { try await container.myTrips.all() }
+        await started.wait()
+
+        // Act
+        await container.clearSavedData()
+        await released.open()
+        _ = await load.result
+
+        // Assert
+        let saved = try await container.myTripsStore.all()
+        XCTAssertEqual(saved.count, 0, "the next person on this phone would see them")
+    }
 }

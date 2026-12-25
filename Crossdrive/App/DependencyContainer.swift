@@ -193,11 +193,10 @@ final class DependencyContainer: Sendable {
     }
 
     /// Empties what this person left on the phone, so the next one never sees
-    /// it, even offline. Also run when the session ends by itself.
-    /// shortcut: a trips refresh still in flight can save again afterwards;
-    /// cancel it once `Repository` can cancel refreshes.
+    /// it, even offline. Also run when the session ends by itself. Clearing the
+    /// repository, not only its store, cancels a refresh that would save again.
     func clearSavedData() async {
-        try? await myTripsStore.deleteAll()
+        try? await myTrips.clear()
     }
 
     /// Application Support, not Caches: iOS must not clear a trip before the pier.

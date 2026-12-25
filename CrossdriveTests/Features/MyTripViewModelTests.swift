@@ -280,6 +280,32 @@ final class MyTripViewModelTests: XCTestCase {
         XCTAssertEqual(second.state.value?.packed.contains("clothes"), true)
     }
 
+    func testToggle_WhenSignedOutWhileSaving_ShouldNotSaveTheTripAgain() async throws {
+        // Arrange: the tick's request is held.
+        let arrived = Gate()
+        let release = Gate()
+        let container = DependencyContainer.preview(client: StubHTTPClient { endpoint in
+            if endpoint.method == .put {
+                await arrived.open()
+                await release.wait()
+            }
+            return try await SampleStub.handle(endpoint)
+        })
+        let viewModel = MyTripViewModel(tripID: "behia-going", container: container)
+        await viewModel.load()
+
+        // Act
+        let tick = Task { await viewModel.toggle("clothes") }
+        await arrived.wait()
+        await container.clearSavedData()
+        await release.open()
+        await tick.value
+
+        // Assert
+        let saved = try await container.myTripsStore.all()
+        XCTAssertEqual(saved.count, 0, "the next person on this phone would see it")
+    }
+
     func testLoad_WhenShownAgainAfterAnotherScreenTicked_ShouldShowTheTick() async {
         // Arrange: the tab's screen loaded, then the reminder sheet ticked an item.
         let container = DependencyContainer.preview(client: StubHTTPClient(SampleStub.handle))

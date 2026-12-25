@@ -197,7 +197,8 @@ final class MyTripViewModel {
 
     /// Keeps the phone's copy in step, so the list opens ticked with no signal.
     private func saveCopy() async {
-        guard let trip = state.value else { return }
+        // No saved copy means sign-out cleared it while this change was on its way.
+        guard let trip = state.value, await (try? store.item(id: tripID)) != nil else { return }
         // The screen already shows the change; the next load saves it again.
         try? await store.save([Stored(id: trip.id, item: trip, fetchedAt: now())])
     }
