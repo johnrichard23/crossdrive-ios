@@ -5,8 +5,8 @@ import Foundation
 struct MinistryMapper: Sendable {
     func model(from dto: MinistryDTO) -> Ministry? {
         guard let id = dto.id, !id.isEmpty, let name = dto.name, !name.isEmpty else { return nil }
-        let imageURL = dto.imageURL.flatMap(URL.init(string:))
-        let photos = (dto.photos ?? []).compactMap(URL.init(string:)).filter { $0.scheme != nil }
+        let imageURL = dto.imageURL.flatMap(EventMapper.httpsURL)
+        let photos = (dto.photos ?? []).compactMap(EventMapper.httpsURL)
         return Ministry(
             id: id,
             name: name,
@@ -70,7 +70,7 @@ struct MinistryMapper: Sendable {
     }
 
     private func photo(from dto: MinistryDetailDTO.PhotoDTO) -> MinistryPhoto? {
-        guard let url = dto.url.flatMap(URL.init(string:)) else { return nil }
+        guard let url = dto.url.flatMap(EventMapper.httpsURL) else { return nil }
         return MinistryPhoto(url: url, caption: dto.caption ?? "")
     }
 
@@ -80,7 +80,7 @@ struct MinistryMapper: Sendable {
             id: id,
             text: text,
             postedAt: EventMapper.date(dto.postedAt),
-            imageURL: dto.imageURL.flatMap(URL.init(string:))
+            imageURL: dto.imageURL.flatMap(EventMapper.httpsURL)
         )
     }
 

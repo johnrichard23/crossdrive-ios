@@ -37,6 +37,27 @@ final class MinistryMapperTests: XCTestCase {
         XCTAssertEqual(photos?.map(\.lastPathComponent), ["a.jpg", "b.jpg"])
     }
 
+    func testDetail_WhenAPhotoIsNotHTTPS_ShouldDropIt() throws {
+        // Arrange
+        let json = #"""
+        {"ministry": {"id": "m", "name": "Ministry", "imageURL": "http://example.com/main.jpg",
+                      "photos": ["http://example.com/a.jpg", "https://example.com/b.jpg"]},
+         "photos": [{"url": "http://example.com/c.jpg"}, {"url": "https://example.com/d.jpg"}],
+         "updates": [{"id": "u", "text": "News", "imageURL": "http://example.com/e.jpg"}]}
+        """#
+        let dto = try JSONDecoder().decode(MinistryDetailDTO.self, from: Data(json.utf8))
+
+        // Act
+        let detail = try XCTUnwrap(MinistryMapper().detail(from: dto))
+
+        // Assert
+        XCTAssertNil(detail.ministry.imageURL)
+        XCTAssertEqual(detail.ministry.photoURLs.map(\.lastPathComponent), ["b.jpg"])
+        XCTAssertEqual(detail.photos.map(\.url.lastPathComponent), ["d.jpg"])
+        XCTAssertEqual(detail.updates.map(\.text), ["News"])
+        XCTAssertNil(detail.updates.first?.imageURL)
+    }
+
     func testModel_ForEachFund_ShouldKeepOnlyAReadableGoal() {
         // Arrange
         let cases: [(fund: MinistryDTO.FundDTO?, expected: Ministry.Fund?)] = [
